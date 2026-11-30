@@ -169,11 +169,14 @@ flyte explore volume <run-name>
 
 # Pin a specific action and the exact output to inspect
 flyte explore volume <run-name> <action-name> --op-name my_volume
+
+# Explore a published version by its locator
+flyte explore volume <locator>
 ```
 
 It follows the version lineage, so you can step back through earlier commits and
-jump to the action that produced any version. To open an index you already have
-on disk, pass `--from-file <path>`.
+jump to the action that produced any version. To open a Volume `.json` or a raw
+index file you already have on disk, pass `--from-file <path>`.
 
 ## Next
 
