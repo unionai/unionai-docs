@@ -584,6 +584,44 @@ The `executor` additionally serves Prometheus metrics on
 `configuration.executor.metricsPort` (default `10254`), exposed as the `metrics` port
 on the `flyte-executor` Service.
 
+## Action events as Kubernetes Events
+
+To let systems outside Flyte (alerting, lineage, cost accounting) react to action
+lifecycle changes, set `configuration.executor.k8sEventMode`. The executor then also
+emits each selected action event as a Kubernetes Event (`events.k8s.io/v1`) on the
+action's `TaskAction` resource. Requires Flyte v2.0.58 or later.
+
+| `k8sEventMode` | Events emitted |
+|---|---|
+| `off` (default) | none |
+| `terminal` | terminal phases (succeeded, failed, aborted, timed out, recovered) and system retries |
+| `all` | every phase change |
+
+Any other value stops the executor at startup.
+
+Each Event carries the action's context as annotations:
+
+- Always: `flyte.org/project`, `flyte.org/domain`, `flyte.org/run-name`,
+  `flyte.org/action-name`, `flyte.org/attempt`, `flyte.org/phase`, `flyte.org/version`,
+  and `flyte.org/cluster`.
+- When the event carries error info: `flyte.org/error-kind` and `flyte.org/error-code`.
+- When the `TaskAction` has them: `flyte.org/parent-action-name`, `flyte.org/task-type`,
+  `flyte.org/group`, and `flyte.org/labels` (the run's user labels as a JSON object).
+
+Failures, timeouts, and system retries are `Warning` Events; the rest are `Normal`.
+
+The events stay in the cluster. To route them to Kafka, Loki, or a webhook, deploy a
+Kubernetes event exporter yourself, for example
+[kubernetes-event-exporter](https://github.com/resmoio/kubernetes-event-exporter).
+
+**Delivery.** Each Event is named `<TaskAction UID>.<attempt>.<phase>.<version>`, so
+one action event yields at most one Kubernetes Event, even when the executor
+reconciles the action again. Use that name, or the annotations it is built from, to
+deduplicate downstream when your exporter can deliver an Event more than once. An
+Event the API server rejects as invalid or forbidden is logged by the executor and
+dropped. Kubernetes deletes Events after the API server's `--event-ttl` (one hour by
+default), so an exporter that is down longer than that misses them.
+
 ## Configuring passwords from Secrets
 
 When you set `configuration.database.postgres.password`, the chart writes it into a
