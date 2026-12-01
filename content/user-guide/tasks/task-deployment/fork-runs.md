@@ -194,7 +194,7 @@ Two properties follow, and they explain nearly everything about what a fork re-r
 | A task's signature | that task re-runs |
 | A task's docstring | that task re-runs |
 | The task function's name | that task re-runs |
-| Arguments to the task's `@env.task(...)` decorator | that task re-runs |
+| Arguments to the task's `@env.task(...)` decorator | that task re-runs, unless its cache sets `version_override` |
 | The `flyte.TaskEnvironment` name | every task in it re-runs |
 | Comments inside a task | reused |
 | Formatting or whitespace | reused |
@@ -212,8 +212,8 @@ Two properties follow, and they explain nearly everything about what a fork re-r
 > into the task body.
 
 Because the hashed source includes the decorator, a setting passed to `@env.task(...)`, such as
-`retries` or `timeout`, renames the action when you change it. The same setting on the
-`flyte.TaskEnvironment` does not.
+`retries` or `timeout`, renames the action when you change it, unless the task's cache sets a
+`version_override`. The same setting on the `flyte.TaskEnvironment` does not.
 
 The task's cache policy decides the hash. With
 `cache=flyte.Cache(behavior="override", version_override="v1")`, the version string replaces the

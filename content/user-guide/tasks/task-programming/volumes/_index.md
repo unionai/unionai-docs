@@ -132,9 +132,9 @@ env = flyte.TaskEnvironment(
 > To keep its data, mount it with a plugin version older than 0.18.0, copy the
 > files into a new volume, and use the new volume from then on.
 >
-> `Volume.migrate_metadata_store_type()` still exists but can't change the
-> store, and `metadata_store_type` accepts only `"badger"`. Mounting a volume
-> on Windows isn't supported.
+> `metadata_store_type` accepts only `"badger"`, so
+> `Volume.migrate_metadata_store_type()` can't move a volume off SQLite or
+> Redis. Mounting a volume on Windows isn't supported.
 
 ### Volumes in apps
 

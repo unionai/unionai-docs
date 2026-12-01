@@ -60,14 +60,15 @@ When you configure a `TaskEnvironment` with a `ReusePolicy`, the system does the
 > This library only needs to be added to the task image.
 > It does not need to be installed in your local development environment.
 
-> [!WARNING] Match `unionai-reuse` to your `flyte` version
+> [!WARNING] Pin `unionai-reuse` to match your `flyte` version
 > Each `unionai-reuse` release accepts a limited range of `flyte` versions, and installing it
-> changes the image's `flyte` to one in that range. If the image pins a `flyte` outside the range,
-> the image build fails to resolve.
-> `unionai-reuse` 0.1.16 and earlier require `flyte` below 2.9, and 0.2.0 and later accept `flyte`
-> 2.10.5 up to, but not including, 2.15. When the image ends up with an older `flyte` than your
-> client, tasks that use newer `flyte` features fail inside the reusable container.
-> Check the range a release accepts on [PyPI](https://pypi.org/project/unionai-reuse/) before you
+> changes the image's `flyte` to one in that range. Releases 0.2.0 through 0.2.2 accept `flyte`
+> 2.10.5 up to, but not including, 2.15, and no release yet accepts `flyte` 2.15.
+> Some early releases declare no `flyte` range, so an unpinned `unionai-reuse` can resolve to one
+> of them. With `flyte` 2.15 it resolves to 0.1.7, and every task in the reusable environment then
+> fails with a `TypeError` when it runs.
+> Pin `unionai-reuse>=0.2.0` so that an unsupported `flyte` fails when the image is built, and
+> check the range a release accepts on [PyPI](https://pypi.org/project/unionai-reuse/) before you
 > upgrade `flyte`.
 
 Enable container reuse by adding a `ReusePolicy` to your `TaskEnvironment`:

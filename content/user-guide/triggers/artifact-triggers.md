@@ -56,7 +56,7 @@ flyte deploy validation.py env
 
 From then on, every new version of `customer_model` in the task's project and domain starts a run of `validate`, with the new version bound to the `model` input. The task body sees an ordinary `File` or `Dir` and needs no artifact-specific code.
 
-Deploying the task again updates the trigger in place: later versions of `customer_model` start runs of the newly deployed task version, unless the trigger pins a `task_version`. See [Deploy and manage triggers](./manage-triggers#deploying-a-task-with-triggers).
+Deploying the task again updates the trigger in place: later versions of `customer_model` start runs of the newly deployed task version, unless the trigger pins a `task_version`. See [Pinning a trigger to a task version](./manage-triggers#pinning-a-trigger-to-a-task-version).
 
 ## What counts as a new version
 
