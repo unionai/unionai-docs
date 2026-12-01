@@ -188,6 +188,9 @@ Two properties follow, and they explain nearly everything about what a fork re-r
 
 ### What a code change re-runs
 
+With the default cache policy, a code change renames an action as follows. A task whose cache sets
+`version_override` or custom `policies` follows different rules, described after the table.
+
 | You change | On fork |
 |---|---|
 | A task's function body | that task re-runs, unless its cache sets `version_override` (see below) |
@@ -218,8 +221,11 @@ Because the hashed source includes the decorator, a setting passed to `@env.task
 The task's cache policy decides the hash. With
 `cache=flyte.Cache(behavior="override", version_override="v1")`, the version string replaces the
 body hash, so editing the function body does not rename the action and the task is reused. Change
-`version_override` to make it re-run. A signature change still renames the action. Without a
-`version_override`, a cache `salt` or custom cache `policies` also change the hash.
+`version_override` to make it re-run. A signature change still renames the action.
+
+Without a `version_override`, a cache `salt` changes the hash. Custom cache `policies` replace the
+default source hash rather than adding to it, so they decide which code changes rename the action.
+A policy that returns a fixed version keeps an edited task reused, just like `version_override`.
 
 The same rule governs `flyte.trace` functions: a traced function hashes its own body, so editing it
 causes it to re-execute instead of replaying its recorded result. A helper it calls still does not
