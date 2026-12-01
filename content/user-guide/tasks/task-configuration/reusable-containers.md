@@ -54,11 +54,15 @@ When you configure a `TaskEnvironment` with a `ReusePolicy`, the system does the
 ## Basic usage
 
 > [!NOTE]
-> The reusable containers feature currently requires a dedicated runtime library
+> The reusable containers feature requires a dedicated runtime library
 > ([`unionai-reuse`](https://pypi.org/project/unionai-reuse/)) to be installed in the task image used by the reusable task.
 > You can add this library to your task image using the `flyte.Image.with_pip_packages` method, as shown below.
 > This library only needs to be added to the task image.
 > It does not need to be installed in your local development environment.
+>
+> Pin `unionai-reuse>=0.2.0`, as the examples on this page do. Each release declares the range of
+> `flyte` versions it supports, but some early releases declare none, so an unpinned
+> `unionai-reuse` can resolve to one of them, and it fails with a recent `flyte`.
 
 Enable container reuse by adding a `ReusePolicy` to your `TaskEnvironment`:
 
@@ -95,6 +99,16 @@ reuse_policy = flyte.ReusePolicy(
 - **Resource usage** = `replicas × TaskEnvironment.resources`
 - **Cost efficiency**: Higher `concurrency` reduces container overhead, more `replicas` provides better isolation
 - **Lifecycle management**:  `scaledown_ttl` manages individual containers, `idle_ttl` manages the environment
+
+## Environment variables
+
+A reusable container's Python process keeps the environment it started with, and `os.environ` is
+not updated for each call it serves. Environment variables set for a single run, such as
+`flyte run --env KEY=VALUE` or `flyte.with_runcontext(env_vars=...)`, are therefore not applied to
+`os.environ` for the calls it serves. With `concurrency` above 1, several calls
+share one process at the same time, so `os.environ` can't hold per-call values. Pass values that
+change per call as task inputs, or as [custom context](../task-programming/custom-context), which
+travels with each call.
 
 ## Simple example
 

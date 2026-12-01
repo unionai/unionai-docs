@@ -483,7 +483,7 @@ A reuse policy keeps a pool of warm containers alive across invocations:
 ```python
 env = flyte.TaskEnvironment(
     name="rollouts",
-    image=flyte.Image.from_debian_base().with_pip_packages("unionai-reuse", "vllm"),
+    image=flyte.Image.from_debian_base().with_pip_packages("unionai-reuse>=0.2.0", "vllm"),
     resources=flyte.Resources(gpu="L4:1"),
     reusable=flyte.ReusePolicy(replicas=(2, 10), concurrency=4, idle_ttl=300),
 )
