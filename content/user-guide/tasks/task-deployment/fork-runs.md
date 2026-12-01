@@ -195,9 +195,9 @@ With the default cache policy, a code change renames an action as follows. A tas
 |---|---|
 | A task's function body | that task re-runs, unless its cache sets `version_override` (see below) |
 | A task's signature | that task re-runs |
-| A task's docstring | that task re-runs |
+| A task's docstring | that task re-runs, unless its cache sets `version_override` |
 | The task function's name | that task re-runs |
-| Arguments to the task's `@env.task(...)` decorator | that task re-runs, unless its cache sets `version_override` |
+| Arguments to the task's `@env.task(...)` decorator | that task re-runs, unless its cache sets `version_override` (`prefix` always re-runs) |
 | The `flyte.TaskEnvironment` name | every task in it re-runs |
 | Comments inside a task | reused |
 | Formatting or whitespace | reused |
@@ -216,13 +216,16 @@ With the default cache policy, a code change renames an action as follows. A tas
 
 Because the hashed source includes the decorator, an argument passed to `@env.task(...)`, such as
 `retries`, `timeout` or `interruptible`, renames the action when you change it, unless the task's
-cache sets a `version_override`. A setting made on the `flyte.TaskEnvironment` instead, such as
-`interruptible` or `queue`, isn't part of the task's source and doesn't rename the action.
+cache sets a `version_override`. `prefix` is the exception: it is part of the task's name, so
+changing it renames the action even with a `version_override`. A setting made on the
+`flyte.TaskEnvironment` instead, such as `interruptible` or `queue`, isn't part of the task's
+source and doesn't rename the action.
 
 The task's cache policy decides the hash. With
 `cache=flyte.Cache(behavior="override", version_override="v1")`, the version string replaces the
 body hash, so editing the function body does not rename the action and the task is reused. Change
-`version_override` to make it re-run. A signature change still renames the action.
+`version_override` to make it re-run. A change to the task's name or interface still renames the
+action: its signature, the function name, the decorator's `prefix`, or the environment's name.
 
 Without a `version_override`, a cache `salt` changes the hash. Custom cache `policies` replace the
 default source hash rather than adding to it, so they decide which code changes rename the action.
