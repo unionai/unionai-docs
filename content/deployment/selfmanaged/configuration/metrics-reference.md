@@ -215,11 +215,13 @@ The exporter is off by default. Enable it in the data plane chart values:
 
 ```yaml
 config:
-  configOverrides:
-    operator:
-      queueMetrics:
-        enabled: true
+  operator:
+    queueMetrics:
+      enabled: true
 ```
+
+Two optional keys sit next to `enabled`: `interval`, how often the operator reads a snapshot (default
+`15s`), and `queueRefreshInterval`, how often it re-lists the queues and their limits (default `1m`).
 
 The operator makes outbound calls to the control plane with its own credentials. Nothing is sent over
 the Cloudflare tunnel, so the exporter works with `zero_trust.enabled`.
