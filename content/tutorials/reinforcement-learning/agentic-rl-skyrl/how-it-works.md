@@ -1,7 +1,7 @@
 ---
 title: How the analyst example works
 icon: briefcase
-description: The internals and full measurements behind the SkyRL analyst agent tutorial. The Harbor provider, the agent, the world disk, judging, training, every injected failure, rubric changes, and forks.
+description: The internals and measurements behind the SkyRL analyst agent tutorial. The Harbor provider, the agent, the world disk, judging, training, every injected failure, rubric changes, and forks.
 weight: 1
 variants: -flyte +union
 ---

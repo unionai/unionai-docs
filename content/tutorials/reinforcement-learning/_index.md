@@ -1,7 +1,7 @@
 ---
 title: Reinforcement learning
 icon: trophy
-description: "Reinforcement learning for LLMs, agents, robots, and games: GRPO, durable agentic RL, harness evals and trace audits, LoRA ablation screens, humanoid locomotion, model-written rewards, and self-play."
+description: "Reinforcement learning for LLMs, agents, robots, and games: GRPO, agentic RL with SkyRL and sandboxes, harness evals and trace audits, LoRA ablation screens, humanoid locomotion, model-written rewards, and self-play."
 weight: 10
 variants: -flyte +union
 sidebar_expanded: true
@@ -59,7 +59,7 @@ Train a Connect Four agent by self-play against a league of its past selves, rat
 
 {{< variant union >}}
 {{< link-card target="agentic-rl-skyrl" icon="briefcase" title="Train an analyst agent with SkyRL" >}}
-Train a small model on a company's PDFs, spreadsheets, and email with SkyRL and Harbor, every trial in its own Sandbox VM as a Flyte action that survives crashes.
+Make the rollout tier of agentic RL durable. SkyRL trains unchanged while each Harbor trial runs in its own Sandbox VM as a Flyte action, so a trainer crash, a dead sandbox, or a failed judge call costs one retry instead of the step.
 {{< /link-card >}}
 {{< /variant >}}
 

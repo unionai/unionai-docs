@@ -24,7 +24,7 @@ We injected each of these failures and measured the recovery ([Durability, measu
 - A judge call is billed once, even when its task is retried.
 - A new rubric re-scores stored rollouts without regenerating them, or retrains and reuses step 1's trials.
 
-[How the analyst example works](./how-it-works) has the internals and each measurement in detail.
+{{< subpage-cards >}}
 
 ## The task
 
