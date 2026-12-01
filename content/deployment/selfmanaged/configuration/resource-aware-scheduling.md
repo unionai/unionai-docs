@@ -43,16 +43,16 @@ without the node pool configuration.
 
 | What | Needs |
 | --- | --- |
-| Resource-aware scheduling for your organization | Enabled by Union.ai per organization |
 | `flyte get node-groups` and `flyte update node-groups`, and `NodeGroups` in Python | `flyteplugins-union` 0.20.2 or later, which runs with `flyte` 2.10.1 through 2.12.x |
 | Queue resource caps from the CLI or Python | `flyteplugins-union` 0.16.0 or later (covered by the line above) |
 | Writing node groups | Permission to manage the cluster (the `MANAGE_CLUSTER` action on it) |
-| A managed-cluster record for the cluster | Created by the **Connect your cluster** flow, which only organizations created through self-serve sign-up have in the Union.ai UI, and which installs the agent-managed data plane. Every other registration path (**Create cluster** in Settings > Clusters, `flyte create cluster`) creates none; Union.ai creates the record for those clusters. See the note under *Declare your node pools* |
+| A managed-cluster record for the cluster | Created by the **Connect your cluster** (Add a cluster) flow, which installs the agent-managed data plane. Registering a cluster any other way (**Create cluster** in Settings > Clusters, `flyte create cluster`, `Cluster.create()`) creates no record. See the note under *Declare your node pools* |
 | Observed node capacity on the **Node pools** tab | Data plane chart 2026.11.0 or later for the `nodeCapacity` switch. On a self-hosted control plane, also controlplane chart 2026.11.0 or later for the tab itself |
 | Scheduling strategy on a self-hosted control plane | Controlplane chart `2026.9.7` or later |
 
-On a self-managed deployment the control plane is Union.ai's and always current, so only the plugin,
-permission, and data plane chart rows apply.
+On a Self-Managed deployment that connects to Union.ai's control plane, only the plugin, permission,
+and data plane chart rows apply. The control plane rows apply only if you run the control plane
+yourself (see [Self-hosted control planes](#self-hosted-control-planes)).
 
 ## Declare your node pools
 
@@ -73,13 +73,12 @@ Without `-f`, `flyte update node-groups <cluster>` opens the declaration in `$ED
 command prints which groups are added, removed, or changed, and asks before removing one.
 
 > [!NOTE] The declaration attaches to the cluster's managed-cluster record
-> The **Connect your cluster** flow creates that record along with the agent-managed data plane it
-> installs. It appears on the home page and in Settings > Clusters only for organizations created
-> through self-serve sign-up. For every other organization, Settings > Clusters offers **Create
-> cluster**, which, like `flyte create cluster` and `Cluster.create()`, registers the cluster without a
-> record. On such a cluster both node-groups commands fail with
-> `cluster '<name>' not found: missing entity of type ManagedCluster` until Union.ai creates the record
-> for it. The scheduler treats the cluster as able to run anything in the meantime, as described above.
+> The **Connect your cluster** (Add a cluster) wizard creates that record along with the agent-managed
+> data plane it installs. Registering a cluster any other way — **Create cluster** in Settings >
+> Clusters, `flyte create cluster`, or `Cluster.create()` — creates no record. On such a cluster both
+> node-groups commands fail with
+> `cluster '<name>' not found: missing entity of type ManagedCluster` until the record exists. The
+> scheduler treats the cluster as able to run anything in the meantime, as described above.
 
 A declaration with two pools, one on-demand CPU pool with a node-count ceiling and one GPU pool bounded
 by Karpenter limits instead of a node count:
@@ -139,12 +138,12 @@ config:
 ```
 
 The setting renders a read-only `ClusterRole` that lets the operator list and watch nodes, and pods
-when `clusterWidePods` is set. It is independent of `low_privilege`: a low-privilege data plane can
-report capacity without the broad operator `ClusterRole`.
+when `clusterWidePods` is set. It is independent of `singleNamespace`: a single-namespace data plane
+can report capacity without the broad operator `ClusterRole`.
 
-Set `clusterWidePods: true` on a data plane with `low_privilege: true`. Without it, a low-privilege
-operator is limited to its own namespace, so it reports node counts and allocatable capacity but not
-usage or accelerators.
+Set `clusterWidePods: true` on a data plane with `singleNamespace: true`. Without it, a
+single-namespace operator is limited to its own namespace, so it reports node counts and allocatable
+capacity but not usage or accelerators.
 
 A data plane that leaves `nodeCapacity` off reports no capacity rather than partial capacity, and the
 heartbeat's namespace `ResourceQuota` totals are what the cluster page shows.
@@ -186,9 +185,8 @@ The console's resource cap fields are hidden on a self-hosted control plane. Set
 - The cluster page's **Node pools** tab lists your pools with live counts once `nodeCapacity` is on
   and the operator has pushed a snapshot.
 - `flyte get node-groups <cluster>` shows the declaration the scheduler reads.
-- With resource-aware scheduling enabled for your organization, a task that requests an accelerator no
-  declared pool offers fails within seconds with error code `INFEASIBLE`, and the message names what
-  each pool offers instead.
+- A task that requests an accelerator no declared pool offers fails within seconds with error code
+  `INFEASIBLE`, and the message names what each pool offers instead.
 
 ## See also
 
