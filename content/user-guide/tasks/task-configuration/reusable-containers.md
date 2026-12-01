@@ -63,7 +63,7 @@ When you configure a `TaskEnvironment` with a `ReusePolicy`, the system does the
 > [!WARNING] Pin `unionai-reuse` to match your `flyte` version
 > Each `unionai-reuse` release accepts a limited range of `flyte` versions, and installing it
 > changes the image's `flyte` to one in that range. Releases 0.2.0 through 0.2.2 accept `flyte`
-> 2.10.5 up to, but not including, 2.15, and no release yet accepts `flyte` 2.15.
+> 2.10.5 up to, but not including, 2.15. No release accepts `flyte` 2.15 or later.
 > Some early releases declare no `flyte` range, so an unpinned `unionai-reuse` can resolve to one
 > of them. With `flyte` 2.15 it resolves to 0.1.7, and every task in the reusable environment then
 > fails with a `TypeError` when it runs.
@@ -114,7 +114,7 @@ reuse_policy = flyte.ReusePolicy(
 A reusable container's Python process keeps the environment it started with, and `os.environ` is
 not updated for each call it serves. Environment variables set for a single run, such as
 `flyte run --env KEY=VALUE` or `flyte.with_runcontext(env_vars=...)`, are therefore not applied to
-`os.environ` when a later call runs in that container. With `concurrency` above 1, several calls
+`os.environ` for the calls it serves. With `concurrency` above 1, several calls
 share one process at the same time, so `os.environ` can't hold per-call values. Pass values that
 change per call as task inputs, or as [custom context](../task-programming/custom-context), which
 travels with each call.

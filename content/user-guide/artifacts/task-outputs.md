@@ -44,7 +44,7 @@ A [Volume](../tasks/task-programming/volumes/versions#tracking-versions-as-artif
 
 An artifact must be an offloaded value: a `flyte.io.File`, a `flyte.io.Dir`, a `flyte.io.DataFrame`, or a Volume. Primitives, dataclasses, and Pydantic models cannot be artifacts. Wrap a raw dataframe with `DataFrame.from_df()` first.
 
-The wrapped value must also be a top-level task output. Nesting an artifact inside a list, a dictionary, or a model raises an error. In a multi-output task, only the wrapped slot becomes an artifact:
+The wrapped value must also be a top-level task output. Nesting a wrapped artifact inside a list, a dictionary, or a model raises an error; a nested Volume is silently not published. In a multi-output task, only the wrapped slot becomes an artifact:
 
 ```python
 @env.task(produces_artifacts=True)

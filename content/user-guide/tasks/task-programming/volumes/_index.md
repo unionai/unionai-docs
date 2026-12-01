@@ -134,7 +134,7 @@ env = flyte.TaskEnvironment(
 >
 > `metadata_store_type` accepts only `"badger"`, so
 > `Volume.migrate_metadata_store_type()` can't move a volume off SQLite or
-> Redis. Mounting a volume on Windows isn't supported.
+> Redis.
 
 ### Volumes in apps
 

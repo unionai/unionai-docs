@@ -75,7 +75,7 @@ and closing the terminal, so a mount does not get orphaned by a closed window.
 (the default) the writes stay on this machine, the next mount resumes them, and on exit the command prints the
 `flyte forget volume ... --discard` command that throws them away - even though
 its start-up panel says Ctrl-C will discard your changes. Where no working copy
-can be kept (a platform without `flock`), the writes are discarded.
+can be kept (a platform without `flock`, such as Windows), the writes are discarded.
 `--read-only` mounts without forking at all - use it when you only have read access, or only want to look.
 
 ## A local mount is a durable working copy

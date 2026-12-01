@@ -203,7 +203,7 @@ import flyte
 
 env = flyte.TaskEnvironment(
     name="map-reusable",
-    image=flyte.Image.from_debian_base().with_pip_packages("unionai-reuse"),
+    image=flyte.Image.from_debian_base().with_pip_packages("unionai-reuse>=0.2.0"),
     reusable=flyte.ReusePolicy(replicas=4, concurrency=3),
 )
 
