@@ -214,9 +214,10 @@ With the default cache policy, a code change renames an action as follows. A tas
 > Use `--force-rerun-action` to re-execute those actions explicitly, or move the changed logic
 > into the task body.
 
-Because the hashed source includes the decorator, a setting passed to `@env.task(...)`, such as
-`retries` or `timeout`, renames the action when you change it, unless the task's cache sets a
-`version_override`. The same setting on the `flyte.TaskEnvironment` does not.
+Because the hashed source includes the decorator, an argument passed to `@env.task(...)`, such as
+`retries`, `timeout` or `interruptible`, renames the action when you change it, unless the task's
+cache sets a `version_override`. A setting made on the `flyte.TaskEnvironment` instead, such as
+`interruptible` or `queue`, isn't part of the task's source and doesn't rename the action.
 
 The task's cache policy decides the hash. With
 `cache=flyte.Cache(behavior="override", version_override="v1")`, the version string replaces the
