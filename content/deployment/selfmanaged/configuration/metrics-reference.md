@@ -251,10 +251,6 @@ Every metric lives under `union_operator:queue:` and carries the labels `queue` 
 Limits changed on a queue, and queues created, moved or deleted, show up within a minute. A deleted
 queue's series disappear.
 
-Three things are not exported, because the control plane does not publish them per queue yet: how long
-actions spend in a queue, submissions rejected at the depth limit, and actions failed by
-`max_queued_time`.
-
 ### Exporter health
 
 | Metric | Type | What it measures | What to watch |
