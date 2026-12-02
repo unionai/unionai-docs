@@ -75,7 +75,7 @@ and closing the terminal, so a mount does not get orphaned by a closed window.
 (the default) the writes stay on this machine, the next mount resumes them, and on exit the command prints the
 `flyte forget volume ... --discard` command that throws them away - even though
 its start-up panel says Ctrl-C will discard your changes. Where no working copy
-can be kept (a platform without `flock`), the writes are discarded.
+can be kept (a platform without `flock`, such as Windows), the writes are discarded.
 `--read-only` mounts without forking at all - use it when you only have read access, or only want to look.
 
 ## A local mount is a durable working copy
@@ -169,11 +169,14 @@ flyte explore volume <run-name>
 
 # Pin a specific action and the exact output to inspect
 flyte explore volume <run-name> <action-name> --op-name my_volume
+
+# Explore a published version by its locator
+flyte explore volume <locator>
 ```
 
 It follows the version lineage, so you can step back through earlier commits and
-jump to the action that produced any version. To open an index you already have
-on disk, pass `--from-file <path>`.
+jump to the action that produced any version. To open a Volume `.json` or a raw
+index file you already have on disk, pass `--from-file <path>`.
 
 ## Next
 
