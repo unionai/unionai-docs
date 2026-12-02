@@ -33,7 +33,7 @@ By default, `train` uses Qwen3-4B with thinking on, up to 12 turns of 2,048 toke
 
 A trial is a Harbor trial whose environment is a Union.ai sandbox. Harbor defines the trial, and SkyRL ships an integration with it. A Harbor task is a directory with the instructions, the environment setup, and a verifier script that writes `reward.json`. The Union.ai side is one class, `UnionSandboxEnvironment` in `harbor_union.py`, a Harbor `BaseEnvironment` provider. Harbor agents and verifiers run unchanged, and so do tasks, except that the provider starts from a world disk where a task would name a Docker image (see [Bring your own world](#bring-your-own-world)). The verifier still runs inside the sandbox after the agent stops.
 
-Without Harbor, a Flyte task that calls the [sandbox API](../../../user-guide/vm-sandboxes/_index) directly gets the same durability: the trial is still an action, and its sandbox is a child action.
+Without Harbor, a Flyte task that calls the sandbox API directly gets the same durability: the trial is still an action, and its sandbox is a child action.
 
 ![A trial action in the Union.ai console's action tree, expanded to show its one child action, the sandbox session sbx-s0-halcyon-1-n1, which is outlined.](../../../_static/images/tutorials/agentic-rl-skyrl/ui-trial-sandbox.png "medium")
 
@@ -87,14 +87,14 @@ Each world is built once, in a sandbox that can reach PyPI and nothing else. The
 
 {{< code file="/unionai-examples/v2/tutorials/agentic_rl_sandboxes/trial.py" fragment="build-world" lang="python" >}}
 
-The build sandbox runs only this script, never model output. Trial sandboxes have no network at all. See [Save and fork disks](../../../user-guide/vm-sandboxes/persist-and-fork) for how commit and fork work.
+The build sandbox runs only this script, never model output. Trial sandboxes have no network at all. See Save and fork disks for how commit and fork work.
 
 ### Bring your own world
 
 If your worlds ship as container images, one per world with its MCP servers inside, you can't hand the image to a session. `SandboxEnvironment(image=...)` raises in both runtimes, and every session starts from the platform's base. Two approaches work instead:
 
 - Turn the image's build steps into a script, run it once in a sandbox with network access, and commit the disk, as `build_world` does. Each trial forks the disk. This works for images that are package installs and files on top of the base.
-- Run the image under Docker inside a microVM. A microVM has its own kernel and can run a Docker daemon; a gVisor sandbox can't. Docker's storage driver needs a disk image of its own, and the daemon must use iptables. See [Limits and errors](../../../user-guide/vm-sandboxes/limits).
+- Run the image under Docker inside a microVM. A microVM has its own kernel and can run a Docker daemon; a gVisor sandbox can't. Docker's storage driver needs a disk image of its own, and the daemon must use iptables. See Limits and errors.
 
 The tradeoff is where the setup time goes:
 

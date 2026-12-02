@@ -58,7 +58,7 @@ The world is a `flyte.io.Dir` in your object store. Each episode downloads its o
 {{< variant union >}}
 {{< markdown >}}
 
-Build the world in a [Sandbox VM](../vm-sandboxes/_index) and commit its disk. This build installs the tools, writes the files, checks every task against its verifier, and returns the disk:
+Build the world in a Sandbox VM and commit its disk. This build installs the tools, writes the files, checks every task against its verifier, and returns the disk:
 
 {{< /markdown >}}
 {{< code file="/unionai-examples/v2/tutorials/agentic_rl_sandboxes/trial.py" fragment="build-world" lang=python >}}
@@ -70,7 +70,7 @@ The build sandbox can reach PyPI and nothing else, and it runs only this script.
 {{< code file="/unionai-examples/v2/tutorials/agentic_rl_sandboxes/harbor_union.py" fragment="provider-start" lang=python >}}
 {{< markdown >}}
 
-An episode's writes stay in its fork, so they never reach another episode or the world disk. See [Save and fork disks](../vm-sandboxes/persist-and-fork).
+An episode's writes stay in its fork, so they never reach another episode or the world disk. See Save and fork disks.
 
 {{< /markdown >}}
 {{< /variant >}}
