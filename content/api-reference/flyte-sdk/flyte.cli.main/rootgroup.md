@@ -2,7 +2,7 @@
 title: RootGroup
 description: "The `flyte` group."
 icon: braces
-version: 2.15.0
+version: 2.15.1
 variants: +flyte +union
 layout: py_api
 ---

@@ -2,7 +2,7 @@
 title: FlytePickle
 description: "This type is only used by Flyte internally."
 icon: braces
-version: 2.15.0
+version: 2.15.1
 variants: +flyte +union
 layout: py_api
 ---

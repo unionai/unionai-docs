@@ -2,7 +2,7 @@
 title: HashFunction
 description: "A hash method that wraps a user-provided function to compute hashes."
 icon: braces
-version: 2.15.0
+version: 2.15.1
 variants: +flyte +union
 layout: py_api
 ---
