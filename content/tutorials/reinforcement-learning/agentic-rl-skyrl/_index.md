@@ -24,15 +24,15 @@ We injected each of these failures and measured the recovery ([Durability, measu
 - A judge call is billed once, even when its task is retried.
 - A new rubric re-scores stored rollouts without regenerating them, or retrains and reuses step 1's trials.
 
-{{< subpage-cards >}}
+[How the analyst example works](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md), next to the code, has the internals and every measurement in detail.
 
 ## The task
 
 The task is an enterprise analyst's: the agent gets a company's files, spread across a PDF report, a budget spreadsheet, an inbox, and a slide deck, and a question whose right answer needs the sources reconciled. The agent searches and reads the files through tools served inside its sandbox, and submits a memo with the answer and its sources, which a verifier checks. The tutorial trains Qwen3-4B, with its thinking mode on, on these tasks with GRPO.
 
-A **task** is one question about one company's files, plus the verifier that checks its answer. The example has three fictional companies, each a **world** with its own tasks. The model trains on two worlds and is evaluated on the third, which it never sees in training. Each training step picks 4 training tasks and runs each one 4 times. The files and tools are in [The worlds and tools](./how-it-works#the-worlds-and-tools).
+A **task** is one question about one company's files, plus the verifier that checks its answer. The example has three fictional companies, each a **world** with its own tasks. The model trains on two worlds and is evaluated on the third, which it never sees in training. Each training step picks 4 training tasks and runs each one 4 times. The files and tools are in [The worlds and tools](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#the-worlds-and-tools).
 
-For example: "What was the Q3 gross margin in the East region, using the most recent figures?" The PDF has one cost figure, but the CFO corrected it by email after the report went out. A memo that stops at the PDF gets the margin wrong and fails the check ([the arithmetic](./how-it-works#the-worlds-and-tools)).
+For example: "What was the Q3 gross margin in the East region, using the most recent figures?" The PDF has one cost figure, but the CFO corrected it by email after the report went out. A memo that stops at the PDF gets the margin wrong and fails the check ([the arithmetic](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#the-worlds-and-tools)).
 
 ## How it fits together
 
@@ -65,7 +65,7 @@ The trainer is a one-node Ray cluster: [Flyte's Ray plugin](../../../integration
 
 You need:
 
-- A Union.ai data plane with Sandbox VMs and a microVM node pool, with more sandbox slots than the trials you run at once ([sizing](./how-it-works#scaling-the-trial-tier)). Without microVM nodes, set `SANDBOX_RUNTIME=gvisor` to run every sandbox, world builds included, as a gVisor sandbox.
+- A Union.ai data plane with Sandbox VMs and a microVM node pool, with more sandbox slots than the trials you run at once ([sizing](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#scaling-the-trial-tier)). Without microVM nodes, set `SANDBOX_RUNTIME=gvisor` to run every sandbox, world builds included, as a gVisor sandbox.
 - One GPU node with 4× L40S and 300 GiB of local disk for checkpoints, exported weights, and caches. The held-out evaluation runs on it too: before training on SkyRL's inference engines, and after training on the final checkpoint, served with vLLM.
 - An Anthropic API key for the judge, in a [secret](../../../user-guide/tasks/task-configuration/secrets) named `anthropic-api-key`. For a secret with another name, `export JUDGE_SECRET=<its name>` before you run.
 
@@ -95,7 +95,7 @@ python ops.py fork <run-name>
 
 Twenty steps is 5 passes over the training tasks: about 70 minutes and $12 of GPU node time, not counting the microVM nodes, the CPU pods, and the judge. That keeps the run cheap. The durability behavior is the same in longer runs, and real post-training runs are far longer.
 
-By default, `train` uses Qwen3-4B with thinking on: the configuration whose baseline gave GRPO mixed rewards in every group. [Choosing the model](./how-it-works#choosing-the-model) has the baselines.
+By default, `train` uses Qwen3-4B with thinking on: the configuration whose baseline gave GRPO mixed rewards in every group. [Choosing the model](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#choosing-the-model) has the baselines.
 
 `--copy-style all` ships the whole folder: the trial pods import modules the entry points load only when they need them. In the UI, the `train` action has one `trial` child per trial and one `judge` child per judged trial. Each `trial` has its sandbox session under it.
 
@@ -105,20 +105,20 @@ What a team running SkyRL with Harbor gets from moving the trial tier onto Union
 
 | Situation | In a typical SkyRL and Harbor setup | With Union.ai |
 | --- | --- | --- |
-| The trainer process crashes mid-step | Trials run inside the generator or as tasks the trainer owns. After SkyRL resumes from its last checkpoint, the step's trials run again, unless you store trial results outside the process yourself. | Finished trials come back from Flyte's record, and only the trials in flight run again. See [the trainer crashes](./how-it-works#the-trainer-crashes-in-the-middle-of-a-step). |
-| One sandbox dies or times out | The generator retries the trial in process, and the retries die with the trainer. | One trial action retries on a fresh fork, and the step continues. See [a sandbox dies](./how-it-works#a-sandbox-dies-mid-trajectory). |
-| The judge fails after the API returned | When the judge runs in the verifier, a retried trial calls it again and is billed again, unless you cache verdicts yourself. | The traced call replays, with no second API call. See [the judge fails](./how-it-works#the-judge-fails-after-its-api-call). |
-| A step runs again after a crash | SkyRL runs the update again from its checkpoint, and the step's trials and judge calls run again too. | SkyRL runs the update again; the step's trials come back from Flyte in under a second. See [a training step runs again](./how-it-works#a-training-step-runs-again). |
-| You change the rubric | Comparing rubrics means generating the rollouts again, unless you built your own rollout store. | `rescore` judges stored rollouts again, or a recovered run retrains and reuses step 1's trials. See [re-score with a new rubric](./how-it-works#re-score-with-a-new-rubric). |
+| The trainer process crashes mid-step | Trials run inside the generator or as tasks the trainer owns. After SkyRL resumes from its last checkpoint, the step's trials run again, unless you store trial results outside the process yourself. | Finished trials come back from Flyte's record, and only the trials in flight run again. See [the trainer crashes](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#the-trainer-crashes-in-the-middle-of-a-step). |
+| One sandbox dies or times out | The generator retries the trial in process, and the retries die with the trainer. | One trial action retries on a fresh fork, and the step continues. See [a sandbox dies](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#a-sandbox-dies-mid-trajectory). |
+| The judge fails after the API returned | When the judge runs in the verifier, a retried trial calls it again and is billed again, unless you cache verdicts yourself. | The traced call replays, with no second API call. See [the judge fails](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#the-judge-fails-after-its-api-call). |
+| A step runs again after a crash | SkyRL runs the update again from its checkpoint, and the step's trials and judge calls run again too. | SkyRL runs the update again; the step's trials come back from Flyte in under a second. See [a training step runs again](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#a-training-step-runs-again). |
+| You change the rubric | Comparing rubrics means generating the rollouts again, unless you built your own rollout store. | `rescore` judges stored rollouts again, or a recovered run retrains and reuses step 1's trials. See [re-score with a new rubric](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#re-score-with-a-new-rubric). |
 | You debug one trial | Harbor writes each trial's agent and verifier logs to a trials directory on the machine that ran it, and the sandbox provider keeps its own logs, unless you ship both to shared storage. | Each trial is an action with its inputs, outputs, and logs, and its sandbox is a child action, in the UI and through `flyte.remote`. |
-| You want a counterfactual from turn 3 | Run the trial again up to turn 3 in a new sandbox for each alternative. | `branch_trial` rebuilds the trial's sandbox once and forks the running sandbox per alternative, each fork ready in a few seconds. See [a trial forked mid-trajectory](./how-it-works#a-trial-forked-mid-trajectory). |
-| Each trial needs its world | The sandbox provider starts each trial's sandbox from the world's container image. | The world disk is built once and forked per trial, with the sandbox ready in about a second. See [a world built once](./how-it-works#a-world-built-once-forked-per-trial). |
+| You want a counterfactual from turn 3 | Run the trial again up to turn 3 in a new sandbox for each alternative. | `branch_trial` rebuilds the trial's sandbox once and forks the running sandbox per alternative, each fork ready in a few seconds. See [a trial forked mid-trajectory](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#a-trial-forked-mid-trajectory). |
+| Each trial needs its world | The sandbox provider starts each trial's sandbox from the world's container image. | The world disk is built once and forked per trial, with the sandbox ready in about a second. See [a world built once](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#a-world-built-once-forked-per-trial). |
 
-The code changes are two classes, described in [What changes in your code](./how-it-works#what-changes-in-your-code).
+Two classes change. `UnionTrialGenerator` is a SkyRL `GeneratorInterface` that sends each trial to a Flyte action instead of running it in the trainer, and the same class serves SkyRL's synchronous and fully asynchronous trainers. `UnionSandboxEnvironment` is a Harbor environment provider that starts each trial on a fork of a world disk. Your agent keeps returning token-in, token-out output, and the masking rule for failed trials stays as it is.
 
 ## Durability, measured
 
-Each injection is an input to `train` or `smoke`, off by default, and fires once: sandbox and judge failures on an action's first attempt, trainer crashes once per run. [What we broke and what happened](./how-it-works#what-we-broke-and-what-happened) has each one in detail.
+Each injection is an input to `train` or `smoke`, off by default, and fires once: sandbox and judge failures on an action's first attempt, trainer crashes once per run. [What we broke and what happened](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#what-we-broke-and-what-happened) has each one in detail.
 
 | Failure injected | What happened | Measured |
 | --- | --- | --- |
@@ -139,11 +139,11 @@ In the run that retrains under the new rubric, the world builds and the first st
 
 ## Results
 
-After 20 steps, the held-out score rose from 0.37 to 0.46 over 128 trials, a small gain that isn't statistically significant at this size. The pitch here is durability, not training quality; [Results in detail](./how-it-works#results-in-detail) has the per-task numbers.
+After 20 steps, the held-out score rose from 0.37 to 0.46 over 128 trials, a small gain that isn't statistically significant at this size. The pitch here is durability, not training quality; [Results in detail](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#results-in-detail) has the per-task numbers.
 
 ## The code
 
-This section shows the essential pieces. [How the analyst example works](./how-it-works) has the rest: the agent, the generator, a trial's identity, and masking.
+This section shows the essential pieces. [How the analyst example works](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md) has the rest: the agent, the generator, a trial's identity, and masking.
 
 ### A trial in a sandbox
 
@@ -175,7 +175,7 @@ The judge runs in its own task, the only one with the API key. It scores the mem
 
 {{< code file="/unionai-examples/v2/tutorials/agentic_rl_sandboxes/judge.py" fragment="judge-trace" lang="python" >}}
 
-`@flyte.trace` replays the recorded call on a retry, the cache keys each verdict on the trial and the rubric, and a memo with no answer scores 0 without a call. [Judging](./how-it-works#judging) explains each.
+`@flyte.trace` replays the recorded call on a retry, the cache keys each verdict on the trial and the rubric, and a memo with no answer scores 0 without a call. [Judging](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#judging) explains each.
 
 ### A new rubric
 
@@ -185,15 +185,15 @@ Trying a new rubric costs only judge calls if the old trials can be read back in
 
 ## Limits
 
-- Sessions don't take custom images, so the provider takes a world disk where a Harbor task would name a Docker image. See [Bring your own world](./how-it-works#bring-your-own-world).
+- Sessions don't take custom images, so the provider takes a world disk where a Harbor task would name a Docker image. See [Bring your own world](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#bring-your-own-world).
 - Sandboxes are CPU-only. The model runs on the trainer's GPUs, and the trial reaches it over the network.
 - The runs train Qwen3-4B, which fits training and serving on one GPU node. Nothing in the trial tier depends on the model's size: a larger model needs more trainer GPUs, and the trials, sandboxes, and judge calls stay the same.
 - With Flyte's Ray plugin, a trainer whose process dies without raising (an out-of-memory kill or a lost node) fails the run instead of using its retries: the plugin treats a failed Ray job as permanent unless the task left a recoverable error, and a raised error leaves one. The failures run therefore makes the trainer raise.
-- The numbers on this page come from short training runs and a load test; see [How the analyst example works](./how-it-works) for their sizes.
+- The numbers on this page come from short training runs and a load test; see [How the analyst example works](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md) for their sizes.
 
 ## Related
 
-- [How the analyst example works](./how-it-works): the internals and every measurement in detail.
+- [How the analyst example works](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md): the internals and every measurement in detail.
 - Sandbox VMs: sessions, networks, and runtimes.
 - SWE-Gym rollouts on Sandbox VMs: the same build-once, fork-per-trial pattern for coding tasks.
 - [Harness evals and trace audits for agentic RL](../agentic-rl-evals/_index): check the harness before you train.
