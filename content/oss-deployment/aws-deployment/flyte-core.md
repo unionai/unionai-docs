@@ -624,10 +624,13 @@ On the recommended `authType: iam` path there is no storage secret to manage.
 
 ## Values differences from flyte-binary
 
-The two charts configure the same platform but organize their values differently. A
-`values.yaml` written for `flyte-core` fails loudly on `flyte-binary`, but one written
-for `flyte-binary` installs here and silently ignores every setting in the middle column
-below. The settings that move:
+The two charts configure the same platform but organize their values differently.
+Neither chart rejects the other's keys. A `values.yaml` written for `flyte-binary`
+installs here and silently ignores the middle-column settings below, except those under
+`configuration.inline`, which `flyte-core` passes through to every component. One
+written for `flyte-core` installs on `flyte-binary` and silently ignores its
+`components`, `configuration.runs`, `configuration.executor` and other `flyte-core`-only
+keys. The settings that move:
 
 | Setting | `flyte-binary` | `flyte-core` |
 |---|---|---|
@@ -647,6 +650,7 @@ below. The settings that move:
 
 Everything else — the `configuration.database`, `configuration.storage`,
 `serviceAccount`, `console`, and `ingress` blocks, including `apiJwtIngress` and
-`wellknownIngress` — is shaped the same in both charts.
+`wellknownIngress` — is shaped the same in both charts, except
+`ingress.apiJwtIngress.keepHttpRoutes`, which only `flyte-core` has.
 
 Next: secure the deployment with [Authentication and SSO](../authentication).
