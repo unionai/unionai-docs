@@ -150,7 +150,7 @@ kubectl -n union port-forward svc/selfhosted-base 8080:80
 
 Open [http://localhost:8080/v2](http://localhost:8080/v2).
 
-Add a license key before you run anything: open **Settings → License** and select **Get a key**, or set `license.existingSecret`. Without a valid key, Self-Hosted Base is read-only and refuses new runs. See [License key](./_index#license-key).
+Add a license key before you run anything: open **Settings → License**, select **Get a key** to have the key issued, then come back, select **Add key** and paste it. You can also set `license.existingSecret`. Without a valid key, Self-Hosted Base is read-only and refuses new runs. See [License key](./_index#license-key).
 
 ## Run a workflow
 
