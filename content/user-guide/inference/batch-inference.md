@@ -460,7 +460,7 @@ from flyte.extras import TokenBatcher
 
 image = (
     flyte.Image.from_debian_base()
-    .with_pip_packages("vllm", "hf-transfer", "unionai-reuse")
+    .with_pip_packages("vllm", "hf-transfer", "unionai-reuse>=0.2.0")
     .with_env_vars({"HF_HUB_ENABLE_HF_TRANSFER": "1"})
 )
 

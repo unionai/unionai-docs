@@ -22,17 +22,19 @@ Pick one:
 
 Both charts read the same underlying Flyte configuration and run the same binary image,
 so the choice is mostly about operations. The API surfaces are close but not identical:
-`flyte-core`'s ingress routes neither `RunLogsService` nor `SettingsService`, and the
+`flyte-core`'s ingress doesn't route `RunLogsService` (nor `SettingsService` before chart v2.0.54), and the
 bundled connector is enabled by default only on `flyte-binary`. The `flyte-core` guide
 is written to mirror the `flyte-binary` one step-for-step, so you can compare them side
 by side.
 
-> [!NOTE] The values schemas are not interchangeable
+> [!NOTE] The values files are not interchangeable
 > The two charts organize their values differently — `flyte-binary` nests service
 > settings under `flyte-core-components`, `flyte-core` under `configuration` and
-> `components`. A `values.yaml` written for `flyte-core` fails loudly on `flyte-binary`,
-> but one written for `flyte-binary` installs on `flyte-core` and silently ignores every
-> `flyte-core-components`, `deployment` and `enabled_plugins` setting in it.
+> `components`. Neither chart rejects the other's keys. A `values.yaml` written for
+> `flyte-binary` installs on `flyte-core` and silently ignores its
+> `flyte-core-components`, `deployment`, and `enabled_plugins` settings. One written for
+> `flyte-core` installs on `flyte-binary` and silently ignores its `components`,
+> `configuration.runs`, `configuration.executor`, and other `flyte-core`-only settings.
 > The [`flyte-core` page](./flyte-core#values-differences-from-flyte-binary) lists
 > the differences.
 

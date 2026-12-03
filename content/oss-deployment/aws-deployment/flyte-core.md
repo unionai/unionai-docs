@@ -212,13 +212,14 @@ ingress:
     alb.ingress.kubernetes.io/healthcheck-path: /healthz
 ```
 
-That renders one `Ingress` named `flyte-http` carrying fifteen path prefixes (two
-more when `app` is enabled):
+That renders one `Ingress` named `flyte-http` carrying 16 path prefixes (two
+more when `app` is enabled). Charts before v2.0.54 don't route
+`.settings.SettingsService` and render 15:
 
 | Path prefix | Backend |
 |---|---|
 | `/v2` (`console.basePath`) | `flyte-console` |
-| `/flyteidl2.workflow.RunService`, `.task.TaskService`, `.trigger.TriggerService`, `.project.ProjectService`, `.auth.IdentityService` | `flyte-runs` |
+| `/flyteidl2.workflow.RunService`, `.task.TaskService`, `.trigger.TriggerService`, `.project.ProjectService`, `.auth.IdentityService`, `.settings.SettingsService` (v2.0.54 or later) | `flyte-runs` |
 | `/flyteidl2.actions.ActionsService` | `flyte-actions` |
 | `/flyteidl2.workflow.EventsProxyService` | `flyte-events` |
 | `/flyteidl2.cacheservice.v2.CacheService` | `flyte-cache` |
@@ -623,10 +624,13 @@ On the recommended `authType: iam` path there is no storage secret to manage.
 
 ## Values differences from flyte-binary
 
-The two charts configure the same platform but organize their values differently. A
-`values.yaml` written for `flyte-core` fails loudly on `flyte-binary`, but one written
-for `flyte-binary` installs here and silently ignores every setting in the middle column
-below. The settings that move:
+The two charts configure the same platform but organize their values differently.
+Neither chart rejects the other's keys. A `values.yaml` written for `flyte-binary`
+installs here and silently ignores the middle-column settings below, except those under
+`configuration.inline`, which `flyte-core` passes through to every component. One
+written for `flyte-core` installs on `flyte-binary` and silently ignores its
+`components`, `configuration.runs`, `configuration.executor`, and other `flyte-core`-only
+keys. The settings that move:
 
 | Setting | `flyte-binary` | `flyte-core` |
 |---|---|---|
@@ -646,6 +650,9 @@ below. The settings that move:
 
 Everything else — the `configuration.database`, `configuration.storage`,
 `serviceAccount`, `console`, and `ingress` blocks, including `apiJwtIngress` and
-`wellknownIngress` — is shaped the same in both charts.
+`wellknownIngress` — is shaped the same in both charts, with these exceptions: only
+`flyte-core` has `console.enabled`, `console.autoscaling`, `console.podDisruptionBudget`,
+and `ingress.apiJwtIngress.keepHttpRoutes` (chart v2.0.54 or later), and only
+`flyte-binary` has `serviceAccount.imagePullSecrets`.
 
 Next: secure the deployment with [Authentication and SSO](../authentication).
