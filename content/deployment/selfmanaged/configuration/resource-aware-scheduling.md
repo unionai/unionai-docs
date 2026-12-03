@@ -148,9 +148,9 @@ The setting renders a read-only `ClusterRole` that lets the operator list and wa
 when `clusterWidePods` is set. It is independent of `singleNamespace`: a single-namespace data plane
 can report capacity without the broad operator `ClusterRole`.
 
-Set `clusterWidePods: true` on a data plane with `singleNamespace: true`. Without it, a
-single-namespace operator is limited to its own namespace, so it reports node counts and allocatable
-capacity but not usage or accelerators.
+Set `clusterWidePods: true` when the operator is namespace-limited: `singleNamespace: true` on chart
+2026.11.4 or later, or `low_privilege: true` on earlier charts. Without it, the operator reports node
+counts and allocatable capacity but not usage or accelerators.
 
 ## Set resource caps on your queues
 
