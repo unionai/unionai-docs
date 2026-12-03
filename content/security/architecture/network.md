@@ -116,9 +116,9 @@ If a TLS-inspecting proxy, such as Zscaler or Netskope, sits on this path, exemp
 Container registries depend on the image builder:
 
 - With the remote builder (`builder: remote` in your `flyte` configuration), the image is built in your data plane. The client uploads the build context through a signed URL and reaches no container registry.
-- With the local builder, the default when no builder is configured, Docker on your machine pulls base images and pushes the built image. Allow the registries your images pull from and the registry you push to.
+- With the local builder, the default when no builder is configured, Docker on your machine pulls base images and pushes the built image. Allow the registries your images pull from, including `ghcr.io` for the default base images and the `uv` image, the package indexes your images install from, and the registry you push to.
 
-The CLI and SDK also send crash reports to Sentry at `o4507249423810560.ingest.us.sentry.io`. They don't need this destination to work. Set `DO_NOT_TRACK=1` to turn crash reporting off.
+The CLI and SDK also send crash reports, and counts of runs, deploys, and their outcomes, to Sentry at `o4507249423810560.ingest.us.sentry.io`. They don't need this destination to work. Set `DO_NOT_TRACK=1` to turn this telemetry off.
 
 ## Verification
 
