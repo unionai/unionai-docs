@@ -311,16 +311,16 @@ OmegaConf's `MISSING` sentinel marks a required field that has no default:
 from omegaconf import MISSING
 
 @dataclass
-class TrainConf:
+class DataConf:
     data_path: str = MISSING
     epochs: int = 10
 
 # Pass with MISSING still unset — serialization succeeds.
-cfg = OmegaConf.structured(TrainConf())
+cfg = OmegaConf.structured(DataConf())
 flyte.run(train, cfg=cfg)
 
 # Or fill it before passing.
-cfg = OmegaConf.structured(TrainConf(data_path="/data/imagenet"))
+cfg = OmegaConf.structured(DataConf(data_path="/data/imagenet"))
 flyte.run(train, cfg=cfg)
 ```
 
@@ -405,7 +405,7 @@ async def structured_merge_pipeline() -> str:
         }
     )
     cfg = OmegaConf.merge(base, overrides)
-    return await validate_config(cfg)
+    return OmegaConf.to_yaml(cfg)
 ```
 
 Every key in the override layer must exist on the `TrainConf` from [Basic structured config](#basic-structured-config): merging a key the dataclass doesn't define raises `omegaconf.errors.ConfigKeyError`.
