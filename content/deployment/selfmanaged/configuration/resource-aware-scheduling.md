@@ -120,10 +120,10 @@ on.
 > [!WARNING] Keep the declaration in sync with the cluster
 > The scheduler decides from the declaration, not from the nodes that exist. Update it in the same
 > change that adds, resizes, or removes a node pool. A GPU pool you added but did not declare is
-> invisible to the scheduler: a task that asks for that GPU fails as `INFEASIBLE`, because no declared
-> pool offers it. A pool you removed but left declared still counts as room, so work is placed on the
-> cluster and then pends in Kubernetes. Turn on observed capacity (below) to see the declaration next to
-> what the cluster is actually running on the cluster page's **Node pools** tab.
+> invisible to the scheduler. If every cluster the queue routes to has a declaration and none offers
+> that GPU, the task fails as `INFEASIBLE`. A pool you removed but left declared still counts as room,
+> so work is placed on the cluster and then pends in Kubernetes. Turn on observed capacity (below) to see
+> the declaration next to what the cluster is actually running on the cluster page's **Node pools** tab.
 
 `NodeGroups.get` and `NodeGroups.set` in `flyteplugins.union.remote` do the same from Python; see the
 [NodeGroups reference](../../../api-reference/union-plugin/flyteplugins.union.remote/nodegroups).
