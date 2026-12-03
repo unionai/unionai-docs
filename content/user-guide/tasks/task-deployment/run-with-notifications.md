@@ -36,12 +36,12 @@ The `on_phase` parameter accepts a single phase or a tuple of phases from `flyte
 
 The backend substitutes template variables at delivery time in these fields:
 
-- `notify.Slack`: `message` and `blocks`
-- `notify.Teams`: `title`, `message`, and `card`
-- `notify.Email`: `subject`, `body`, and `html_body`
-- `notify.Webhook`: `body`
+- `flyte.notify.Slack`: `message` and `blocks`
+- `flyte.notify.Teams`: `title`, `message`, and `card`
+- `flyte.notify.Email`: `subject`, `body`, and `html_body`
+- `flyte.notify.Webhook`: `body`
 
-Other fields aren't substituted. In particular, a variable in a `notify.Webhook` `url` or `headers` value isn't replaced: the backend uses it as written.
+Other fields aren't substituted. In particular, a variable in a webhook's `url` or `headers` value isn't replaced: the backend uses it as written.
 
 The available variables:
 
