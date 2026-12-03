@@ -74,7 +74,7 @@ env = flyte.TaskEnvironment(
     image=flyte.Image.from_uv_script(
         __file__,
         name="flyte",
-    ).with_pip_packages("unionai-reuse>=0.1.3"),
+    ).with_pip_packages("unionai-reuse>=0.2.0"),
     reusable=flyte.ReusePolicy(
         replicas=3,  # 1 for the consumer loop + 2 workers, so processing never starves
         idle_ttl=300,  # Idle time to keep the task environment alive

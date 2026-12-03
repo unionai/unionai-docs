@@ -49,6 +49,9 @@ For example:
 
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/container-images/from_debian_base.py" lang="python" >}}
 
+Default images for `flyte` 2.15 and later require Python 3.11 or later. With `flyte` 2.15.1 or later, `from_debian_base()` raises a `ValueError` for a `python_version` below 3.11, unless you also pass `flyte_version` or `install_flyte=False` (which builds the image without Flyte).
+The 2.14 releases were the last with Python 3.10 images. To keep Python 3.10, pin one of them, for example `Image.from_debian_base(python_version=(3, 10), flyte_version="2.14.1")`, and install the same `flyte` release locally.
+
 > [!NOTE]
 > A registry is only needed when the image is **built locally** (it's where the built image is pushed); it isn't required when using the Union backend `ImageBuilder`, which builds on the cluster.
 > The easiest way to set it is once in your config, `image.registry` (or the `FLYTE_IMAGE_REGISTRY` environment variable), so you don't have to repeat it in every `Image`. Set `registry=` on an `Image` only to override. See [Image building](#image-building).
