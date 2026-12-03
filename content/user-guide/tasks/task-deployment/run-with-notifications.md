@@ -41,6 +41,8 @@ The backend substitutes template variables at delivery time in these fields:
 - `notify.Email`: `subject`, `body`, and `html_body`
 - `notify.Webhook`: `body`
 
+Other fields aren't substituted. In particular, a variable in a `notify.Webhook` `url` or `headers` value isn't replaced: the backend uses it as written.
+
 The available variables:
 
 | Variable | Description |
