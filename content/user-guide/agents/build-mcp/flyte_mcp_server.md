@@ -312,7 +312,7 @@ By default, `create_secret` and `update_secret` take no `value` argument, so the
 
 {{< variant union >}}
 {{< markdown >}}
-- **Over HTTP**, a `url` on the MCP server (under `/secret-input/`) that the person opens to type the value into a form. The link works once and expires after 10 minutes, at the result's `expires_at`. The pending links live in the server's memory, so they last only as long as the server process: run the server as a single replica, and note that if it scales to zero (the default scaling) before the person submits the form, the link is lost.
+- **Over HTTP**, a `url` on the MCP server (under `/secret-input/`) that the person opens to type the value into a form. The link works once and expires after 10 minutes, at the result's `expires_at`. The pending links live in the server's memory, so they last only as long as the server process: run the server as a single replica. If it scales to zero (the default scaling) before the person submits the form, the link is lost. A client that supports MCP URL elicitation receives the link as an elicitation request instead of in the result.
 {{< /markdown >}}
 {{< /variant >}}
 
