@@ -617,8 +617,9 @@ Kubernetes event exporter yourself, for example
 
 **Delivery.** Each Event is named `<TaskAction UID>.<attempt>.<phase>.<version>`, so
 one action event yields at most one Kubernetes Event, even when the executor
-reconciles the action again. Use that name, or the annotations it is built from, to
-deduplicate downstream when your exporter can deliver an Event more than once. An
+reconciles the action again. Use that name (the Event's `metadata.name`) to deduplicate
+downstream when your exporter can deliver an Event more than once. The annotations
+don't carry the UID, and an action name isn't unique across runs. An
 Event the API server rejects as invalid or forbidden is logged by the executor and
 dropped. Kubernetes deletes Events after the API server's `--event-ttl` (one hour by
 default), so an exporter that is down longer than that misses them.
