@@ -10,6 +10,7 @@ top_menu: true
 # Zero Trust security
 
 Union.ai is built on a **Zero Trust security** model: no component is trusted by default, every request is authenticated and authorized, and customer data, code, and secrets stay in the customer's own data plane and never enter Union.ai's infrastructure.
+In [Self-Hosted Base](#deployment-models) deployments, requests are authenticated and authorized only once you put an authenticating proxy in front of it and turn on role-based access control.
 This section provides a comprehensive overview of that model (Union.ai's security architecture, practices, and compliance posture) for enterprise security professionals evaluating the platform.
 Beyond describing the model, it provides concrete verification steps so that reviewers can independently confirm each claim against a running system.
 
@@ -25,14 +26,14 @@ Enterprise customers can further restrict the client-to-data-plane path with the
 No inbound firewall rules are required on the customer's external network perimeter under either configuration.
 
 **[Data protection](./data-protection/_index)**
-No customer data ever transits Union.ai's control plane. Workflow inputs and outputs, code bundles, secret writes, logs, reports, and auxiliary UI traffic are served directly from the customer's data plane through the Direct-to-Data-Plane tunnel. An Envoy router inside the customer's cluster authenticates each request. The data plane's `dataproxy` service then enforces RBAC by asking the control plane's authorizer, which receives the caller's identity and the requested action, not customer data.
+No customer data ever transits Union.ai's control plane. In Union-Managed and Self-Managed deployments, workflow inputs and outputs, code bundles, secret writes, logs, reports, and auxiliary UI traffic are served directly from the customer's data plane through the Direct-to-Data-Plane tunnel. An Envoy router inside the customer's cluster authenticates each request. The data plane's `dataproxy` service then enforces RBAC by asking the control plane's authorizer, which receives the caller's identity and the requested action, not customer data.
 The control plane holds orchestration metadata only (run IDs, schedules, phase transitions, task definitions, error messages, and the RBAC graph), always encrypted at rest.
 
 **[Identity and access](./identity-and-access/_index)**
-Authentication is done via OIDC/SSO, API keys, and service accounts.
-Role-based access control enforces least-privilege.
+In Union-Managed and Self-Managed deployments, authentication is done via OIDC/SSO, API keys, and service accounts, and role-based access control enforces least-privilege.
+Self-Hosted Base relies on an authenticating proxy you provide, and its role-based access control is off until you turn it on.
 No customer data transits Union.ai's control plane, and secret values cannot be read back through the API.
-Union.ai personnel who hold a role in a customer's tenant see what that role authorizes, served from the customer's data plane and subject to the same RBAC and audit logging as any other user.
+In Union-Managed and Self-Managed deployments, Union.ai personnel who hold a role in a customer's tenant see what that role authorizes, served from the customer's data plane and subject to the same RBAC and audit logging as any other user.
 See [Human access controls](./identity-and-access/human-access) for what that access covers in each deployment model.
 
 **[Compliance and governance](./compliance/_index)**
@@ -57,6 +58,8 @@ Under the default tier, it also opens the outbound [Direct-to-Data-Plane tunnel]
 In **[Self-Hosted Base](../deployment/selfhosted-base/_index)** deployments, the customer runs all of Union.ai in their own Kubernetes cluster: one pod runs the services that store and run workflows, and the UI.
 Nothing runs in Union.ai's cloud.
 License keys are verified offline, against Union.ai's public keys built into each release, so nothing is sent to Union.ai.
+By default, Self-Hosted Base doesn't sign anyone in, its role-based access control is off, and every request is allowed.
+Before more than one person uses it, put an [authenticating proxy](../deployment/selfhosted-base/authentication) in front of it and turn on [role-based access control](../deployment/selfhosted-base/authorization).
 
 In Union-Managed and Self-Managed deployments, Enterprise customers can elect the [Sovereign Data Plane](./architecture/sovereign-data-plane) tier, under which the client-to-data-plane path runs through a customer-managed internal load balancer reachable only from the corporate VPN: no third-party network on the path, and no client route into the data plane from outside the customer's corporate network.
 
