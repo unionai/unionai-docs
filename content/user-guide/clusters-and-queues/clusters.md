@@ -529,17 +529,20 @@ queue together.
 
 ## Troubleshoot a cluster
 
-Two commands read from a cluster's data plane what its {{< key product_name >}}
-components are running with and what they are logging. Full options are in the
-[CLI reference](../../api-reference/flyte-cli).
+Two commands show, from a cluster's data plane, how its
+{{< key product_name >}} components are configured and what they are logging.
+Full options are in the [CLI reference](../../api-reference/flyte-cli).
 
-- **`flyte get cluster-config <cluster>`** shows the live contents of the
-  ConfigMaps the cluster's core components run with, such as `union-operator`,
-  `executor`, `leaseworker`, and `flyte-propeller-config`. Use it when a
-  configuration change doesn't seem to take effect: it shows what the cluster
-  is running, not what your values file says. Depending on the data plane's
-  version, OAuth client secrets may show as `<redacted>` instead of their
-  value; that is not a misconfiguration. `--config-map <name>` limits the
+- **`flyte get cluster-config <cluster>`** shows the current contents of the
+  ConfigMaps the cluster's core components run from, such as `union-operator`,
+  `leaseworker`, `flyte-propeller-config`, and
+  `flyte-clusterresourcesync-config`. Use it when a configuration change doesn't
+  seem to take effect: it shows what the ConfigMaps on the cluster hold, not
+  what your values file says. A running component may not have loaded those
+  contents yet, so a ConfigMap that is right doesn't prove the component is
+  using it. Depending on the data plane's version, OAuth client secrets may
+  show as `<redacted>` instead of their value; that is not a
+  misconfiguration. `--config-map <name>` limits the
   output to one ConfigMap, and `--key <key>` to one key in it. `--raw` prints
   the values unformatted, for piping. `--key` and `--raw` both require
   `--config-map`. After the output, a **Not collected** line lists each ConfigMap
