@@ -20,7 +20,13 @@ On the Mac:
 2. Install the plugin with `pip install flyteplugins-omlx`.
 3. Start a devbox with `flyte start devbox --apple-silicon`. For its requirements, see [Using the Apple Silicon GPU](../../get-started/run-modes/running-devbox#using-the-apple-silicon-gpu).
 
-The app finds an `omlx` binary on its `PATH`, in `/opt/homebrew/bin`, or in `/usr/local/bin`. If it finds none, the server exits with code 127 and prints that oMLX is not installed, with the install commands.
+The app looks for oMLX in this order:
+
+1. An `omlx` command on the app's `PATH`, which holds only the `bin` directory of the environment the app runs in. That environment has `image`'s pip packages.
+2. `/opt/homebrew/bin/omlx`, then `/usr/local/bin/omlx`.
+3. The `omlx.cli` module, imported from the app's environment.
+
+An oMLX installed with pip into another Python environment is found only if its `omlx` command is in `/opt/homebrew/bin` or `/usr/local/bin`. If none of these finds oMLX, the server exits with code 127 and prints that oMLX is not installed, with the install commands.
 
 ## Basic oMLX endpoint
 
@@ -49,7 +55,10 @@ oMLX serves the MLX-format models in its model directory. Without `model_dir`, t
 
 Values with spaces are quoted for you. An argument of the form `$MY_VAR` isn't quoted.
 
-To accept connections on another interface, pass `--host` in `extra_args`. It replaces the default `--host 127.0.0.1`.
+To accept connections on every interface, pass `--host 0.0.0.0` in `extra_args`, with `--host` as a separate argument. It replaces the default `--host 127.0.0.1`.
+
+> [!WARNING]
+> The app runs natively on the Mac, outside the devbox, whose ports are published on `127.0.0.1` only. With `--host 0.0.0.0`, oMLX itself listens on the Mac's network interfaces, so anyone who can reach the Mac can call it directly, without going through the app's URL. Set `api_key` before you do this.
 
 ## Call the endpoint
 
