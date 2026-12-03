@@ -140,7 +140,7 @@ Group clusters that share a data plane. Create and manage pools, or stay on the 
 {{< /link-card >}}
 
 {{< link-card target="clusters" icon="cloud" title="Clusters" >}}
-Register execution clusters into a pool and inspect their state, capacity, and bound queues.
+Register execution clusters into a pool, inspect their state, capacity, and bound queues, and read their component config and system logs.
 {{< /link-card >}}
 
 {{< link-card target="queues" icon="list-task" title="Managing queues" >}}
