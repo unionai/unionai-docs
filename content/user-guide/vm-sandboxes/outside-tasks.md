@@ -44,7 +44,7 @@ Initialize `flyte` with a project and a domain before you open a session. Sessio
 From outside your cluster, every call to a session goes through the Union.ai data proxy, signed in as you, the same sign-in `flyte.init_from_config()` uses. Commands, files, ports, commits, and snapshots all work as they do in a task.
 
 > [!NOTE] Calls from outside the cluster are slower
-> Each call from outside the cluster makes a round trip through the data proxy, so commands take noticeably longer than the few milliseconds they take from a task or an app. Union.ai is working to reduce this overhead. For high-volume workloads, such as many parallel RL rollouts, run the driver as a task or an app in your cluster.
+> Each call from outside the cluster makes a round trip through the data proxy, so commands take noticeably longer than the few milliseconds they take from a task or an app. For high-volume workloads, such as many parallel RL rollouts, run the driver as a task or an app in your cluster.
 
 For runs with nobody at the keyboard, sign in with an API key. A browser sign-in that expires in the middle of a run waits for you to sign in again.
 
@@ -122,7 +122,7 @@ app_env = FastAPIAppEnvironment(
     name="sandbox-api",
     app=app,
     image=flyte.Image.from_debian_base().with_pip_packages(
-        "flyteplugins-union>=0.26.0", "fastapi", "uvicorn"
+        "flyteplugins-union>=0.26.3", "fastapi", "uvicorn"
     ),
 )
 ```

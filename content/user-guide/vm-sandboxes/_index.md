@@ -12,7 +12,7 @@ mermaid: true
 > [!NOTE] Early access preview
 > Sandbox VMs are in early access. The API can change between releases. A sandbox runs as a microVM, the default, or as a gVisor sandbox. MicroVM support is not enabled by default: it needs special node configuration and setup in your data plane. To enable it in your Union.ai environment, talk to your Union.ai solutions team. gVisor sandboxes need no special node resources. See [Choose a runtime](./runtimes).
 >
-> Sandbox VMs require `flyteplugins-union` 0.26.0 or later: `pip install "flyteplugins-union>=0.26.0"`.
+> Sandbox VMs require `flyteplugins-union` 0.26.3 or later: `pip install "flyteplugins-union>=0.26.3"`.
 
 A Sandbox VM is a lightweight virtual machine with its own Linux kernel. Where you don't have nodes that can run virtual machines, the same API runs a [gVisor sandbox](./runtimes) on any node. You start one from Python, run commands and move files in it, and throw it away when you are done. Use Sandbox VMs when you need to run code you did not write and do not trust: code from an LLM, from a coding agent, from your users, or from a reinforcement learning policy.
 
@@ -31,7 +31,7 @@ code_runner = sandbox.SandboxEnvironment(name="code-runner")
 
 env = flyte.TaskEnvironment(
     name="agent",
-    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.26.0"),
+    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.26.3"),
 )
 
 
@@ -123,7 +123,7 @@ Flyte offers other ways to run untrusted code. See [Sandboxing](../agents/sandbo
 Use Sandbox VMs for:
 
 - **Coding agents.** Give each agent task its own machine to write files, install packages, and run tests. Allow only the package hosts it needs. Discard the VM when the task ends.
-- **Reinforcement learning rollouts.** Build an environment once, then start each rollout on its own copy-on-write fork of it, in parallel. See the [SWE-Gym rollouts tutorial](../../tutorials/reinforcement-learning/swe-gym-sandboxes/_index).
+- **Reinforcement learning rollouts.** Build an environment once, then start each rollout on its own copy-on-write fork of it, in parallel.
 - **Code execution in live products.** Run user or model code inside a data analysis assistant or an in-app code runner, at interactive speed.
 - **Long-lived workspaces.** Suspend an agent's sandbox while it waits on a person or a long tool call, and resume it with its processes intact.
 
@@ -131,9 +131,8 @@ Use Sandbox VMs for:
 
 - For microVMs, the default runtime: a Union.ai data plane with microVM support enabled. This needs special node configuration and setup. Talk to your Union.ai solutions team to enable it.
 - For gVisor sandboxes: no special node resources. See [Choose a runtime](./runtimes).
-- `flyteplugins-union` 0.26.0 or later, which needs `flyte` 2.13.4 or later and earlier than 2.15.0.
-- A control plane and sandbox nodes that match the plugin. Sandbox sessions of 0.26.0 are a different task type from those of earlier releases. If a session is refused with a message about its task type, or stays queued until `ready_timeout`, the platform and the plugin don't match: ask your Union.ai solutions team which plugin release your platform runs.
+- `flyteplugins-union` 0.26.3 or later, which needs `flyte` 2.13.4 or later. A gVisor sandbox opened from a task needs `flyte` 2.14.0 or later.
+- A control plane and sandbox nodes that match the plugin. If a session is refused with a message about its task type, or stays queued until `ready_timeout`, the platform and the plugin don't match: ask your Union.ai solutions team which plugin release your platform runs.
 - Python 3.10 or later.
-- With `flyteplugins-union` 0.26.0, `connectrpc` earlier than 0.11 in the task image. With 0.11, every call to a session opened from a task fails with `SandboxSessionError` and a message that ends in `is not answering: to_binary`. Add `"connectrpc<0.11"` to the image's packages. Later releases of the plugin work with both.
 
 {{< subpage-cards >}}

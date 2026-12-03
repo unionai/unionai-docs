@@ -87,7 +87,7 @@ from flyteplugins.union.sandbox import SandboxVolume
 runner = sandbox.SandboxEnvironment(name="fix-runner", max_duration=600)
 env = flyte.TaskEnvironment(
     name="fix-bug",
-    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.26.0"),
+    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.26.3"),
 )
 
 STATS = "def mean(xs):\n    return sum(xs) / len(xs)\n"
@@ -190,10 +190,10 @@ flyte get volumes
 flyte get volumes python-data-stack
 ```
 
-Each row has the volume's size, its locator, and the sandbox run that published it. Disks published by `flyteplugins-union` earlier than 0.26.0 are not listed.
+Each row has the volume's size, its locator, and the sandbox run that published it.
 
 Publishing needs task artifacts enabled on your cluster. Ask your Union.ai solutions team if `from_artifact` finds nothing after a session closes cleanly.
 
 ## Disks are not removed by age
 
-A committed or published disk stays in your data plane's object store after the session and the run that made it. Nothing removes a disk by age: `SandboxVolume.expires_at` is a reserved field that nothing sets or enforces, and the `expiry` option of earlier releases has been removed. Plan for this when a disk holds files written by untrusted code.
+A committed or published disk stays in your data plane's object store after the session and the run that made it. Nothing removes a disk by age: `SandboxVolume.expires_at` is a reserved field that nothing sets or enforces. Plan for this when a disk holds files written by untrusted code.

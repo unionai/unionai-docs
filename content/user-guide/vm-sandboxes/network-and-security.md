@@ -65,7 +65,7 @@ The VM boundary protects your infrastructure from the code. It does not protect 
 A secret declared on a `SandboxEnvironment` is mounted into the VM. Every command in the session can read it, including the untrusted code.
 
 > [!WARNING] Keep credentials with the driver
-> Do not give a sandbox your model API key, a cloud credential, or a token with write access, unless the code in it must have that credential. Keep credentials in the task, app, or script that drives the sandbox. The driver calls the model, sends commands into the sandbox, and reads results out. This is how the [SWE-Gym tutorial](../../tutorials/reinforcement-learning/swe-gym-sandboxes/_index) is built: the sandboxes get no secrets and, except for one build step, no network.
+> Do not give a sandbox your model API key, a cloud credential, or a token with write access, unless the code in it must have that credential. Keep credentials in the task, app, or script that drives the sandbox. The driver calls the model, sends commands into the sandbox, and reads results out.
 
 If a sandbox needs a credential, scope it to what that code needs: a read-only token, and a network allowlist with only the host it is for. An allowlist limits where a stolen secret can be sent.
 

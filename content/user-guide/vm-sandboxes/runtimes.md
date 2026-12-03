@@ -100,6 +100,6 @@ For code you consider hostile, or for workloads where sandboxes of different cus
 
 ## Requirements
 
-- `flyteplugins-union` 0.26.0 or later.
+- `flyteplugins-union` 0.26.3 or later.
 - For `"microvm"`: a data plane with microVM support enabled. This needs special node configuration and setup. Talk to your Union.ai solutions team.
-- For `"gvisor"` inside a task: a `flyte` release recent enough to schedule gVisor sessions. With an older one, opening the session raises `SandboxUsageError` with a message that says to upgrade `flyte`. Sessions opened outside a task do not have this requirement.
+- For `"gvisor"` inside a task: `flyte` 2.14.0 or later in the task image. With an earlier one, opening the session raises `SandboxUsageError`. Sessions opened outside a task do not have this requirement.

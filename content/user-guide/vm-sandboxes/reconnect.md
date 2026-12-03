@@ -105,12 +105,12 @@ flyte connect sandbox my-agent
 flyte connect sandbox my-agent --runtime gvisor --cpu 2 --memory 4Gi --network pypi
 ```
 
-Press `Ctrl-]` to detach, or exit the shell. Unlike `env.connect`, leaving suspends the sandbox by default, for 10 minutes. Run the same command again to carry on: within that time the sandbox is resumed with its processes as they were, and after it the sandbox is restored from its recorded state. The shell itself is found again by name, unless it has exited.
+Press `Ctrl-]` to detach, or exit the shell. Unlike `env.connect`, leaving suspends the sandbox by default with `--keep 0`: its run ends as soon as its snapshot is taken, which frees the node. Run the same command again to carry on: the sandbox is restored from its recorded state, with its processes as they were. To resume it in place instead, pass a duration such as `--keep 10m` and connect again within that time. The shell itself is found again by name, unless it has exited.
 
 | Option | Default | What it sets |
 | --- | --- | --- |
 | `--on-exit` | `suspend` | What leaving does: `suspend`, `detach`, or `close`. |
-| `--keep` | `10m` | How long a suspended sandbox is kept, 1 hour at most. |
+| `--keep` | `0` | How long a suspended sandbox is kept paused on its node, 1 hour at most. `0` ends its run once its snapshot is taken. |
 | `--runtime` | `microvm` | `microvm` or `gvisor`, for a sandbox this creates. |
 | `--cpu`, `--memory` | 1 vCPU, 1 GiB | The size of a sandbox this creates. |
 | `--network` | `none` | `none`, `pypi`, or `internet`, for a sandbox this creates. |
@@ -130,7 +130,7 @@ flyte get sandbox my-agent
 
 Each time a sandbox is restored after its run ended, it gets a new run, counted by its generation.
 
-Pause a running sandbox without opening a shell in it. A connect within `--keep` (10 minutes by default, 1 hour at most) resumes it where it was:
+Pause a running sandbox without opening a shell in it. A connect within `--keep` (1 hour at most) resumes it where it was. With the default, `0`, its run ends once its snapshot is taken, and the next connect restores it:
 
 ```bash
 flyte suspend sandbox my-agent
@@ -169,6 +169,3 @@ With `create=False`, `connect` only finds a sandbox:
 - It takes no `volume` and no `volumes`, because it creates nothing.
 
 It also reaches a sandbox that `env.session(name)` started outside a task, by its `sb.name`. Leaving the block does `on_exit`, as for any connect: by default the sandbox keeps running. See [Reconnect to a session](./outside-tasks#reconnect-to-a-session).
-
-> [!NOTE] Coming from an earlier release
-> `env.connect(name, create=False)` replaces `env.attach(name)` and `env.attach(name, resume=True)`. Unlike `attach` without `resume`, it resumes a suspended sandbox.

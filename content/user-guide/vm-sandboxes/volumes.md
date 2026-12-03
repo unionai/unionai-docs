@@ -19,7 +19,7 @@ from flyteplugins.union.io import ROBlockVolume
 trainer = sandbox.SandboxEnvironment(name="trainer", resources=flyte.Resources(cpu=2, memory="4Gi"))
 env = flyte.TaskEnvironment(
     name="train",
-    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.26.0"),
+    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.26.3"),
 )
 
 
@@ -91,7 +91,7 @@ from flyteplugins.union.io import BlockVolume, ROBlockVolume, ROVolume, allow_vo
 reader = sandbox.SandboxEnvironment(name="reader")
 env = flyte.TaskEnvironment(
     name="volume-convert",
-    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.26.0"),
+    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.26.3"),
     pod_template=allow_volumes(),  # the task mounts both volumes to copy the files
     resources=flyte.Resources(cpu=1, memory="4Gi"),
 )
@@ -115,7 +115,7 @@ async def main(vol: ROVolume) -> str:
 ```
 
 - **Size.** The image is sized from the source's recorded usage, with headroom. Pass `size=` to choose it yourself.
-- **Publishing.** `artifact=` with `produces_artifacts=True` publishes the block volume, so `flyte get volumes` and the console's **New Sandbox** form list it. The regular volume's own artifact name is not carried over. `artifact=` on `from_volume` requires a `flyteplugins-union` release later than 0.26.0. Leave it out on 0.26.0.
+- **Publishing.** `artifact=` with `produces_artifacts=True` publishes the block volume, so `flyte get volumes` and the console's **New Sandbox** form list it. The regular volume's own artifact name is not carried over.
 - **From a locator.** If you have a locator instead of a task input, load the regular volume with `await Volume.from_locator(locator)`.
 
 To mount the result from the CLI, use the block volume's `.locator`.
@@ -198,6 +198,6 @@ See [Network and security](./network-and-security#mounted-volumes).
 
 ## Requirements
 
-- `flyteplugins-union` 0.26.0 or later.
+- `flyteplugins-union` 0.26.3 or later.
 - Block volumes. A regular volume has to be converted first. See [Mount a regular volume](#mount-a-regular-volume).
 - Sandbox nodes that support mounts. An older node refuses a session that names `volumes=`, instead of starting it without them. Ask your Union.ai solutions team to update the node pool.
