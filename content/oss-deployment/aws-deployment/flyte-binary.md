@@ -357,6 +357,16 @@ Prefer `otlpgrpc`: the `otlphttp` metric exporter reuses the trace endpoint path
 Send to any OTLP collector (e.g. the [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/),
 which can fan metrics out to Prometheus and traces to Jaeger/Tempo).
 
+## Action events as Kubernetes Events
+
+To have the executor also emit action lifecycle events as Kubernetes Events on each
+`TaskAction`, set `configuration.inline.executor.k8sEventMode` to `terminal` (terminal
+phases and system retries) or `all` (every phase change). The default is `off`.
+Requires Flyte v2.0.58 or later. The values, the annotations each Event carries, the
+delivery guarantees, and routing the Events out of the cluster are described in
+[flyte-core: Action events as Kubernetes Events](./flyte-core#action-events-as-kubernetes-events);
+in `flyte-core` the key is `configuration.executor.k8sEventMode`.
+
 ## Configuring passwords from Secrets
 
 When you set `configuration.database.postgres.password`, the chart writes it into a

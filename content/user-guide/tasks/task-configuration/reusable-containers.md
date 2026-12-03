@@ -54,11 +54,15 @@ When you configure a `TaskEnvironment` with a `ReusePolicy`, the system does the
 ## Basic usage
 
 > [!NOTE]
-> The reusable containers feature currently requires a dedicated runtime library
+> The reusable containers feature requires a dedicated runtime library
 > ([`unionai-reuse`](https://pypi.org/project/unionai-reuse/)) to be installed in the task image used by the reusable task.
 > You can add this library to your task image using the `flyte.Image.with_pip_packages` method, as shown below.
 > This library only needs to be added to the task image.
 > It does not need to be installed in your local development environment.
+>
+> Pin `unionai-reuse>=0.2.0`, as the examples on this page do. Each release declares the range of
+> `flyte` versions it supports, but some early releases declare none, so an unpinned
+> `unionai-reuse` can resolve to one of them, and it fails with a recent `flyte`.
 
 Enable container reuse by adding a `ReusePolicy` to your `TaskEnvironment`:
 
@@ -91,10 +95,30 @@ reuse_policy = flyte.ReusePolicy(
 
 ### Key relationships
 
-- **Total throughput** = `replicas × concurrency`
+- **Total throughput** = `max_replicas × concurrency` (for an integer `replicas`, min and max are the same)
 - **Resource usage** = `replicas × TaskEnvironment.resources`
 - **Cost efficiency**: Higher `concurrency` reduces container overhead, more `replicas` provides better isolation
 - **Lifecycle management**:  `scaledown_ttl` manages individual containers, `idle_ttl` manages the environment
+
+### Scale to zero
+
+An integer `replicas` keeps a fixed number of replicas. A `(min, max)` tuple scales the environment between the two with demand, and the minimum can be 0.
+
+With `replicas=(0, N)`, the environment starts with no replicas and adds them as tasks arrive, up to N. Each replica that stays idle for `scaledown_ttl` is removed, so an idle environment shrinks to zero replicas.
+The trade-off is a cold start: when no replica is running, the next task waits for a container to be created, its image pulled, and its Python process initialized.
+To keep warm replicas ready, set the minimum to 1 or more.
+
+On Self-Managed deployments, scale to zero requires the `dataplane` Helm chart 2026.11.0 or later. With an earlier chart, an environment declared with `replicas=(0, N)` starts with N replicas and keeps all of them until `idle_ttl` shuts down the environment.
+
+## Environment variables
+
+A reusable container's Python process keeps the environment it started with, and `os.environ` is
+not updated for each call it serves. Environment variables set for a single run, such as
+`flyte run --env KEY=VALUE` or `flyte.with_runcontext(env_vars=...)`, are therefore not applied to
+`os.environ` for the calls it serves. With `concurrency` above 1, several calls
+share one process at the same time, so `os.environ` can't hold per-call values. Pass values that
+change per call as task inputs, or as [custom context](../task-programming/custom-context), which
+travels with each call.
 
 ## Simple example
 
