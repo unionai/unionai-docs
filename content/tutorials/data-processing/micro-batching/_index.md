@@ -5,7 +5,7 @@ description: Process millions of items efficiently with resilient, scalable batc
 weight: 2
 variants: -flyte +union
 jupyter_notebook: /unionai-examples/v2/tutorials/batching_patterns/batch_processing.ipynb
-content_hash: b6eeeaa013f1cdf6a6855f7cbd6d0cfb50b9f5d4fbfbbce93cc79255d966016b
+content_hash: 246a28285c5747e9e349468d2788080a92d79370975a3c96785b377ad2358086
 ---
 
 <!--
@@ -105,7 +105,7 @@ Prepare the runtime environment for execution
 
 
 ```python
-!uv pip install --no-cache --prerelease=allow --upgrade "flyte>=2.0.0b52" "unionai-reuse>=0.1.10"
+!uv pip install --no-cache --prerelease=allow --upgrade "flyte>=2.0.0b52" "unionai-reuse>=0.2.0"
 ```
 
 ### Step 1: Initialize Flyte Configuration
@@ -175,7 +175,7 @@ Create a container image specification with all required dependencies.
 
 **Key Dependencies:**
 - `flyte>=2.0.0b52`: Flyte v2 SDK for workflow orchestration
-- `unionai-reuse>=0.1.10`: Required for Reusable Containers feature
+- `unionai-reuse>=0.2.0`: Required for Reusable Containers feature
 
 **Note:** You can add any additional packages your tasks need (e.g., `httpx` for API calls, `beautifulsoup4` for web scraping, etc.)
 
@@ -187,7 +187,7 @@ image = (
     flyte.Image.from_debian_base()  # Start with a lightweight Debian base
     .with_pip_packages(
         "flyte>=2.0.0b52",          # Flyte v2 SDK
-        "unionai-reuse>=0.1.10"      # Required for reusable containers
+        "unionai-reuse>=0.2.0"      # Required for reusable containers
         # Add your own dependencies here
     )
 )
