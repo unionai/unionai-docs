@@ -85,8 +85,9 @@ GPUs, and [Serve and retrain draft models](./serve-and-retrain) closes the loop.
 {{< markdown >}}
 On Union, running `promote.py` publishes a promoted draft model as a versioned artifact with a
 model card, and its training traces as a data artifact with a data card. Retraining doesn't
-run it for you. An app served from the artifact uses the version that was latest when you
-deployed it, and rolling back is one call.
+run it for you. An app served from the artifact without a version uses the version that was
+latest when you deployed it. To roll back, `promote.py --method <method> --rollback <version>`
+serves an explicit version.
 {{< /markdown >}}
 {{< /variant >}}
 
