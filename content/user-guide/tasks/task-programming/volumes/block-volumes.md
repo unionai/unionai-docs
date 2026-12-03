@@ -29,8 +29,10 @@ files**, and the same state should carry over from one run to the next:
 - **Package caches and environments.** pip and uv caches, virtualenvs,
   `node_modules`, Cargo and Maven repositories.
 - **Source trees and workspaces.** Checkouts that a build or agent churns through
-  file by file, when the code that writes them is trusted. An agent sandbox that
-  runs model-written code belongs on a regular Volume.
+  file by file, when the code that writes them is trusted. An agent workspace in a
+  task pod that runs model-written code belongs on a regular Volume.
+- **Data for Sandbox VMs.** A sandbox mounts block volumes only. See
+  [Mount volumes](../../../vm-sandboxes/volumes).
 
 These workloads are dominated by per-file metadata operations, which is exactly
 where a regular Volume pays the most. Measured on the same cluster:
@@ -267,6 +269,10 @@ bytes and files, with headroom. Pass `size=` to choose it yourself. Both
 methods return the new volume already mounted, so you can keep working in it
 before you finalize it. The source isn't modified.
 
+A [Sandbox VM](../../../vm-sandboxes/volumes) mounts block volumes only. To use
+a regular Volume's files in a sandbox, convert it with `from_volume` first. See
+[Mount a regular volume](../../../vm-sandboxes/volumes#mount-a-regular-volume).
+
 ## Trade-offs
 
 - **A size limit.** Choose a generous `size`: an unused size costs nothing. Grow
@@ -288,6 +294,7 @@ before you finalize it. The source isn't modified.
 - Trimming: `$UNION_VOLUME_EARLY_TRIM_S`, `$UNION_VOLUME_COMMIT_TRIM_INTERVAL_S`
   and `$UNION_VOLUME_TRIM`. See
   [Checkpoint while you work](#checkpoint-while-you-work).
-- The rest of the Volume model (forking, artifacts, locators and the chunk
-  cache) works the same way. See [Volumes](./_index).
+- The rest of the Volume model (forking, artifacts, locators, the chunk
+  cache, and [copying to another bucket](./versions#copy-a-volume-to-another-bucket))
+  works the same way. See [Volumes](./_index).
 - Cluster setup: [Enable block volumes](../../../../deployment/selfmanaged/configuration/volumes#enable-block-volumes).

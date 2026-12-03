@@ -9,7 +9,7 @@ variants: -flyte +union
 # Train an analyst agent with SkyRL
 
 > [!NOTE] Early access
-> This tutorial uses Sandbox VMs, which are in early access and need a microVM node pool in your data plane. It requires `flyteplugins-union` 0.26.2.
+> This tutorial uses [Sandbox VMs](../../../user-guide/vm-sandboxes/_index), which are in early access and need a microVM node pool in your data plane. It requires `flyteplugins-union` 0.26.2.
 >
 > Full code is [on GitHub](https://github.com/unionai/unionai-examples/tree/main/v2/tutorials/agentic_rl_sandboxes), with a README.
 
@@ -65,7 +65,7 @@ The trainer is a one-node Ray cluster: [Flyte's Ray plugin](../../../integration
 
 You need:
 
-- A Union.ai data plane with Sandbox VMs and a microVM node pool, with more sandbox slots than the trials you run at once ([sizing](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#scaling-the-trial-tier)). Without microVM nodes, set `SANDBOX_RUNTIME=gvisor` to run every sandbox, world builds included, as a gVisor sandbox.
+- A Union.ai data plane with Sandbox VMs and a microVM node pool, with more sandbox slots than the trials you run at once ([sizing](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#scaling-the-trial-tier)). Without microVM nodes, set `SANDBOX_RUNTIME=gvisor` to run every sandbox, world builds included, as a [gVisor sandbox](../../../user-guide/vm-sandboxes/runtimes).
 - One GPU node with 4× L40S and 300 GiB of local disk for checkpoints, exported weights, and caches. The held-out evaluation runs on it too: before training on SkyRL's inference engines, and after training on the final checkpoint, served with vLLM.
 - An Anthropic API key for the judge, in a [secret](../../../user-guide/tasks/task-configuration/secrets) named `anthropic-api-key`. For a secret with another name, `export JUDGE_SECRET=<its name>` before you run.
 
@@ -194,7 +194,6 @@ Trying a new rubric costs only judge calls if the old trials can be read back in
 ## Related
 
 - [How the analyst example works](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md): the internals and every measurement in detail.
-- Sandbox VMs: sessions, networks, and runtimes.
-- SWE-Gym rollouts on Sandbox VMs: the same build-once, fork-per-trial pattern for coding tasks.
+- [Sandbox VMs](../../../user-guide/vm-sandboxes/_index): sessions, networks, and runtimes.
 - [Harness evals and trace audits for agentic RL](../agentic-rl-evals/_index): check the harness before you train.
 - [Error handling](../../../user-guide/tasks/task-programming/error-handling) and [Retries and timeouts](../../../user-guide/tasks/task-configuration/retries-and-timeouts).
