@@ -63,7 +63,7 @@ async def reduce_batch(items: list[str]) -> str:
 The map step fans out many short `process_item` actions, each of which would otherwise pay container-startup cost. On {{< key product_name >}} you can make them reuse warm workers instead by giving the environment a [reusable container](../task-configuration/reusable-containers):
 
 ```python
-reusable_image = flyte.Image.from_debian_base(name="streaming").with_pip_packages("unionai-reuse>=0.1.10")
+reusable_image = flyte.Image.from_debian_base(name="streaming").with_pip_packages("unionai-reuse>=0.2.0")
 
 env = flyte.TaskEnvironment(
     name="streaming_map_reduce",
