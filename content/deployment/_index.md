@@ -30,6 +30,6 @@ You set up a Union-Managed or Self-Managed deployment yourself, from the Union.a
 
 If your data plane runs on OCI or a neocloud provider such as CoreWeave, Crusoe, or Nebius, or on your own Kubernetes cluster, follow the [Self-Managed setup with Helm](./selfmanaged/_index#other-providers-set-up-with-helm) instead.
 
-To run Union.ai in your own cluster instead, install [Self-Hosted Base](./selfhosted-base/_index), or [try it on your machine](./selfhosted-base/try-locally) with `flyte start onebox`.
+To run all of Union.ai yourself, with no control plane in Union.ai's cloud, install [Self-Hosted Base](./selfhosted-base/_index) in your own Kubernetes cluster, or [try it on your machine](./selfhosted-base/try-locally) with `flyte start onebox`.
 
 {{< subpage-cards >}}
