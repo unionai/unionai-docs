@@ -131,8 +131,9 @@ on.
 ## Report observed node capacity
 
 Turn on `nodeCapacity` to have the operator report each node pool's nodes, pods, CPU, memory, and
-accelerators into cluster health. The cluster page's **Node pools** tab then shows your declaration
-next to what the cluster is doing. The report is for you to read; the scheduler does not use it.
+accelerators into cluster health. In the Union.ai UI, open **Clusters** and select the cluster; its
+**Node pools** tab shows your declaration next to what the cluster is doing. The report is for you to
+read; the scheduler does not use it.
 
 ```yaml
 config:
@@ -150,9 +151,6 @@ can report capacity without the broad operator `ClusterRole`.
 Set `clusterWidePods: true` on a data plane with `singleNamespace: true`. Without it, a
 single-namespace operator is limited to its own namespace, so it reports node counts and allocatable
 capacity but not usage or accelerators.
-
-A data plane that leaves `nodeCapacity` off reports no capacity rather than partial capacity, and the
-heartbeat's namespace `ResourceQuota` totals are what the cluster page shows.
 
 ## Set resource caps on your queues
 
