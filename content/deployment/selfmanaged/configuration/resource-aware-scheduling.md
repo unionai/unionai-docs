@@ -46,7 +46,6 @@ without the node pool configuration.
 | `flyte get node-groups` and `flyte update node-groups`, and `NodeGroups` in Python | `flyteplugins-union` 0.20.2 or later, which runs with `flyte` 2.10.1 through 2.12.x |
 | Queue resource caps from the CLI or Python | `flyteplugins-union` 0.16.0 or later (covered by the line above) |
 | Writing node groups | Permission to manage the cluster (the `MANAGE_CLUSTER` action on it) |
-| A managed-cluster record for the cluster | Created by the **Connect your cluster** (Add a cluster) flow, which installs the agent-managed data plane. Registering a cluster any other way (**Create cluster** in Settings > Clusters, `flyte create cluster`, `Cluster.create()`) creates no record. See the note under *Declare your node pools* |
 | Observed node capacity on the **Node pools** tab | Data plane chart 2026.11.0 or later for the `nodeCapacity` switch. On a self-hosted control plane, also controlplane chart 2026.11.0 or later for the tab itself |
 | Scheduling strategy on a self-hosted control plane | Controlplane chart `2026.9.7` or later |
 
@@ -72,44 +71,57 @@ flyte update node-groups <cluster> -f node-groups.yaml
 Without `-f`, `flyte update node-groups <cluster>` opens the declaration in `$EDITOR`. Either way the
 command prints which groups are added, removed, or changed, and asks before removing one.
 
-> [!NOTE] The declaration attaches to the cluster's managed-cluster record
-> The **Connect your cluster** (Add a cluster) wizard creates that record along with the agent-managed
-> data plane it installs. Registering a cluster any other way — **Create cluster** in Settings >
-> Clusters, `flyte create cluster`, or `Cluster.create()` — creates no record. On such a cluster both
-> node-groups commands fail with
-> `cluster '<name>' not found: missing entity of type ManagedCluster` until the record exists. The
-> scheduler treats the cluster as able to run anything in the meantime, as described above.
-
-A declaration with two pools, one on-demand CPU pool with a node-count ceiling and one GPU pool bounded
-by Karpenter limits instead of a node count:
+A declaration with two pools, an on-demand CPU pool and a spot/on-demand GPU pool. Each pool carries
+the capacity of **one** of its nodes in `allocatable_resources`; the scheduler reads that — not the
+instance-type name — to decide what fits:
 
 ```yaml
 node_groups:
 - name: cpu-workers
   min_nodes: 1
   max_nodes: 20
+  node_disk_size_gbs: 100
   node_instance_types: [m6i.4xlarge]
   capacity_types: [CAPACITY_TYPE_ON_DEMAND]
-  labels:
-    union.ai/node-role: worker
+  allocatable_resources:
+  - name: CPU
+    value: "15"
+  - name: MEMORY
+    value: "60Gi"
 - name: gpu-h100
   min_nodes: 0
-  max_nodes: 0            # 0 means no node-count bound; `limits` is the ceiling
+  max_nodes: 4
+  node_disk_size_gbs: 500
   node_instance_types: [p5.48xlarge]
   capacity_types: [CAPACITY_TYPE_ON_DEMAND, CAPACITY_TYPE_SPOT]
-  limits:
-    cpu: "3840"
-    nvidia.com/gpu: "160"
+  allocatable_resources:
+  - name: CPU
+    value: "189"
+  - name: MEMORY
+    value: "2000Gi"
+  - name: GPU
+    value: "8"
+  accelerators:
+  - device: H100
+    manufacturer: NVIDIA
+    count: 8
   labels:
-    union.ai/node-role: worker
     platform.union.ai/accelerator: nvidia-h100
 ```
 
+Required per pool: `name`, at least one entry in `node_instance_types`, and `node_disk_size_gbs` (at
+least 1). The instance-type name is free-form and is not resolved to a capacity, so a pool declares
+what one of its nodes offers in `allocatable_resources` (positive `CPU` and `MEMORY` at least). A pool
+with no `allocatable_resources` has no shape the scheduler can use and is skipped when deciding what
+fits.
+
 The export shows every field the scheduler reads, in the format the server stores: allocatable
-resources per node, accelerators with their partition size, taints, and CPU architecture. Fill them from
-`kubectl describe node` on a node of the pool and from the pool's definition in your cloud provider or
-autoscaler. Quantities in `limits` are strings. Leave out pools reserved for Union services or other
-workloads: a declared pool is a pool the scheduler counts on.
+resources per node, accelerators with their partition size, taints, and CPU architecture. Fill
+`allocatable_resources` from the `Allocatable` section of `kubectl describe node` on a node of the pool
+(it is below the node's physical capacity because the kubelet reserves some), and the rest from the
+pool's definition in your cloud provider or autoscaler. Resource quantities are strings. Leave out
+pools reserved for Union services or other workloads: a declared pool is a pool the scheduler counts
+on.
 
 > [!WARNING] Keep the declaration in sync with the cluster
 > The scheduler decides from the declaration, not from the nodes that exist. Update it in the same
@@ -150,8 +162,9 @@ heartbeat's namespace `ResourceQuota` totals are what the cluster page shows.
 
 ## Set resource caps on your queues
 
-Caps need nothing from the data plane. Set them per queue with the CLI, Python, or the console, as
-described in [Set caps on a queue](../../../user-guide/clusters-and-queues/resource-caps-and-scheduling#set-caps-on-a-queue).
+Caps are where you limit how much a queue may consume; node groups declare only what a node offers,
+they do not cap usage. Caps need nothing from the data plane. Set them per queue with the CLI, Python,
+or the console, as described in [Set caps on a queue](../../../user-guide/clusters-and-queues/resource-caps-and-scheduling#set-caps-on-a-queue).
 Size each queue's `max_resources` and `max_accelerators` to the share of the cluster that queue may
 hold, and choose `greedy_capacity` unless the queue runs gang-style jobs.
 
@@ -170,11 +183,8 @@ services:
             strategy: v2
 ```
 
-With `v2`, queue resource caps and scheduling policies are enforced. A self-hosted control plane has no
-managed-cluster record for its data planes and no way to create one, so `flyte update node-groups`
-fails with `missing entity of type ManagedCluster` there and the checks that need a declaration (which clusters can run an action, room at full scale, and
-cluster-level infeasibility) are not active; `v3` behaves the same as `v2`. Observed node capacity still
-shows on the **Node pools** tab when `nodeCapacity` is on.
+With `v2`, queue resource caps and scheduling policies are enforced; `v3` behaves the same as `v2`.
+Observed node capacity still shows on the **Node pools** tab when `nodeCapacity` is on.
 
 The console's resource cap fields are hidden on a self-hosted control plane. Set caps with
 `flyte create queue` and `flyte update queue`, or with `Queue.create` and `Queue.update` in Python.
