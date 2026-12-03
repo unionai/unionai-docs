@@ -104,7 +104,7 @@ The typical workflow is:
    uv run generate.py
    ```
 
-2. **Deploy the app again** to view results:
+2. **Deploy the app**, or deploy it again if it's already running, to view results:
 
    ```bash
    uv run serve.py
@@ -117,10 +117,9 @@ batch, deploy the app again to see the most recent results.
 
 ## Pick up new runs with RunOutput
 
-The `RunOutput` connection is resolved when you deploy the app: the latest successful
-batch pipeline output is looked up at deploy time and its path is stored in the
-deployed app. Restarting the app reuses that stored output. To pick up a newer
-run, deploy the app again.
+`RunOutput` resolves when you deploy the app. The deployment stores the path of the
+latest successful batch pipeline output, and restarting the app reuses it. To pick up a
+newer run, deploy the app again.
 
 For real-time updates without redeployment, you could:
 
