@@ -100,7 +100,9 @@ different accelerator instead of waiting forever:
 > [!NOTE]
 > The open-source Flyte backend doesn't enforce `max_queued_time`. On it, a queued task is never
 > failed for exceeding `max_queued_time`, so `MaxQueuedTimeExceededError` is never raised and the
-> fallbacks on this page that catch it never run. Everything this page says about
+> `except flyte.errors.MaxQueuedTimeExceededError` branches on this page never run. The other
+> branches of the combined example under "Handling GPU hardware faults", such as the fallback after
+> an out-of-memory error, still work. Everything this page says about
 > `MaxQueuedTimeExceededError` applies only on a Union backend.
 {{< /markdown >}}
 {{< /variant >}}
