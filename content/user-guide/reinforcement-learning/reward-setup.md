@@ -68,7 +68,7 @@ async def simulate(candidate: str, protocol_version: str) -> float:
 
 - **Its own image.** The simulator's dependencies stay out of the policy's and the trainer's images. Each verifier, and each environment, can use whatever image it needs.
 - **Its own hardware.** The verifier gets the CPUs or GPU the simulation needs, and holds them only while it runs.
-- **A cache keyed on the candidate.** Policies propose the same candidate many times, within a group and across iterations. With `cache="auto"`, each distinct candidate is simulated once, and a new `protocol_version` re-simulates everything.
+- **A cache keyed on the candidate.** Policies propose the same candidate many times, within a group and across iterations. With `cache="auto"`, a candidate that was already simulated is read from the cache, and a new `protocol_version` re-simulates everything. To make identical candidates launched at the same time wait for one simulation, use `cache=flyte.Cache(behavior="auto", serialize=True)`.
 - **A timeout that ends in a score.** Decide what a simulation that doesn't finish earns. When `simulate` times out or fails after its retries, the scoring task that called it catches the error and returns the lowest reward, so the policy can't learn that a pathological candidate escapes scoring.
 
 The policy controls only the candidate. Validate it before simulating, such as parsing a molecule or checking a design's bounds, and score an invalid candidate as wrong. Keep the simulation's parameters in the verifier, not in anything the policy writes. See [Rewards that resist hacking](./hard-to-game-rewards).

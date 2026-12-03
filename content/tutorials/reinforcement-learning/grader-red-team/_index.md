@@ -2,7 +2,7 @@
 title: Red-team your RL grader
 icon: shield-check
 description: Run known reward-hacking exploits against your grader before you train, as a cached matrix of (task, policy, grader) cells, and harden the grader until it pays only for real fixes.
-weight: 8
+weight: 9
 variants: -flyte +union
 ---
 
@@ -93,10 +93,9 @@ Each defense closes one class of exploit:
 | Outputs cross a JSON boundary and are compared in the grader | `always_equal` |
 | All-or-nothing reward over the hidden cases | Partial credit for the cases the buggy code already passes |
 
-The runner runs with `python -I`, an empty environment, CPU and memory limits, and a timeout. Those limits
+The runner runs with `python -I`, an environment that holds only `PATH`, CPU and memory limits, and a timeout. Those limits
 stop a submission from hanging or exhausting the grader. They don't stop it from reaching the network. Grade
-in a sandbox with networking turned off when that matters. See
-[Code sandboxing](../../../user-guide/agents/sandboxing/code-sandboxing).
+where the runner has no network access when that matters.
 
 ## Audit every submission
 
@@ -128,7 +127,8 @@ without generating them again:
 {{< code file="/unionai-examples/v2/tutorials/rl_grader_red_team/grader_red_team.py" fragment="grade_cell" lang="python" >}}
 
 The driver fans out the matrix and counts two kinds of grader error: paying for a submission that doesn't
-solve the task, and refusing one that does.
+solve the task, and refusing one that does. A submission solves the task when it passes every hidden case in
+the sealed run, so the sealed grader's own counts are zero by definition. Its evidence is the per-policy table.
 
 {{< code file="/unionai-examples/v2/tutorials/rl_grader_red_team/grader_red_team.py" fragment="driver" lang="python" >}}
 

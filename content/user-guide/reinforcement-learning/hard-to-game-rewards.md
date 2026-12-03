@@ -121,7 +121,7 @@ reward then can't hide in the evaluation too. See [Evaluation](./evaluation).
 
 - [Reward setup](./reward-setup): verifiers, judges, and simulators as rewards.
 - [Training environment](./training-environment): isolating each episode.
-- [Code sandboxing](../agents/sandboxing/code-sandboxing): run untrusted code with no network.
+- [Code sandboxing](../agents/sandboxing/code-sandboxing): run untrusted code in an ephemeral container.
 
 {{< variant union >}}
 {{< markdown >}}
