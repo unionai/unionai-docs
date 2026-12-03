@@ -629,7 +629,7 @@ Neither chart rejects the other's keys. A `values.yaml` written for `flyte-binar
 installs here and silently ignores the middle-column settings below, except those under
 `configuration.inline`, which `flyte-core` passes through to every component. One
 written for `flyte-core` installs on `flyte-binary` and silently ignores its
-`components`, `configuration.runs`, `configuration.executor` and other `flyte-core`-only
+`components`, `configuration.runs`, `configuration.executor`, and other `flyte-core`-only
 keys. The settings that move:
 
 | Setting | `flyte-binary` | `flyte-core` |
@@ -650,7 +650,9 @@ keys. The settings that move:
 
 Everything else — the `configuration.database`, `configuration.storage`,
 `serviceAccount`, `console`, and `ingress` blocks, including `apiJwtIngress` and
-`wellknownIngress` — is shaped the same in both charts, except
-`ingress.apiJwtIngress.keepHttpRoutes`, which only `flyte-core` has.
+`wellknownIngress` — is shaped the same in both charts, with these exceptions: only
+`flyte-core` has `console.enabled`, `console.autoscaling`, `console.podDisruptionBudget`,
+and `ingress.apiJwtIngress.keepHttpRoutes` (chart v2.0.54 or later), and only
+`flyte-binary` has `serviceAccount.imagePullSecrets`.
 
 Next: secure the deployment with [Authentication and SSO](../authentication).
