@@ -88,7 +88,7 @@ Leave it empty to use the default routing.
 For how queues route work, see [Managing queues](../../clusters-and-queues/queues).
 
 The same tab sets the **Run name**. Leave it empty to have one generated.
-A run name must be unique in the project and domain; the form reports a name that is already taken.
+A run name must be unique in the project and domain. The form reports a name that is already taken.
 
 ## Find the run
 
