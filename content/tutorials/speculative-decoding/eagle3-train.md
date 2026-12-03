@@ -174,8 +174,9 @@ Things to know about the training settings:
 
   Rendering conversations that carry tool schemas needs vLLM's tool-calling flags on the
   hidden-state server. Without them, every agent trace fails to render, and without the row
-  check, training would silently run on chat data alone. The check catches this only when
-  agent traces are more than 10% of the input rows.
+  check, training would silently run on chat data alone. The threshold applies to all input
+  rows together. If agent traces are 10% of the input or less, losing all of them fails the
+  task only when some chat rows are lost too.
 - **The training-time-test depth is 3.** The draft is unrolled on its own predictions
   for `--ttt-steps` steps. Match it to `num_speculative_tokens` at serving time, or raise it
   for math and code, where longer drafts get accepted.
