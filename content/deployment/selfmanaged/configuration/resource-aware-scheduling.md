@@ -19,8 +19,7 @@ You declare the node pool configuration for each cluster with `flyte update node
 scheduler reads only what is declared, not what the operator observes. Until a cluster has a
 declaration, the scheduler treats it as able to run anything and places work on any healthy cluster
 the queue routes to. Resource caps and the scheduling policy apply either way. This page covers the
-declaration, the optional reporting of observed capacity, and, on a self-hosted control plane, the
-scheduling strategy.
+declaration and the optional reporting of observed capacity.
 
 > [!NOTE] Data planes connected from the Union.ai UI
 > The Helm values on this page are for a data plane installed with Helm. On a data plane connected from
@@ -46,12 +45,7 @@ without the node pool configuration.
 | `flyte get node-groups` and `flyte update node-groups`, and `NodeGroups` in Python | `flyteplugins-union` 0.20.2 or later, which runs with `flyte` 2.10.1 through 2.12.x |
 | Queue resource caps from the CLI or Python | `flyteplugins-union` 0.16.0 or later (covered by the line above) |
 | Writing node groups | Permission to manage the cluster (the `MANAGE_CLUSTER` action on it) |
-| Observed node capacity on the **Node pools** tab | Data plane chart 2026.11.0 or later for the `nodeCapacity` switch. On a self-hosted control plane, also controlplane chart 2026.11.0 or later for the tab itself |
-| Scheduling strategy on a self-hosted control plane | Controlplane chart `2026.9.7` or later |
-
-On a Self-Managed deployment that connects to Union.ai's control plane, only the plugin, permission,
-and data plane chart rows apply. The control plane rows apply only if you run the control plane
-yourself (see [Self-hosted control planes](#self-hosted-control-planes)).
+| Observed node capacity on the **Node pools** tab | Data plane chart 2026.11.0 or later for the `nodeCapacity` switch |
 
 ## Declare your node pools
 
@@ -167,27 +161,6 @@ they do not cap usage. Caps need nothing from the data plane. Set them per queue
 or the console, as described in [Set caps on a queue](../../../user-guide/clusters-and-queues/resource-caps-and-scheduling#set-caps-on-a-queue).
 Size each queue's `max_resources` and `max_accelerators` to the share of the cluster that queue may
 hold, and choose `greedy_capacity` unless the queue runs gang-style jobs.
-
-## Self-hosted control planes
-
-If you run the control plane chart yourself, set the scheduling strategy in your control plane
-values:
-
-```yaml
-services:
-  leasor:
-    configMap:
-      leasor:
-        runtime:
-          scheduler:
-            strategy: v2
-```
-
-With `v2`, queue resource caps and scheduling policies are enforced; `v3` behaves the same as `v2`.
-Observed node capacity still shows on the **Node pools** tab when `nodeCapacity` is on.
-
-The console's resource cap fields are hidden on a self-hosted control plane. Set caps with
-`flyte create queue` and `flyte update queue`, or with `Queue.create` and `Queue.update` in Python.
 
 ## Verify
 
