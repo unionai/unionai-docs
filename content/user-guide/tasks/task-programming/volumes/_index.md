@@ -121,8 +121,20 @@ env = flyte.TaskEnvironment(
 > `CAP_SYS_ADMIN`, no `/dev/fuse`, no `fuse3` package.
 >
 > It relies on a mount broker running on the cluster. The Union data plane ships
-> one; on a self-managed cluster an administrator
+> one; on a Self-Managed cluster an administrator
 > [enables it](../../../../deployment/selfmanaged/configuration/volumes).
+
+> [!WARNING] Volumes created before `flyteplugins-union` 0.18.0
+> A volume keeps its file-system metadata in an embedded Badger store, and since
+> 0.18.0 that is the only store `flyteplugins-union` supports. A volume created
+> on the older SQLite or Redis store can't be mounted, forked or explored with
+> 0.18.0 or later; the error says its metadata store is no longer supported.
+> To keep its data, mount it with a plugin version older than 0.18.0, copy the
+> files into a new volume, and use the new volume from then on.
+>
+> `metadata_store_type` accepts only `"badger"`, so
+> `Volume.migrate_metadata_store_type()` can't move a volume off SQLite or
+> Redis.
 
 ### Volumes in apps
 
@@ -154,7 +166,7 @@ an app.
 
 The app's Knative Serving must allow inline CSI volumes and mount propagation
 (the `kubernetes.podspec-volumes-csi` and
-`kubernetes.podspec-volumes-mount-propagation` features). On a self-managed
+`kubernetes.podspec-volumes-mount-propagation` features). On a Self-Managed
 data plane, an administrator must confirm that both features are enabled in the
 Knative Serving configuration. A data plane that still serves apps through the
 `knative-operator` chart (Knative Serving 1.16) supports neither, so complete

@@ -165,9 +165,8 @@ Two cases change which cap an untyped request counts against:
   own cap, the request counts against that cap as well. On a cluster with T4,
   L4, and A10G nodes and a queue that caps L4s, a `gpu=1` task that the
   scheduler assigns to an L4 counts against both the `nvidia_gpu` cap and the
-  L4 cap. Without
-  resource-aware scheduling, an untyped request counts against the `nvidia_gpu`
-  cap only.
+  L4 cap. On a cluster whose configuration Union doesn't have, an untyped
+  request counts against the `nvidia_gpu` cap only.
 - If a default GPU type is set in Settings, an untyped request is treated as a
   request for that type. It counts against that type's cap, not against the
   `nvidia_gpu` cap.
@@ -367,9 +366,9 @@ policies consider actions in the order they were queued.
 |---|---|---|
 | Setting | `greedy_capacity` | `strict_fifo` |
 | When the next action does not fit | Skips it and schedules the actions behind it that fit | Stops and waits for it |
-| Order | First come, first served among the actions that fit | First come, first served (on very deep queues, ordering is best effort) |
+| Order | First come, first served among the actions that fit | First come, first served (on very deep queues or under a large backlog, ordering is best effort) |
 | Idle capacity while work is waiting | No | Yes, while the head of the line is blocked |
-| Can a large action be starved? | Yes, while smaller actions keep fitting | No |
+| Can a large action be starved? | Yes, while smaller actions keep fitting | Yes, while smaller actions from other queues on the same clusters keep taking the capacity it waits for |
 | Reusable containers (warm pools) | Actions for a running warm pool keep being scheduled | Actions for a running warm pool wait behind the blocked head |
 | Use it for | Most queues | Gang-style jobs and strict ordering |
 
@@ -401,8 +400,7 @@ runs in reusable containers, and when you want the capacity you pay for to stay
 in use.
 
 A very large action can wait a long time when smaller ones keep arriving and
-keep fitting. If a queue carries both, move the large jobs to their own strict
-FIFO queue, or give them a
+keep fitting. If a queue carries both, give the large jobs a
 [`max_queued_time`](../tasks/task-configuration/retries-and-timeouts#max_queued_time-fail-fast-when-capacity-isnt-available)
 so they fail after a set wait.
 
@@ -412,14 +410,19 @@ Set with `--scheduling strict_fifo`.
 
 The queue schedules actions in arrival order. When the action at the head of
 the line does not fit, the queue schedules nothing behind it until it does. On
-a very deep queue, the order is best effort: the scheduler sorts each batch of
-waiting actions it reads, not the whole queue. As running work finishes, the freed capacity accumulates for the head of
-the line, and later, smaller actions cannot take it.
+a very deep queue, or when the scheduler has a large backlog of waiting actions,
+the order is best effort: the scheduler sorts each batch of waiting actions it
+reads, not the whole queue. As running work finishes, the scheduler sets freed
+capacity aside for the head of the line. The hold isn't reliable. It can lapse
+when the scheduler has a large backlog of waiting actions, or when the queue is
+at its action concurrency cap. Smaller actions from other queues on the same
+clusters can then take the capacity, and a large action at the head can wait
+behind them for a long time.
 
 Use it for gang-style jobs. A distributed training job that needs 32 GPUs at
 once starts only when 32 are free together. Under greedy capacity, a steady
-stream of one-GPU actions can take each GPU as it frees up, and the large job
-never starts. Also use it when work must start in the order it was submitted.
+stream of one-GPU actions in the same queue can take each GPU as it frees up,
+and the large job never starts. Also use it when work must start in the order it was submitted.
 
 Capacity sits idle while the head of the line waits, and every action behind it
 waits too, including the ones that would fit.
@@ -448,7 +451,8 @@ down, and the next action then starts cold.
 
 Put work that runs in reusable containers on a greedy capacity queue. If the
 same team also runs gang-style jobs, give those jobs their own strict FIFO
-queue.
+queue, and give them a `max_queued_time`: smaller actions from the greedy queue
+can still take capacity the gang job waits for.
 
 ### When the line is blocked
 
@@ -458,7 +462,7 @@ actions waiting behind it, and the `flyte get queue --watch` table marks the
 queue as blocked. In Python, `Queue.details` returns `head_blocked` and
 `head_blocked_since`.
 
-A blocked head clears as running work finishes. To let the waiting actions that
+A blocked head clears once enough capacity is free for it. To let the waiting actions that
 fit run now, switch the policy:
 
 ```bash
@@ -481,14 +485,17 @@ scale. With it, the scheduler does the following for every action:
   policy. On a strict FIFO queue it blocks the line.
 - Among the clusters with room, it places the action on the least loaded one.
 
-> [!NOTE] Resource-aware scheduling is enabled per organization
-> It is off until the Union team turns it on for your organization, and it
-> needs Union to have your cluster configuration. Union BYOC deployments
-> already have the configuration; for self-managed deployments, the Union team
-> sets it up. Talk to the Union team to have resource-aware scheduling turned
-> on for your organization. Without it, a queue treats a cluster as able to run anything
-> and places work on any healthy cluster it routes to. Resource caps and the
-> scheduling policy apply either way.
+> [!NOTE] Cluster configuration required
+> Resource-aware scheduling is on for every organization. It applies to a
+> cluster when Union has that cluster's configuration. Union records the
+> configuration when it provisions a Union-Managed cluster. For a Self-Managed
+> cluster, declare its node pools as [node groups](./node-groups) with
+> `flyte update node-groups`, which needs the `manage_cluster` action (see
+> [Available actions](../user-management#available-actions)). Union doesn't
+> check the declaration against your nodes: if it understates a node group,
+> actions that would fit can fail as infeasible. A queue
+> treats a cluster without the configuration as able to run anything. Resource
+> caps and the scheduling policy apply either way.
 
 ## Infeasible requests fail fast
 
@@ -498,7 +505,8 @@ strict FIFO queue it would also block everything behind it. The scheduler fails
 such an action as soon as it sees it.
 
 With [resource-aware scheduling](#resource-aware-scheduling), the check also
-covers the clusters. An action then also fails as infeasible when no cluster its
+covers the clusters, as long as Union has the configuration of every cluster the
+queue routes to. An action then also fails as infeasible when no cluster its
 queue routes to could ever run it:
 
 - It asks for an accelerator that none of those clusters has.

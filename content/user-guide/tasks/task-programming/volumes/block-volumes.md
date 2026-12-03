@@ -29,7 +29,8 @@ files**, and the same state should carry over from one run to the next:
 - **Package caches and environments.** pip and uv caches, virtualenvs,
   `node_modules`, Cargo and Maven repositories.
 - **Source trees and workspaces.** Checkouts that a build or agent churns through
-  file by file.
+  file by file, when the code that writes them is trusted. An agent workspace in a
+  task pod that runs model-written code belongs on a regular Volume.
 - **Data for Sandbox VMs.** A sandbox mounts block volumes only. See
   [Mount volumes](../../../vm-sandboxes/volumes).
 
@@ -51,7 +52,9 @@ Stay with a **regular Volume** when:
   files of a block volume exist only inside its image.
 - **The data is mostly large files.** Sequential I/O on large files is already
   fast on a regular Volume, and it has no size limit to manage.
-- **The code writing to it is untrusted.** See [Setup](#setup).
+- **The code writing to it is untrusted.** This includes an agent workspace where
+  the agent runs code a model wrote. The node's kernel parses the image that code
+  writes. See [Setup](#setup).
 
 | | Regular Volume | Block volume |
 |---|---|---|
@@ -83,9 +86,9 @@ env = flyte.TaskEnvironment(
 Attaching an image makes the node's kernel parse a file system whose bytes the
 task controls. The mount broker therefore allows block volumes only for the
 workloads the cluster administrator permits, by namespace, by service account,
-or both. By default, a cluster in low-privilege mode allows none and any other
-cluster allows every pod. If a task isn't allowed, its
-`mount()` fails with the broker's reason. On a self-managed cluster, see
+or both. By default, a single-namespace cluster allows only pods in the data
+plane's own namespace, and a multi-namespace cluster allows every pod. If a task
+isn't allowed, its `mount()` fails with the broker's reason. On a self-managed cluster, see
 [Enable block volumes](../../../../deployment/selfmanaged/configuration/volumes#enable-block-volumes).
 
 > [!NOTE]
@@ -135,6 +138,23 @@ async def build(cache: ROBlockVolume) -> ROBlockVolume:
 
     return await work.finalize(message="after build")
 ```
+
+A block volume records the path it was mounted at, and its commits and forks
+carry that path. A fork mounted without `mount_path` mounts at the same path as
+the volume it was forked from. Absolute paths recorded inside the file system,
+such as a virtualenv's scripts or a build cache's entries, then resolve the
+same way in every fork. Pass `mount_path` to choose a different path.
+
+If the recorded path is already in use in the pod, for example by another fork
+mounted earlier in the same task, `mount()` logs a warning and mounts at the
+volume's default path instead. Absolute paths recorded under the original path
+don't resolve there.
+
+Requires `flyteplugins-union` 0.21.0 or later, both where the source volume was
+mounted and where the fork is mounted. A version committed with an earlier
+client records no path, so its forks mount at their default path. Earlier
+versions also mount a block volume at a different path every time, so absolute
+paths recorded in one task don't resolve in its forks.
 
 Declaring the input as `ROBlockVolume` makes the requirement part of the task
 signature: passing a regular volume fails at the task boundary, not partway

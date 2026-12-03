@@ -70,7 +70,15 @@ split one version graph into two.
 
 Returning the volume from a task publishes that seal as part of writing the
 task's outputs: no extra call in your code, and no registry round trip inside
-the task.
+the task. This follows the same rule as any
+[task output artifact](../../../artifacts/task-outputs): the task must be
+declared with `produces_artifacts=True`, or the platform registers nothing.
+Nothing warns you. A volume carries its own artifact identity, so it needs no
+`flyte.artifacts.new()` wrapper.
+
+The volume must be a top-level output: the return value itself, or one element
+of a tuple return. A volume nested inside a list, a dictionary or a model is not
+published, and no error is raised.
 
 To publish a checkpoint partway through a task, ask for it on the commit:
 
@@ -83,7 +91,8 @@ for epoch in range(100):
 return await rw.finalize(message="training complete")   # published too, if the volume declares an artifact
 ```
 
-`publish_artifact=True` works even on a volume that declared no identity; the
+`publish_artifact=True` publishes from inside the task, so it doesn't depend on
+`produces_artifacts`. It works even on a volume that declared no identity; the
 artifact name then defaults to the volume's name.
 
 Commits you don't publish are still durable versions - they are simply not in
@@ -100,8 +109,9 @@ rather than duplicating it. Pass `artifact_version="v3"` to `commit()` or
 
 Each version records a parent edge pointing at the previous *published* version
 of the same artifact, so the registry mirrors the branching shape of the
-volume's own lineage. Alongside any attributes you set, every published version
-carries:
+volume's own lineage. The **Lineage** tab in the UI shows the action that
+produced a version, not this parent edge. Alongside any attributes you set,
+every published version carries:
 
 | Attribute | What it holds |
 |---|---|
