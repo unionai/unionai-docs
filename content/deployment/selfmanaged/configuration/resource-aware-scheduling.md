@@ -166,8 +166,8 @@ hold, and choose `greedy_capacity` unless the queue runs gang-style jobs.
 - The cluster page's **Node pools** tab lists your pools with live counts once `nodeCapacity` is on
   and the operator has pushed a snapshot.
 - `flyte get node-groups <cluster>` shows the declaration the scheduler reads.
-- A task that requests an accelerator no declared pool offers fails within seconds with error code
-  `INFEASIBLE`, and the message names what each pool offers instead.
+- When every cluster the queue routes to has a declaration, a task requesting an accelerator that
+  none of those clusters declares fails with `INFEASIBLE`; the message describes what they offer.
 
 ## See also
 
