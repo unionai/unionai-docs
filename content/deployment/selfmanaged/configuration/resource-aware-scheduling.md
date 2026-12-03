@@ -21,18 +21,13 @@ declaration, the scheduler treats it as able to run anything and places work on 
 the queue routes to. Resource caps and the scheduling policy apply either way. This page covers the
 declaration and the optional reporting of observed capacity.
 
-> [!NOTE] Data planes connected from the Union.ai UI
-> The Helm values on this page are for a data plane installed with Helm. On a data plane connected from
-> the Union.ai UI, the agent manages the chart values, so change them through Union.ai rather than with
-> `helm upgrade`.
-
 ## What the scheduler uses
 
 The scheduler reads two kinds of information about a cluster. Only the first one affects placement.
 
 | Information | Source | Used for |
 | --- | --- | --- |
-| Node pool configuration | Declared by you with `flyte update node-groups` | Which clusters can run an action, how much room a cluster has at full scale, and which cluster is least loaded |
+| Node pool configuration | Declared by you with `flyte update node-groups` | Which clusters can run an action, how much room a cluster has at full scale, and which cluster has the most room left |
 | Observed node capacity | Reported by the data plane operator when `nodeCapacity` is on; never used for placement | The **Node pools** tab on the cluster page: nodes, pods, CPU, memory, and accelerators in use per pool |
 
 A queue's resource caps are a third limit, set on the queue itself. The scheduler applies them with or
@@ -42,7 +37,7 @@ without the node pool configuration.
 
 | What | Needs |
 | --- | --- |
-| `flyte get node-groups` and `flyte update node-groups`, and `NodeGroups` in Python | `flyteplugins-union` 0.20.2 or later, which runs with `flyte` 2.10.1 through 2.12.x |
+| `flyte get node-groups` and `flyte update node-groups`, and `NodeGroups` in Python | `flyteplugins-union` 0.20.2 or later |
 | Queue resource caps from the CLI or Python | `flyteplugins-union` 0.16.0 or later (covered by the line above) |
 | Writing node groups | Permission to manage the cluster (the `MANAGE_CLUSTER` action on it) |
 | Observed node capacity on the **Node pools** tab | Data plane chart 2026.11.0 or later for the `nodeCapacity` switch |
@@ -50,8 +45,9 @@ without the node pool configuration.
 ## Declare your node pools
 
 The declaration is the list of node pools that task pods can land on, with what one node in each pool
-offers and how far the pool can scale. The scheduler decides from it which clusters can run an action,
-how much room a cluster has at full scale, and which cluster is least loaded.
+offers and how far the pool can scale. The scheduler decides from it which clusters can run an action
+and which has the most room left: its declared full-scale capacity minus the work Union.ai has already
+sent there.
 
 Export the current declaration, edit it, and apply it back. `update` replaces the whole set, so always
 work from the complete list:
@@ -62,8 +58,8 @@ flyte get node-groups <cluster> --export > node-groups.yaml
 flyte update node-groups <cluster> -f node-groups.yaml
 ```
 
-Without `-f`, `flyte update node-groups <cluster>` opens the declaration in `$EDITOR`. Either way the
-command prints which groups are added, removed, or changed, and asks before removing one.
+[Node groups](../../../user-guide/clusters-and-queues/node-groups) covers the commands: the export
+format, editing in `$EDITOR`, the removal prompt, and concurrent edits.
 
 A declaration with two pools, an on-demand CPU pool and a spot/on-demand GPU pool. Each pool carries
 the capacity of **one** of its nodes in `allocatable_resources`; the scheduler reads that — not the
@@ -99,15 +95,16 @@ node_groups:
   - device: H100
     manufacturer: NVIDIA
     count: 8
-  labels:
-    platform.union.ai/accelerator: nvidia-h100
 ```
 
-Required per pool: `name`, at least one entry in `node_instance_types`, and `node_disk_size_gbs` (at
-least 1). The instance-type name is free-form and is not resolved to a capacity, so a pool declares
-what one of its nodes offers in `allocatable_resources` (positive `CPU` and `MEMORY` at least). A pool
-with no `allocatable_resources` has no shape the scheduler can use and is skipped when deciding what
-fits.
+Give every pool a unique `name` and positive `CPU` and `MEMORY` in `allocatable_resources`. The
+instance-type name is free-form and is not resolved to a capacity, so `allocatable_resources` is the
+only size the scheduler knows. It skips a pool without positive `CPU` and `MEMORY`, and treats a
+cluster with no such pool as undeclared.
+
+Declare only labels your nodes carry. The scheduler checks a task's pod-template `nodeSelector`
+against a pool's declared labels: a pool that declares the same key with a different value can't run
+the task.
 
 The export shows every field the scheduler reads, in the format the server stores: allocatable
 resources per node, accelerators with their partition size, taints, and CPU architecture. Fill
@@ -144,13 +141,21 @@ config:
         clusterWidePods: true
 ```
 
-The setting renders a read-only `ClusterRole` that lets the operator list and watch nodes, and pods
-when `clusterWidePods` is set. It is independent of `singleNamespace`: a single-namespace data plane
-can report capacity without the broad operator `ClusterRole`.
+The setting gives the operator read-only cluster-wide access to nodes (`get`, `list`, `watch`), and to
+pods when `clusterWidePods` is set. On chart 2026.11.4 or later, the chart adds these rules to the
+operator's existing `union-operator-cluster-read` `ClusterRole`; on 2026.11.0 through 2026.11.3, it
+renders a separate `ClusterRole`. The grant applies whether or not the data plane runs in
+single-namespace mode.
 
-Set `clusterWidePods: true` when the operator is namespace-limited: `singleNamespace: true` on chart
-2026.11.4 or later, or `low_privilege: true` on earlier charts. Without it, the operator reports node
-counts and allocatable capacity but not usage or accelerators.
+Set `clusterWidePods: true` when the operator is namespace-limited, which is the default:
+`singleNamespace` (unset means `true`) on chart 2026.11.4 or later, or the top-level
+`low_privilege: true` on 2026.11.0 through 2026.11.3. Without it, the operator reports node counts and
+allocatable capacity but not usage or accelerators. With `singleNamespace: false`, the operator
+ignores the setting.
+
+`nodeCapacity` needs an operator image at 2026.10.2 or later; an older image exits on startup when
+the key is set. The chart's default image qualifies, so this matters only if you pin
+`image.union.tag` to an older version.
 
 ## Set resource caps on your queues
 
