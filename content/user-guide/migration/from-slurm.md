@@ -101,7 +101,7 @@ The function signature also does more work than a job script's argv. `lr: float`
 `-> flyte.io.File` are the task's interface, and Flyte records the value of every input and output
 of every run, so a checkpoint six months old can be traced back to the arguments that produced it.
 
-Docs: [TaskEnvironment](../get-started/core-concepts/task-environment) &middot; [Resources](../tasks/task-configuration/resources) &middot; [Overrides](../tasks/task-configuration/overrides)
+Docs: [Task environments](../get-started/core-concepts/task-environment) &middot; [Resources](../tasks/task-configuration/resources) &middot; [Overrides](../tasks/task-configuration/overrides)
 
 ---
 
@@ -365,6 +365,8 @@ await train.override(queue="prod-high")(cfg)
 | `MaxSubmitJobs` | queue depth, which rejects past the limit rather than queueing forever |
 | `squeue -p gpu` | `flyte get queue gpu --watch` |
 
+`flyte get queue` comes from the `flyteplugins-union` package: see [Install the SDK](../get-started/quickstart#install-the-sdk).
+
 Two differences from Slurm's accounting model will affect how you plan capacity. Queue priority
 controls *ordering*, not preemption: queue priority alone never evicts a running low-priority task
 when higher-priority work arrives. And when a queue hits its depth limit, new submissions are
@@ -483,7 +485,7 @@ A reuse policy keeps a pool of warm containers alive across invocations:
 ```python
 env = flyte.TaskEnvironment(
     name="rollouts",
-    image=flyte.Image.from_debian_base().with_pip_packages("unionai-reuse", "vllm"),
+    image=flyte.Image.from_debian_base().with_pip_packages("unionai-reuse>=0.2.0", "vllm"),
     resources=flyte.Resources(gpu="L4:1"),
     reusable=flyte.ReusePolicy(replicas=(2, 10), concurrency=4, idle_ttl=300),
 )
