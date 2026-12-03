@@ -49,6 +49,9 @@ For example:
 
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/container-images/from_debian_base.py" lang="python" >}}
 
+Default images for `flyte` 2.15 and later require Python 3.11 or later. With `flyte` 2.15.1 or later, `from_debian_base()` raises a `ValueError` for a `python_version` below 3.11, unless you also pass `flyte_version` or `install_flyte=False` (which builds the image without Flyte).
+The 2.14 releases were the last with Python 3.10 images. To keep Python 3.10, pin one of them, for example `Image.from_debian_base(python_version=(3, 10), flyte_version="2.14.1")`, and install the same `flyte` release locally.
+
 > [!NOTE]
 > A registry is only needed when the image is **built locally** (it's where the built image is pushed); it isn't required when using the Union backend `ImageBuilder`, which builds on the cluster.
 > The easiest way to set it is once in your config, `image.registry` (or the `FLYTE_IMAGE_REGISTRY` environment variable), so you don't have to repeat it in every `Image`. Set `registry=` on an `Image` only to override. See [Image building](#image-building).
@@ -501,6 +504,34 @@ A static ECR token would expire after 12 hours.
 
    Leave `registry` unset so the built image is pushed to your Union instance's default registry, as usual.
    Tasks pull it from there, so the `TaskEnvironment` doesn't need the secret.
+
+{{< variant union >}}
+{{< markdown >}}
+#### Image retention
+
+Images that `ImageBuilder` pushes to your Union instance's default registry may not stay there forever.
+In a Union-Managed deployment, Union.ai can set a retention rule on that registry. Whether it does, and which rule applies, depends on how Union.ai provisioned your data plane. Where the default rule applies, it depends on the cloud:
+
+* **AWS**: an image is archived after 60 days without a pull. An archived image can't be pulled, and it is deleted 90 days after it was archived. An image that tasks keep pulling is never archived.
+* **GCP**: an image is deleted 30 days after it was pushed, whether or not tasks still use it.
+* **Azure**: an image is deleted once it hasn't been modified for 30 days, whether or not tasks still use it. Pulling an image doesn't count as a modification.
+
+Union.ai can set a different retention period for your organization, or turn expiry off. A period set this way replaces the 60-day window on AWS and the 30-day window on GCP and Azure.
+Retention isn't a console setting. Contact Union.ai support to find out the rule for your data plane, to change its period, or to restore an archived image on AWS before it is deleted.
+
+In a Self-Managed deployment, you create and manage the registry, and its own lifecycle settings decide how long images are kept.
+The same applies to images pushed to a registry you set with `registry`, and to images you build locally.
+
+If a task's image has been archived or deleted, the task can't start: Kubernetes can't pull the image and reports `ImagePullBackOff`, and the task fails without running your code.
+To rebuild the image, call `flyte.build()` on it with `force=True`, then run the task again. `force=True` skips the check for an existing image and the cached result of the earlier build, and builds the image again.
+If the task runs in a cluster pool other than your default one, also pass `queue` with a queue from that pool. `flyte.build()` builds the image for the pool of the queue you pass, and when `queue` isn't set it uses the current run's queue, not the task's.
+
+The rebuilt image has the same tag as the deployed task's image only if you build it from the same inputs.
+`flyte.build()` can't build an image that uses `with_code_bundle()`: it raises `ValueError: root_dir not set for CodeBundleLayer`, because only `flyte deploy` and `flyte run` resolve that layer.
+If the image's definition or the files it copies have changed, or if the image uses `with_code_bundle()`, deploy the task again so that it references a newly built image.
+If the image's inputs haven't changed, the redeployed task uses the same tag, so check that the task's image can be pulled before you rely on it.
+{{< /markdown >}}
+{{< /variant >}}
 
 ### Install private PyPI packages
 
