@@ -212,10 +212,10 @@ On the **Policies** tab, select a policy to open its page, which lists the polic
 
 * **Edit bindings**: click **Edit bindings**, then add, change, or remove bindings and click **Save**.
   Each binding pairs a role with a scope: **Full organization**, **Domain**, or **Domain + Project**.
-  Archived projects aren't offered.
+  Archived projects aren't offered, except one that an existing binding already uses.
   If you remove a policy's organization-wide `admin` binding, **Save** fails with "Cannot remove organization-wide admin binding".
 * **Delete the policy**: click **Delete Policy**, then confirm. This deletes the policy and removes it from all users.
-  The page offers this for built-in policies too, and Union.ai doesn't re-create a deleted one. Deleting **Admin** removes admin access from every user who holds it through that policy.
+  The page offers this for built-in policies too: deleting **Admin** removes admin access from every user who holds it through that policy.
 
 ## Available actions
 
