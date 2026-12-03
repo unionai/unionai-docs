@@ -171,7 +171,7 @@ def main() -> int:
 
 ## Tune uploads to object storage
 
-In task code, `File.from_local` and `Dir.from_local` upload to S3, Google Cloud Storage, and Azure Blob Storage as multipart uploads. Each part is a separate request. Uploading many large files at once can send more requests than the object store accepts, and it throttles the uploads. On S3, this shows up as `503 SlowDown` errors.
+In task code, `File.from_local` and `Dir.from_local` upload to S3, Google Cloud Storage, and Azure Blob Storage as multipart uploads. Each part is a separate request. Uploading many large files at once can send more requests than the object store accepts, and it throttles the uploads. On S3, this shows up as `503 SlowDown` errors. Requires `flyte` 2.11.3 or later.
 
 Three environment variables control how many requests an upload sends:
 
