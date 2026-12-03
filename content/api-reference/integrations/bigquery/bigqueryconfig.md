@@ -2,7 +2,7 @@
 title: BigQueryConfig
 description: "Configuration for a BigQuery task."
 icon: braces
-version: 2.15.0
+version: 2.15.1
 variants: +flyte +union
 layout: py_api
 ---
