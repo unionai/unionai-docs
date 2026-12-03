@@ -288,6 +288,7 @@ before you finalize it. The source isn't modified.
 - Trimming: `$UNION_VOLUME_EARLY_TRIM_S`, `$UNION_VOLUME_COMMIT_TRIM_INTERVAL_S`
   and `$UNION_VOLUME_TRIM`. See
   [Checkpoint while you work](#checkpoint-while-you-work).
-- The rest of the Volume model (forking, artifacts, locators and the chunk
-  cache) works the same way. See [Volumes](./_index).
+- The rest of the Volume model (forking, artifacts, locators, the chunk
+  cache, and [copying to another bucket](./versions#copy-a-volume-to-another-bucket))
+  works the same way. See [Volumes](./_index).
 - Cluster setup: [Enable block volumes](../../../../deployment/selfmanaged/configuration/volumes#enable-block-volumes).
