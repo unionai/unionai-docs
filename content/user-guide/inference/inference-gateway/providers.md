@@ -38,7 +38,7 @@ The gateway meters hosted providers from its built-in price catalog, so budgets 
 
 ### Supported providers
 
-In the console, you can add `openai`, `anthropic`, `bedrock`, `vertex`, `fireworks`, and `typesafe`.
+In the console, you can add `openai`, `anthropic`, `bedrock`, `vertex`, `fireworks`, `typesafe`, and `gemini`.
 
 The console also lists `azure`, `mistral`, `cohere`, `groq`, `deepseek`, `xai`, `perplexity`, `cerebras`, `openrouter`, `huggingface`, `nebius`, `sarvam`, `elevenlabs`, `runway`, and `wafer`, but greys them out, with the tooltip "Coming soon. Ask Union for access."
 

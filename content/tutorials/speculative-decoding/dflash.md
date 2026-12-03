@@ -79,5 +79,4 @@ python serve.py --method dflash
 
 [Serve and retrain draft models](./serve-and-retrain) covers the app, the agent that sends it
 traffic, and nightly retraining. Pass `--method dflash` to each command there that picks a
-family. Deploying `flywheel.py` schedules every family, and `promote.py --traces` takes no
-family.
+family. Deploying `flywheel.py` schedules every family.
