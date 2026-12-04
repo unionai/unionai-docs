@@ -26,7 +26,7 @@ Each provider's page has a **Legacy steps** page under it: the earlier instructi
 
 ## Other providers: set up with Helm
 
-The UI flow covers AWS, GCP, and Azure today. On OCI, CoreWeave, Crusoe, and Nebius, and on generic Kubernetes (on-premises or any other environment), you provision the infrastructure and install the data plane with Helm yourself. Existing AWS, GCP, and Azure deployments that were set up with Helm follow this path too:
+The UI flow covers AWS, GCP, and Azure today. On OCI, CoreWeave, Crusoe, Nebius, and Red Hat OpenShift, and on generic Kubernetes (on-premises or any other environment), you provision the infrastructure and install the data plane with Helm yourself. Existing AWS, GCP, and Azure deployments that were set up with Helm follow this path too:
 
 1. Read [Architecture](../../user-guide/get-started/core-concepts/architecture) to understand the control plane, the data plane, and the Union.ai operator.
 2. Review the [infrastructure recommendations](./infrastructure-recommendations/_index) for the sizing model, networking and IP planning, identity, and the [scaling constraints](./infrastructure-recommendations/scaling-constraints) to plan around.
@@ -36,7 +36,7 @@ The UI flow covers AWS, GCP, and Azure today. On OCI, CoreWeave, Crusoe, and Neb
    - [CoreWeave](./infrastructure-recommendations/coreweave)
    - [Crusoe](./infrastructure-recommendations/crusoe)
    - [Nebius](./infrastructure-recommendations/nebius)
-4. [Deploy the data plane](./deploy/_index) once your infrastructure is ready. CoreWeave, Crusoe, and Nebius have their deploy steps on their own pages.
+4. [Deploy the data plane](./deploy/_index) once your infrastructure is ready. CoreWeave, Crusoe, and Nebius have their deploy steps on their own pages. On Red Hat OpenShift, add the chart's OpenShift overlay, as described in [Red Hat OpenShift](./deploy/openshift).
 5. [Upgrade the data plane](./upgrade) when a new chart version is released. You own the chart version, its CRDs, and your values file.
 
 ## Configuration
