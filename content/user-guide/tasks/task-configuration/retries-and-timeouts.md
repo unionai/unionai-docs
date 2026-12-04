@@ -71,13 +71,6 @@ In short:
 > can wait to run for any length of time. Everything this page says about `max_queued_time` applies only on a Union backend.
 {{< /markdown >}}
 {{< /variant >}}
-{{< variant union >}}
-{{< markdown >}}
-> [!NOTE]
-> `max_queued_time` is enforced only on Union deployments whose control plane records when each attempt was queued.
-> On a deployment with an older control plane, the bound isn't applied.
-{{< /markdown >}}
-{{< /variant >}}
 
 ## Retries
 
@@ -198,13 +191,6 @@ stalling indefinitely. It is per-attempt and resets on each retry.
 > [!NOTE]
 > Only a Union backend enforces this bound. On the open-source Flyte backend, an attempt is never
 > failed for exceeding `max_queued_time`, so `MaxQueuedTimeExceededError` is not raised.
-{{< /markdown >}}
-{{< /variant >}}
-{{< variant union >}}
-{{< markdown >}}
-> [!NOTE]
-> On a Union deployment whose control plane is too old to record when an attempt was queued, this bound
-> isn't applied and `MaxQueuedTimeExceededError` is not raised.
 {{< /markdown >}}
 {{< /variant >}}
 
