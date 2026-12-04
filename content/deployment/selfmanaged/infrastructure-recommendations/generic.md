@@ -123,7 +123,7 @@ mc admin policy attach myminio readwrite --user union-service
 Ensure you have push/pull credentials for your container registry. The specifics depend on your registry choice (Docker Registry basic auth, Harbor robot accounts, etc.).
 
 > [!NOTE] Worker pod authentication
-> Worker pods (task executions) use the same storage credentials as the platform services. When `storage.injectPodEnvVars` is `true` (the default), the chart passes the access key pair to the executor as default environment variables: `FLYTE_AWS_ACCESS_KEY_ID`, `FLYTE_AWS_SECRET_ACCESS_KEY`, and `FLYTE_AWS_ENDPOINT`. The executor sets them on every task pod, whether it runs in the data plane's own namespace or, in multi-namespace mode, in a work namespace.
+> Worker pods (task executions) use the same storage credentials as the platform services. When `storage.injectPodEnvVars` is `true` (the default), the chart passes the access key pair to the leaseworker as default environment variables: `FLYTE_AWS_ACCESS_KEY_ID`, `FLYTE_AWS_SECRET_ACCESS_KEY`, and `FLYTE_AWS_ENDPOINT`. The leaseworker sets them on every task pod, whether it runs in the data plane's own namespace or, in multi-namespace mode, in a work namespace.
 
 ## Deploy configuration
 
