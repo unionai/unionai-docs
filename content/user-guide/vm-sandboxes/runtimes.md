@@ -38,7 +38,7 @@ Everything else is the same. You open sessions, run commands, and move files wit
 
 Use `"gvisor"` when:
 
-- You want to start now, on the nodes you already have.
+- You want to use the nodes you already have.
 - The code needs a Python and shell environment: run scripts, install packages, run tests.
 - You do not want to operate a separate node pool for sandboxes.
 

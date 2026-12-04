@@ -11,7 +11,7 @@ This page takes you from an empty file to code running in a Sandbox VM, first fr
 
 ## Prerequisites
 
-- A Union.ai data plane that can run the runtime you use. The examples on this page use the default, a microVM, which needs special node configuration and setup: talk to your Union.ai solutions team if it is not enabled yet. To run them without microVM nodes, add `runtime_class="gvisor"` to each `SandboxEnvironment`. See [Choose a runtime](./runtimes).
+- A Union.ai data plane that can run the runtime you use. The examples on this page use the default, a microVM, which needs special node configuration and setup: talk to your Union.ai solutions team if it is not enabled yet. To run them without microVM nodes, add `runtime_class="gvisor"` to each `SandboxEnvironment`. A gVisor session opened from a task needs `flyte` 2.14.0 or later in the task image. See [Choose a runtime](./runtimes).
 - A working `flyte` configuration for your Union.ai control plane. See [Get started](../get-started/_index).
 - Permission to create runs in the project you use. Opening a sandbox takes the same permission.
 
@@ -148,7 +148,7 @@ A sandbox runs the platform's Debian base image with Python. To install packages
 ```python
 data_runner = sandbox.SandboxEnvironment(
     name="data-runner",
-    network=sandbox.Network.pypi(),  # only pypi.org and files.pythonhosted.org
+    network=sandbox.Network.pypi(),  # only pypi.org, *.pypi.org, and files.pythonhosted.org
 )
 
 async with data_runner.session("analysis") as sb:
