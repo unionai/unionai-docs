@@ -20,7 +20,7 @@ To narrow the list:
 
 - **Search tasks**: type part of a task name. The match is case-insensitive.
 - **Last updated**: show tasks updated in the last hour, past 24 hours, past week, past month, or past year.
-- **Trigger type**: show tasks with a **Schedule** trigger, an **Artifact** trigger, or **No automation**.
+- **Automation type**: show tasks with a **Schedule** trigger, an **Artifact** trigger, or **No automation**.
 - **Environment type**: show tasks that run in a **Reusable** or **Non-reusable** environment.
 - **Deployed by**: show tasks deployed by specific users.
 - **All tasks** / **Entry points**: switch to **Entry points** to show only tasks marked with `entrypoint=True`. See [Entrypoint tasks](./entrypoints).
