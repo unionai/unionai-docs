@@ -20,8 +20,6 @@ A Google or Microsoft account for work. Union.ai sign-up is currently only avail
 
 Go to the **Sign up** page at [signup.hosted.unionai.cloud/signup](https://signup.hosted.unionai.cloud/signup) and select **Continue with Google** or **Continue with Microsoft**. Choose the account you want to use for Union.ai.
 
-![The Sign up for Union.ai page, offering Continue with Google, Continue with Microsoft, and Sign up via AWS Marketplace](../../_static/images/deployment/marketplace/sign-up/create-account.png)
-
 After you sign in, Union.ai lists any organizations your company already has. Select **Create new organization**. If you came from AWS Marketplace, you go straight to the organization form instead.
 
 > [!NOTE] Paying through AWS Marketplace?
