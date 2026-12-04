@@ -23,7 +23,7 @@ Go to the **Sign up** page at [signup.hosted.unionai.cloud/signup](https://signu
 After you sign in, Union.ai lists any organizations your company already has. Select **Create new organization**. If you came from AWS Marketplace, you go straight to the organization form instead.
 
 > [!NOTE] Paying through AWS Marketplace?
-> If you want the charges on your AWS bill, select **AWS Marketplace** on the sign-up page and [subscribe there](./aws-marketplace) first; you return to this step after you complete the subscription. That works wherever your cluster runs: how you pay is separate from where your data plane lives. Otherwise, sign up directly. Either way, your organization starts with a 30-day free trial.
+> If you want the charges on your AWS bill, select **AWS Marketplace** on the sign-up page and [subscribe there](./aws-marketplace) first; you return to this step after you complete the subscription. That works wherever your cluster runs: how you pay is separate from where your data plane lives. Otherwise, sign up directly. Either way, your organization starts with a 30-day [Team trial](./team-trial).
 
 ## Create your organization
 
