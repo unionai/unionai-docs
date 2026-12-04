@@ -234,15 +234,16 @@ async def process_workflow(urls: list[str]) -> list[dict]:
 
 {{< variant union >}}
 {{< markdown >}}
-Flyte tracks a bounded number of actions per run for monitoring and visualization:
+A run has a bounded number of actions:
 
-- **Current limit**: 200k actions per run
-- **What happens past the limit**: The run keeps executing — this is not an execution gate.
-  Actions beyond the cap are not tracked by the run service, so the UI stops showing them and
-  displays a truncation notice. Fetching a specific action directly
-  (`flyte get action <run-name> <action-name>`) still returns correct data, because it reads from
-  the run database rather than the tracked view.
-- **Future**: Higher limits will be supported (contact the Union team if needed)
+- **Action limit**: By default, a run is limited to 200,000 actions. Actions past that limit can
+  fail with an error that names the limit. To raise it for your organization, contact the Union.ai team.
+- **Tracking limit**: The UI tracks up to 200,000 actions per run. If your organization's limit is
+  higher, actions past that point still run, but the UI doesn't show them and displays a truncation
+  notice. Fetching a specific action directly (`flyte get action <run-name> <action-name>`) still
+  returns correct data, because it reads from the run database rather than the tracked view.
+
+See [Action limits](./life-of-a-run#action-limits).
 
 Staying under the limit keeps the whole run observable. It counts the **total** actions in the run,
 summed across every map and fanout. Note that per-map `concurrency` does **not** help here: it
