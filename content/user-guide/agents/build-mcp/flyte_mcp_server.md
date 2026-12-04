@@ -312,7 +312,7 @@ By default, `create_secret` and `update_secret` take no `value` argument, so the
 
 {{< variant union >}}
 {{< markdown >}}
-- **Over HTTP**, a `url` on the MCP server (under `/secret-input/`) that the person opens to type the value into a form. The link works once and expires after 10 minutes, at the result's `expires_at`. The pending links live in the server's memory, so they last only as long as the server process: run the server as a single replica. If it scales to zero (the default scaling) before the person submits the form, the link is lost. With the default `transport="streamable-http"`, the link always comes back in the result. Only with `transport="sse"` does a client that supports MCP URL elicitation receive the link as an elicitation request instead.
+- **Over HTTP**, a `url` on the MCP server (under `/secret-input/`) that the person opens to type the value into a form. The link works once and expires after 10 minutes, at the result's `expires_at`. The pending links live in the server's memory, so they last only as long as the server process: run the server as a single replica. If it scales to zero (the default scaling) before the person submits the form, the link is lost. With the default `transport="streamable-http"`, the link always comes back in the result. Only with `transport="sse"` does a client that supports MCP URL elicitation receive the link as an elicitation request instead: the tool call fails with JSON-RPC error code `-32042` (URL elicitation required), and the error's data carries the link.
 {{< /markdown >}}
 {{< /variant >}}
 
@@ -321,6 +321,18 @@ By default, `create_secret` and `update_secret` take no `value` argument, so the
 `generate_secret` creates an SSH key pair on the server (`kind` is `ssh-ed25519` by default, or 4096-bit `ssh-rsa`), stores the private key as the secret, and returns only the public key and its fingerprint. It fails without changing anything if the secret already exists.
 
 To let `create_secret` and `update_secret` take a `value` argument, set `allow_inline_secret_values=True` on `FlyteMCPAppEnvironment`, or pass `--allow-inline-secret-values` to `flyte-mcp`. The value then sits in the model's context.
+
+### Checking a value before it is saved
+
+To have a value checked before it is saved, set `secret_validators` on `FlyteMCPAppEnvironment`: a dict that maps a name to an async function. The function takes the value and returns a sentence saying what is wrong with it, or `None` if it is valid. With validators registered, `create_secret` and `update_secret` take an optional `validator` argument, the name of the one to run. A call that leaves it out saves the value unchecked: registering validators doesn't make the agent use them. Without validators, the tools have no `validator` argument. A name that isn't registered fails the call.
+
+A rejected value is not saved. A validator that raises, or runs longer than 15 seconds, counts as a rejection. With `allow_inline_secret_values=True`, the tool call fails with `The value was not saved.` followed by the reason: the validator's sentence, or a note that the value could not be checked. The `cli_fallback` command doesn't run the validator, so a value entered there isn't checked.
+
+{{< variant union >}}
+{{< markdown >}}
+On the HTTP form, a rejected value returns a `422` page that gives the reason. The link stays usable until it expires, so the person can enter the value again.
+{{< /markdown >}}
+{{< /variant >}}
 
 ## Putting it together: a filtered server
 
@@ -410,11 +422,11 @@ OpenCode spawns the `uvx` command for you:
 | `get_task` | `task` | Get task details |
 | `list_tasks` | `task` | List tasks. From `flyte` 2.13.5, `name` lists all versions of one task |
 | `get_run` | `run` | Get a run. From `flyte` 2.13.5, also reports its start and end time, duration, labels, and for a failed run the error's kind and message |
-| `get_run_io` | `run` | Get run inputs and outputs. From `flyte` 2.13.5, `action_name` reads a nested action's |
+| `get_run_io` | `run` | Get run inputs and outputs. From `flyte` 2.13.5, `action_name` reads a nested action's, and `inputs_only` or `outputs_only` (not both) leaves the other out of the response |
 | `abort_run` | `run` | Abort a run |
 | `list_runs` | `run` | List runs. From `flyte` 2.13.5, filters by phase, owner (`only_mine`), `paused_only`, `task_version`, creation and update time, and labels |
 | `wait_for_run` | `run` | Wait for a run to finish |
-| `rerun_run` | `run` | Re-run a prior run. From `flyte` 2.13.5: `recover` re-executes only what failed or never ran, `force_rerun_actions` (with `recover`) re-executes named succeeded actions, `action_name` re-runs one action (not with `recover`), and `name`, `labels`, and `env` set the new run's |
+| `rerun_run` | `run` | Re-run a prior run. From `flyte` 2.13.5: `recover` re-executes only what failed or never ran, `force_rerun_actions` (with `recover`) re-executes named succeeded actions, `action_name` re-runs one action (not with `recover`), `allow_missing_outputs` passes `allow_missing_source_outputs=True` to `flyte.rerun`, the equivalent of `--allow-missing-outputs` (see [Recover a failed run](../../tasks/task-deployment/recover-runs)), and `name`, `labels`, and `env` set the new run's |
 | `list_actions` | `action` | List the actions of a run |
 | `get_action` | `action` | Get action details and timing |
 | `abort_action` | `action` | Abort a single action |
