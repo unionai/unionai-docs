@@ -61,7 +61,8 @@ collects them into a report that draws one timeline per worker and runs two chec
 - `flyte>=2.11.2` and a Flyte config pointing at that cluster.
 - A GPU pool that can fit one job but not two: `GANG_WORKERS ≤ GPUs < 2 × GANG_WORKERS`, within both
   the node pool's capacity and the Kueue quota behind that LocalQueue. If both jobs fit, they run side by side and the
-  report says so. If one job cannot fit at all, it is rejected as infeasible.
+  report says so. A job that exceeds the Kueue quota doesn't fail: Kueue holds it unadmitted, and the task stays at
+  *waiting for gang admission*.
 
 ## Run it
 
