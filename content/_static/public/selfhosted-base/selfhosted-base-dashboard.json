@@ -91,7 +91,7 @@
       },
       "targets": [
         {
-          "expr": "max(up{namespace=\"$namespace\", container=\"onebox\"}) or vector(0)",
+          "expr": "max(up{namespace=\"$namespace\", container=\"onebox\"})",
           "refId": "A"
         }
       ],
@@ -578,7 +578,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (phase) ((kube_pod_status_phase{namespace=\"$namespace\", phase=~\"Pending|Running|Failed\"} == 1) unless on (namespace, pod) kube_pod_owner{namespace=\"$namespace\", owner_kind=~\"ReplicaSet|StatefulSet|DaemonSet|Job\"})",
+          "expr": "sum by (phase) ((kube_pod_status_phase{namespace=\"$namespace\", phase=~\"Pending|Running|Failed\"} == 1) unless on (namespace, pod) kube_pod_container_info{namespace=\"$namespace\", container=~\"onebox|node-agent|postgres|s3\"})",
           "legendFormat": "pods: {{phase}}",
           "refId": "A"
         },
