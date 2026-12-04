@@ -16,20 +16,34 @@ Model-turn durability rides on Hermes's own `llm_execution` middleware, which si
 
 ```bash
 pip install flyteplugins-agents-hermes
+echo pillow==13.0.0 > overrides.txt
+HERMES_NIX_BUILD=1 uv pip install --override overrides.txt \
+    "hermes-agent @ git+https://github.com/NousResearch/hermes-agent@v0.23.4"
 ```
 
-Requires Python 3.11 or later.
+Requires Python 3.14 or later. The package doesn't install `hermes-agent`, so the second and third commands install it from git. `HERMES_NIX_BUILD=1` lets its `setup.py` build a wheel, and the override settles a Pillow pin conflict between `hermes-agent` and `browser-harness`.
 
 ## Quick start
 
-```python{hl_lines=[2, 6, 11, "20-25"]}
+```python{hl_lines=[2, "4-8", "12-18", 22, "31-36"]}
 import flyte
 from flyteplugins.agents.hermes import run_agent, tool
+
+HERMES_AGENT_INSTALL = [
+    "echo pillow==13.0.0 > /tmp/hermes-overrides.txt",
+    "HERMES_NIX_BUILD=1 uv pip install --override /tmp/hermes-overrides.txt"
+    " 'hermes-agent @ git+https://github.com/NousResearch/hermes-agent@v0.23.4'",
+]
 
 env = flyte.TaskEnvironment(
     "hermes-agent",
     secrets=[flyte.Secret(key="openai_api_key", as_env_var="OPENAI_API_KEY")],
-    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-agents-hermes"),
+    image=(
+        flyte.Image.from_debian_base(python_version=(3, 14))
+        .with_apt_packages("git")
+        .with_commands(HERMES_AGENT_INSTALL)
+        .with_pip_packages("flyteplugins-agents-hermes")
+    ),
 )
 
 

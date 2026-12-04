@@ -16,7 +16,7 @@ Run [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) agents o
 pip install flyteplugins-agents-openai
 ```
 
-Requires Python 3.10 or later.
+Requires Python 3.11 or later.
 
 ## Quick start
 

@@ -11,7 +11,7 @@ sidebar_expanded: false
 
 Agent frameworks are good at deciding what an agent should do next. They are less good at what happens when the worker running the agent dies on turn seven, when one tool needs a GPU and another needs 200 MB of RAM, or when you need to explain to someone what the agent actually did last Tuesday.
 
-The Flyte agent plugins cover that half. You keep writing agents in your framework's own idioms. Flyte becomes the runtime underneath: completed model turns replay instead of re-billing, every tool call is a containerized child action with its own resources and cache, conversations persist across runs, and the whole thing renders as a timeline in the task report.
+The Flyte agent plugins cover that half. You keep writing agents in your framework's own idioms. Flyte becomes the runtime underneath: completed model turns replay instead of re-billing, every tool call is a containerized child action with its own resources and cache, conversations persist across runs, and most adapters render the run as a timeline in the task report.
 
 Ten frameworks are supported, each as a separate package on a shared core. The call shape is identical across all of them, so switching frameworks is mostly a change of import.
 
@@ -34,7 +34,7 @@ Ten frameworks are supported, each as a separate package on a shared core. The c
 | [Pydantic AI](https://ai.pydantic.dev/) | [Pydantic AI](./pydantic-ai) | `flyteplugins-agents-pydantic-ai` |
 | [Hermes](https://pypi.org/project/hermes-agent/) | [Hermes](./hermes) | `flyteplugins-agents-hermes` |
 
-Install the one you need. Each package pulls in `flyteplugins-agents-core` and the underlying SDK.
+Install the one you need. Each package pulls in `flyteplugins-agents-core` and, except for Hermes, the underlying SDK. See [Hermes](./hermes) for how to install `hermes-agent`.
 
 ```bash
 pip install flyteplugins-agents-openai
@@ -133,7 +133,7 @@ Add `--local` right after `run` to execute on your machine instead. The durabili
 | Model-turn replay | Completed turns are recorded. When the parent task is retried, they replay from the record instead of calling the model again. |
 | Self-healing | `retries=` on the agent task, combined with per-turn and per-tool replay, means a transient failure resumes rather than restarting. |
 | Cross-run memory | A `memory_key` continues a conversation across separate runs, workers and restarts, backed by object storage. |
-| Observability | Turns, tool calls, results and token usage render into the task report. |
+| Observability | With `report=True` on the task, the run renders into the `Agent` tab of the task report. What it shows depends on the framework: the LangChain, Deep Agents, CrewAI and Pydantic AI adapters write only a heading. |
 | Human in the loop | A tool can wait on a Flyte condition for a human to answer. The tool task's pod keeps running while it waits. |
 
 [How it works](./how-it-works) covers each of these in detail, including where the durability seam sits and why.
@@ -144,16 +144,16 @@ The adapters share a contract but the underlying SDKs differ, so durability land
 
 | Framework | Model-turn durability | Tool type | What memory persists | Python |
 |---|---|---|---|---|
-| [OpenAI](./openai) | Per turn | `FunctionTool` | Conversation transcript | 3.10+ |
-| [Claude](./claude-agent-sdk) | Per session, via resume | In-process MCP tool | Conversation transcript | 3.10+ |
-| [Google ADK](./google-adk) | Per turn, built agents | Plain callable | Session events | 3.10+ |
-| [Mistral](./mistral) | Per turn | Plain callable | Server-side conversation ID | 3.10+ |
+| [OpenAI](./openai) | Per turn | `FunctionTool` | Conversation transcript | 3.11+ |
+| [Claude](./claude-agent-sdk) | Per session, via resume | In-process MCP tool | Conversation transcript | 3.11+ |
+| [Google ADK](./google-adk) | Per turn, built agents | Plain callable | Session events | 3.11+ |
+| [Mistral](./mistral) | Per turn | Plain callable | Server-side conversation ID | 3.11+ |
 | [LangChain](./langchain) | Per turn, built agents | `StructuredTool` | Conversation transcript | 3.11+ |
-| [LangGraph](./langgraph) | Per turn, via `ai_node` | `StructuredTool` | Conversation transcript | 3.10+ |
+| [LangGraph](./langgraph) | Per turn, via `ai_node` | `StructuredTool` | Conversation transcript | 3.11+ |
 | [Deep Agents](./deepagents) | Per turn, built agents | `StructuredTool` | Transcript and virtual filesystem | 3.11+ |
-| [CrewAI](./crewai) | Per turn, built agents | `BaseTool` | Conversation transcript | 3.10+ |
-| [Pydantic AI](./pydantic-ai) | Per turn | Plain callable | Message history | 3.10+ |
-| [Hermes](./hermes) | Per turn, via `llm_execution` middleware | Registry tool | Conversation transcript | 3.11+ |
+| [CrewAI](./crewai) | Per turn, built agents | `BaseTool` | Conversation transcript | 3.11+ |
+| [Pydantic AI](./pydantic-ai) | Per turn | Plain callable | Message history | 3.11+ |
+| [Hermes](./hermes) | Per turn, via `llm_execution` middleware | Registry tool | Conversation transcript | 3.14+ |
 
 "Built agents" means durability applies when `run_agent` constructs the agent for you. If you hand it a fully pre-built agent, Flyte cannot reach inside to wrap the model, so you wrap it yourself. Each page says exactly how.
 

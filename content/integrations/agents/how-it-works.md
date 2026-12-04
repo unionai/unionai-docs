@@ -173,7 +173,7 @@ What each adapter actually persists differs, because the SDKs represent conversa
 
 ## Observability
 
-With `report=True` on the agent task, the run renders as a timeline in the report tab: assistant turns, tool calls with their arguments, tool results, errors, and a token usage summary.
+With `report=True` on the agent task, the OpenAI, Claude, Google ADK, Mistral, Hermes and LangGraph adapters render the run as a timeline in the report tab, with rows for assistant turns and tool calls. All of them except LangGraph also report token usage. The LangChain, Deep Agents, CrewAI and Pydantic AI adapters write only a heading.
 
 ```python
 @env.task(report=True, retries=3)
