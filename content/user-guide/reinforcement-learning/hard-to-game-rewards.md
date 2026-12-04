@@ -27,7 +27,8 @@ The policy controls everything in its environment. Treat all of it as untrusted 
 - **Grade in a fresh copy of the environment.** Rebuild the pristine environment, or fork it from a sealed
   copy, and apply the policy's outputs to it. Don't grade in the environment the policy just worked in.
 - **Run the policy's code in a process the grader doesn't share.** Code that runs in the grader's process can
-  patch the grader. Run it in a subprocess or a sandbox, with a timeout, resource limits, and no network.
+  patch the grader. Run it in a subprocess or a sandbox that can't read the grader's files, with a timeout,
+  resource limits, and no network.
 - **Never let expected answers enter that process.** Send the policy's code the inputs. Bring its outputs
   back, and compare them in the grader. Code that never sees the answer can't produce it without solving
   the task.
@@ -42,6 +43,9 @@ result. This grader takes one source file from the policy, runs it in a fresh di
 outputs in the grader's own process:
 
 {{< code file="/unionai-examples/v2/tutorials/rl_grader_red_team/red_team_world.py" fragment="sealed" lang="python" >}}
+
+The policy's code gets the hidden inputs but never the expected outputs. It still shares the grader's
+filesystem, so keep the hidden cases where it can't read them.
 
 {{< variant union >}}
 {{< markdown >}}
