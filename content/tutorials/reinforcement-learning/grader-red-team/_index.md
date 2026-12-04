@@ -193,5 +193,5 @@ other graders against it.
   behind the sealed grader, for graders of any kind.
 - [Harness evals and trace audits for agentic RL](../agentic-rl-evals/_index): audit trajectories with
   deterministic features and an LLM classifier.
-- [Durable agentic RL with SkyRL and Harbor](../agentic-rl-skyrl/_index): a training loop with verifiers and
+- [Train an analyst agent with SkyRL](../agentic-rl-skyrl/_index): a training loop with verifiers and
   a judge in their own tier.
