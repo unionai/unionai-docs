@@ -30,7 +30,7 @@ There are several parameter types:
 
 ## Accessing parameters in your app
 
-There are three ways to access parameter values at runtime: **mount paths**, **environment variables**, and the **`get_parameter` helper function**.
+You can access parameter values at runtime through **mount paths**, **environment variables**, the **`get_parameter` helper function**, and **arguments** to your server and lifecycle functions.
 
 ### `mount`
 
@@ -73,12 +73,15 @@ with open(data_path, "rb") as fh:
     contents = fh.read()
 ```
 
-When a parameter has no `mount` or `env_var` configured, `get_parameter` is the only way to
-access its value at runtime.
+In an app that defines an `@app_env.server` function, that function and any functions decorated
+with `@app_env.on_startup` or `@app_env.on_shutdown` also receive parameter values as arguments,
+matched by argument name (a function with `**kwargs` receives all of them). This also works
+whether or not `mount` or `env_var` are specified. The `on_startup` and `on_shutdown` functions
+run only in apps that define a server function.
 
 ### Full example
 
-The following example defines a FastAPI app with parameters using all three access methods:
+The following example defines a FastAPI app with parameters using the `mount`, `env_var` and `get_parameter` access methods:
 
 {{< code file="/unionai-examples/v2/user-guide/build-apps/passing-parameters-examples.py" fragment=parameter-access-methods lang=python >}}
 
