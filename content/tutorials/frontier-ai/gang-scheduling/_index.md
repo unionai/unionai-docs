@@ -61,7 +61,9 @@ collects them into a report that draws one timeline per worker and runs two chec
 - `flyte>=2.11.2` and a Flyte config pointing at that cluster.
 - A GPU pool that can fit one job but not two: `GANG_WORKERS ≤ GPUs < 2 × GANG_WORKERS`, within both
   the node pool's capacity and the Kueue quota behind that LocalQueue. If both jobs fit, they run side by side and the
-  report says so. A job larger than the node pool can ever hold fails as infeasible. A job that fits the node pool but exceeds the Kueue quota doesn't fail: Kueue holds it unadmitted, and the task stays at
+  report says so. When Union has the cluster's node-pool configuration (see
+  [Resource caps and scheduling](../../../user-guide/clusters-and-queues/resource-caps-and-scheduling)), a job
+  larger than the node pool can ever hold fails as infeasible. A job that fits the node pool but exceeds the Kueue quota doesn't fail: Kueue holds it unadmitted, and the task stays at
   *waiting for gang admission*.
 
 ## Run it
