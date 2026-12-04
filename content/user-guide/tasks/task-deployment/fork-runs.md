@@ -23,8 +23,9 @@ replayed except where it is unchanged.
 > [!NOTE] Availability
 > `flyte fork` ships in `flyteplugins-union` 0.8.1 and later (`pip install flyteplugins-union`),
 > alongside `flyte` 2.6.5. It is remote-only: forking a run has no local equivalent.
-> `--task-action-inputs` and `--target-action` require `flyteplugins-union` 0.21.1 and `flyte`
-> 2.13.4 or later, both where you fork and in the image of every task in the run.
+> `--task-action-inputs` and `--target-action` require `flyteplugins-union` 0.21.1 or later and
+> `flyte` 2.13.4 or later where you fork. The image of every task in the run needs `flyte` 2.13.4
+> or later; it doesn't need `flyteplugins-union`.
 
 ## How it relates to rerun and recover
 
