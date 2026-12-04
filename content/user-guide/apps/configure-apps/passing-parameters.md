@@ -73,15 +73,20 @@ with open(data_path, "rb") as fh:
     contents = fh.read()
 ```
 
-In an app that defines an `@app_env.server` function, that function and any functions decorated
-with `@app_env.on_startup` or `@app_env.on_shutdown` also receive parameter values as arguments,
-matched by argument name (a function with `**kwargs` receives all of them). This also works
-whether or not `mount` or `env_var` are specified. The `on_startup` and `on_shutdown` functions
-run only in apps that define a server function.
+### Function arguments
+
+If the app runs through a server function, either one you define with `@app_env.server` or the one
+`flyte.app.extras.FastAPIAppEnvironment` provides, parameter values are also passed as arguments.
+Your `@app_env.server`, `@app_env.on_startup`, and `@app_env.on_shutdown` functions receive each
+parameter whose name matches one of their arguments. A function with `**kwargs` receives all of
+them. This works whether or not `mount` or `env_var` is specified.
+
+A `file` or `directory` parameter arrives as a `flyte.io.File` or `flyte.io.Dir`. Apps started with
+`command` or `args` instead of a server function don't run `on_startup` or `on_shutdown` functions.
 
 ### Full example
 
-The following example defines a FastAPI app with parameters using the `mount`, `env_var` and `get_parameter` access methods:
+The following example defines a FastAPI app with parameters using the `mount`, `env_var`, and `get_parameter` access methods:
 
 {{< code file="/unionai-examples/v2/user-guide/build-apps/passing-parameters-examples.py" fragment=parameter-access-methods lang=python >}}
 
