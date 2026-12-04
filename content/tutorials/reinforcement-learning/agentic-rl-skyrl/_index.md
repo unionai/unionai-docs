@@ -9,7 +9,7 @@ variants: -flyte +union
 # Train an analyst agent with SkyRL
 
 > [!NOTE] Early access
-> This tutorial uses [Sandbox VMs](../../../user-guide/vm-sandboxes/_index), which are in early access and need a microVM node pool in your data plane. It requires `flyteplugins-union` 0.26.2.
+> This tutorial uses [Sandbox VMs](../../../user-guide/vm-sandboxes/_index), which are in early access. The example runs them as microVMs by default, which need a microVM node pool in your data plane; without one, set `SANDBOX_RUNTIME=gvisor` to run them as [gVisor sandboxes](../../../user-guide/vm-sandboxes/runtimes) instead. The example pins `flyteplugins-union` 0.26.2.
 >
 > Full code is [on GitHub](https://github.com/unionai/unionai-examples/tree/main/v2/tutorials/agentic_rl_sandboxes), with a README.
 
