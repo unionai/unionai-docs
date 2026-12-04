@@ -57,12 +57,12 @@ For more details, see the [AWS S3 CORS documentation](https://docs.aws.amazon.co
 
 Google Cloud Storage requires CORS configuration via the command line.
 
-1. Create a `cors.json` file with the following content:
+1. Create a `cors.json` file with the following content, replacing `https://<org>.unionai.cloud` with the exact origin of your Union.ai console. GCS matches an origin exactly or accepts the single wildcard `*`, so a wildcard subdomain such as `https://*.unionai.cloud` matches no console origin.
 
     ```json
     [
         {
-        "origin": ["https://*.unionai.cloud"],
+        "origin": ["https://<org>.unionai.cloud"],
         "method": ["HEAD", "GET"],
         "responseHeader": ["ETag"],
         "maxAgeSeconds": 3600
@@ -87,7 +87,7 @@ Google Cloud Storage requires CORS configuration via the command line.
      - GET
      - HEAD
      origin:
-     - https://*.unionai.cloud
+     - https://<org>.unionai.cloud
      responseHeader:
      - ETag
    ```

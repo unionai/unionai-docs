@@ -30,7 +30,7 @@ helm upgrade --install dask-kubernetes-operator dask/dask-kubernetes-operator \
 
 ### Configure the data plane Helm values
 
-Add the following to your data plane Helm values to enable the Dask plugin and configure log and dashboard links.
+Add the following to your data plane Helm values. `config.enabled_plugins` enables the Dask plugin, and `leaseworker.task_logs` configures its log and dashboard links when the leaseworker runs tasks, as it does by default (`leaseworker.enabled: true`).
 
 {{< tabs >}}
 {{< tab "AWS" >}}
@@ -52,6 +52,7 @@ config:
         default-for-task-types:
           dask: dask
 
+leaseworker:
   task_logs:
     plugins:
       dask:
@@ -95,6 +96,7 @@ config:
         default-for-task-types:
           dask: dask
 
+leaseworker:
   task_logs:
     plugins:
       dask:
@@ -143,7 +145,7 @@ helm upgrade --install kuberay-operator kuberay/kuberay-operator \
 
 ### Configure the data plane Helm values
 
-Add the following to your data plane Helm values to enable the Ray plugin and configure log and dashboard links.
+Add the following to your data plane Helm values. `config.enabled_plugins` enables the Ray plugin, and `leaseworker.task_logs` configures its log and dashboard links when the leaseworker runs tasks, as it does by default (`leaseworker.enabled: true`).
 
 {{< tabs >}}
 {{< tab "AWS" >}}
@@ -165,6 +167,7 @@ config:
         default-for-task-types:
           ray: ray
 
+leaseworker:
   task_logs:
     plugins:
       ray:
@@ -206,6 +209,7 @@ config:
         default-for-task-types:
           ray: ray
 
+leaseworker:
   task_logs:
     plugins:
       ray:
