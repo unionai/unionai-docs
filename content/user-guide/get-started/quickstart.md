@@ -18,7 +18,7 @@ Let's get you up and running with your first workflow on your local machine.
 
 ## What you'll need
 
-- Python 3.10+ in a virtual environment
+- Python 3.11+ in a virtual environment
 
 ## Install the SDK
 
