@@ -49,6 +49,9 @@ Unlike Flyte 1, there is no explicit `@workflow` construct in Flyte 2; instead, 
   - User-configured retries for handling transient failures
   - Automatic system retries for infrastructure issues
 
+  {{< variant union >}}{{< markdown >}}Each retry of either kind starts a new attempt.{{< /markdown >}}{{< /variant >}}
+  {{< variant flyte >}}{{< markdown >}}A user-configured retry starts a new attempt. A system retry relaunches the current attempt in place, so it doesn't add an attempt.{{< /markdown >}}{{< /variant >}}
+
 - **Phases**: Both runs and actions progress through phases (e.g., QUEUED, RUNNING, SUCCEEDED, FAILED) until reaching a terminal state
 
 - **Durability**: Flyte is a durable execution engine, so every input, output, failure, and attempt is recorded for each action. All data is persisted, allowing you to retrieve information about runs and actions even after completion
