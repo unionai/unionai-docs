@@ -20,7 +20,7 @@ anything? Try Flyte 2 in your browser" linking to the demo URL once it is live.
 
 ## Prerequisites
 
-- **Python 3.10+**
+- **Python 3.11+**
 - **`uv`**: A fast Python package installer. See the [`uv` installation guide](https://docs.astral.sh/uv/getting-started/installation/).
 - Access to a {{< key product_name >}} instance (URL and a project where you can run workflows)
 

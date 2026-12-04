@@ -8,20 +8,20 @@ variants: +flyte +union
 
 # Hermes
 
-Run [Hermes](https://pypi.org/project/hermes-agent/) agents on Flyte. Hermes, from Nous Research, drives the loop through `AIAgent.run_conversation`. Flyte supplies the runtime: tools become durable child actions, model turns are recorded for replay, the run renders into the task report, and `memory_key` carries the conversation across runs.
+Run [Hermes](https://github.com/NousResearch/hermes-agent) agents on Flyte. Hermes, from Nous Research, drives the loop through `AIAgent.run_conversation`. Flyte supplies the runtime: tools become durable child actions, model turns are recorded for replay, the run renders into the task report, and `memory_key` carries the conversation across runs.
 
 Model-turn durability rides on Hermes's own `llm_execution` middleware, which sits below the agent loop on every provider call, so it needs `hermes-agent` 0.17 or later. Tool calls are durable regardless of the `durable` setting.
 
 ## Installation
 
 ```bash
-pip install flyteplugins-agents-hermes
+uv pip install flyteplugins-agents-hermes
 echo pillow==13.0.0 > overrides.txt
 HERMES_NIX_BUILD=1 uv pip install --override overrides.txt \
     "hermes-agent @ git+https://github.com/NousResearch/hermes-agent@v0.23.4"
 ```
 
-Requires Python 3.14 or later. The package doesn't install `hermes-agent`, so the second and third commands install it from git. `HERMES_NIX_BUILD=1` lets its `setup.py` build a wheel, and the override settles a Pillow pin conflict between `hermes-agent` and `browser-harness`.
+Requires Python 3.14 or later and [uv](https://docs.astral.sh/uv/), in an active virtual environment. The package doesn't install `hermes-agent`, so the second and third commands install it from git. `HERMES_NIX_BUILD=1` lets its `setup.py` build a wheel, and the override settles a Pillow pin conflict between `hermes-agent` and `browser-harness`.
 
 ## Quick start
 

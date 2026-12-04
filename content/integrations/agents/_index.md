@@ -133,7 +133,7 @@ Add `--local` right after `run` to execute on your machine instead. The durabili
 | Model-turn replay | Completed turns are recorded. When the parent task is retried, they replay from the record instead of calling the model again. |
 | Self-healing | `retries=` on the agent task, combined with per-turn and per-tool replay, means a transient failure resumes rather than restarting. |
 | Cross-run memory | A `memory_key` continues a conversation across separate runs, workers and restarts, backed by object storage. |
-| Observability | With `report=True` on the task, the run renders into the `Agent` tab of the task report. What it shows depends on the framework: the LangChain, Deep Agents, CrewAI and Pydantic AI adapters write only a heading. |
+| Observability | With `report=True` on the task, the run renders into the **Agent** tab of the task report. What it shows depends on the framework: the LangChain, Deep Agents, CrewAI, and Pydantic AI adapters write only a heading. |
 | Human in the loop | A tool can wait on a Flyte condition for a human to answer. The tool task's pod keeps running while it waits. |
 
 [How it works](./how-it-works) covers each of these in detail, including where the durability seam sits and why.
