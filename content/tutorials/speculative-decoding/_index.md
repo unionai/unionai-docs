@@ -89,8 +89,8 @@ GPUs, and [Serve and retrain draft models](./serve-and-retrain) closes the loop.
 
 {{< variant union >}}
 {{< markdown >}}
-On Union, data generation splits into shards that run in parallel on reusable containers, and
-each replica keeps one vLLM server loaded across shards.
+Data generation splits into shards that run in parallel on reusable containers, and each
+replica keeps one vLLM server loaded across shards.
 
 On Union, running `promote.py` publishes a promoted draft model as a versioned artifact with a
 model card, and its training traces as a data artifact with a data card. Retraining doesn't
