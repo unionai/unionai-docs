@@ -1,0 +1,37 @@
+# PodMonitor for Union Self-Hosted Base.
+#
+# Scrapes the Prometheus endpoint Self-Hosted Base serves on its `metrics` port
+# (10254, path /metrics). The port is not on the Service, so use a PodMonitor,
+# not a ServiceMonitor. The chart's NetworkPolicy already allows it.
+#
+# Before applying:
+#   - Set metadata.namespace and namespaceSelector to the namespace you
+#     installed Self-Hosted Base into (here: union).
+#   - Set metadata.labels.release to match your Prometheus's podMonitorSelector.
+#     kube-prometheus-stack selects release: <its Helm release name>.
+#
+# The selector matches the Self-Hosted Base pod whatever the Helm release is
+# called: app.kubernetes.io/name is the chart name, selfhosted-base, or onebox
+# for installs from the chart's old name. It does not match the node agent,
+# the bundled Postgres or the bundled bucket.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: union-selfhosted-base
+  namespace: union
+  labels:
+    release: kube-prometheus-stack
+spec:
+  namespaceSelector:
+    matchNames:
+      - union
+  selector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [selfhosted-base, onebox]
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+      interval: 30s
+      scrapeTimeout: 10s

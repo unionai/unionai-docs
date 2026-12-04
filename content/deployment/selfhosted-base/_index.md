@@ -155,12 +155,13 @@ The chart installs the pod admission webhook's `MutatingWebhookConfiguration` an
 
 ## Add-ons
 
-Four features need components beside Self-Hosted Base. The chart can run three of them for you; Self-Hosted Base starts without any of them and never waits for them:
+Five features need components beside Self-Hosted Base. The chart can run three of them for you; Self-Hosted Base starts without any of them and never waits for them:
 
 | Feature | Needs | Chart value | Page |
 |---|---|---|---|
 | Logs of finished tasks | A log shipper (fluent-bit) writing to the bucket | None: you install it | [Task logs](./logs) |
 | The Metrics tab | Prometheus with cAdvisor and kube-state-metrics | `prometheus.enabled`, or your own in `metrics.prometheusURL` | [Task metrics](./metrics) |
+| Alerts and a health dashboard for Self-Hosted Base | Prometheus Operator, Grafana, and Alertmanager | None: you install them | [Monitoring](./monitoring) |
 | Building images in the cluster | BuildKit and a registry | `imageBuilder.bundled.enabled` (evaluation only), or your own | [Image builder](./image-builder) |
 | Apps and LLM gateways | Knative Serving and a gateway | `serving.enabled` | [Apps and LLM gateways](./apps) |
 
