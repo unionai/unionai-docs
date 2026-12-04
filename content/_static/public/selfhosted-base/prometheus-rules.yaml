@@ -124,7 +124,7 @@ spec:
 
         - alert: SelfHostedBaseTaskFailures
           expr: |
-            sum(kube_pod_container_status_waiting_reason{namespace="union", container!~"onebox|console", reason=~"CrashLoopBackOff|ImagePullBackOff|ErrImagePull|CreateContainerConfigError"}) >= 3
+            count(count by (pod) (kube_pod_container_status_waiting_reason{namespace="union", container!~"onebox|console", reason=~"CrashLoopBackOff|ImagePullBackOff|ErrImagePull|CreateContainerConfigError"} == 1)) >= 3
             or
             sum(rate(leasor:retries_total{namespace="union", cause="system"}[10m])) > 0.05
           for: 5m
