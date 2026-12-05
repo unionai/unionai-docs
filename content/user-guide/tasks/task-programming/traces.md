@@ -23,7 +23,7 @@ At the task level, observability and resumption of failed executions is provided
 This is where **traced functions** come in. By decorating helper functions with `@flyte.trace`, you enable:
 
 - **Detailed observability**: Track execution time, inputs/outputs, and errors for each function call.
-- **Fine-grained resumption**: If a task fails and is retried, a traced call that returned replays its recorded result instead of running again, but only if its function declares a return type and the call returned something other than `None`. A call that returned without a replayable result, because its function declares no return type or the call returned `None`, runs again. A function with no return type annotation records no result to replay, even if it returns a value at run time.
+- **Fine-grained resumption**: If a task fails and is retried, a traced call whose function declares a return type can replay what it recorded instead of running again. A call that returned something other than `None` returns its recorded result. A call that raised a non-recoverable error, such as `flyte.errors.NonRecoverableError`, raises the recorded error again. Any other call runs again: one whose function declares no return type, one that returned `None`, or one that raised a recoverable error, which includes ordinary exceptions. A function with no return type annotation records no result to replay, even if it returns a value at run time. An async generator is an exception: it yields its recorded items and then runs again, so the caller receives the recorded items followed by those of the new run.
 Each call that can replay is effectively a checkpoint within its task.
 
 Here is an example:
@@ -46,12 +46,10 @@ When a traced function that declares a return value raises, the error is recorde
 
 The trace decorator works with:
 
+- **Synchronous functions**: Functions defined with `def`.
 - **Asynchronous functions**: Functions defined with `async def`.
 - **Generator functions**: Functions that `yield` values.
 - **Async generators**: Functions that `async yield` values.
-
-> [!NOTE]
-> Currently tracing only works for asynchronous functions. Tracing of synchronous functions is coming soon.
 
 {{< code file="/unionai-examples/v2/user-guide/task-programming/traces/function_types.py" fragment="all" lang="python" >}}
 

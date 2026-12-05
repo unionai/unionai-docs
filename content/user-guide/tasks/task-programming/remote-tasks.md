@@ -50,11 +50,12 @@ Remote tasks use **lazy loading** to keep module imports fast and enable flexibl
 
 ### When tasks are fetched
 
-The remote task is fetched from the server only when:
+The remote task is fetched from the server in these cases only:
 
 - You call `flyte.run()` with the task
 - You invoke the task with the `()` operator inside another task
 - You explicitly call `.fetch()` on the lazy reference
+- You call `.override()` on the lazy reference, which needs a client configured first, with `flyte.init()` given an endpoint or with `flyte.init_from_config()`
 
 ```python
 import flyte.remote
@@ -71,7 +72,7 @@ run = flyte.run(data_processor, input_path="s3://my-bucket/data.parquet")
 
 ### Benefits of lazy loading
 
-**Fast module loading**: Since no network calls are made during import, your Python modules load quickly even when referencing many remote tasks.
+**Fast module loading**: `flyte.remote.Task.get()` makes no network call, so your Python modules load quickly even when they reference many remote tasks. A module-level `.override()` call does fetch the task, so it needs a configured client when the module is imported.
 
 **Late binding**: You can call `flyte.init()` after importing remote tasks, and the correct client will be bound when the task is actually invoked:
 

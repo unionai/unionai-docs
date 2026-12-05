@@ -26,7 +26,11 @@ result = my_task(x=10, y=20)
 - Caching
 - Data validation
 
-This behaves exactly like calling a regular Python function, making it ideal for testing your business logic.
+This runs the task function like a regular Python function, making it ideal for testing your business logic.
+One difference: an exception raised by a synchronous task reaches the caller as `flyte.errors.RuntimeUserError`,
+with the original exception's class name as its `code` and the original exception as its `__cause__`. A test
+that expects `pytest.raises(ValueError)` from a synchronous task fails. An async task raises the original
+exception.
 
 ### Using `flyte.run()`
 
