@@ -67,6 +67,10 @@ COOKIE_SECRET=$(openssl rand -base64 32 | head -c 32)
 helm repo add oauth2-proxy https://oauth2-proxy.github.io/manifests
 helm repo update
 
+# cookie-secure=false: local HTTP, not HTTPS
+# skip-jwt-bearer-tokens=true: accept SDK Bearer JWTs
+# oidc-extra-audience: SDK client's audience (singular flag!)
+# bearer-token-login-fallback=false: invalid token → 403, not HTML login
 helm install oauth2-proxy oauth2-proxy/oauth2-proxy -n flyte \
   --set config.clientID='<oidc-client-id>' \
   --set config.clientSecret='<oidc-client-secret>' \
@@ -77,10 +81,10 @@ helm install oauth2-proxy oauth2-proxy/oauth2-proxy -n flyte \
   --set extraArgs.reverse-proxy='true' \
   --set extraArgs.set-xauthrequest='true' \
   --set extraArgs.email-domain='*' \
-  --set extraArgs.cookie-secure='false' \    # local HTTP, not HTTPS
-  --set extraArgs.skip-jwt-bearer-tokens='true' \      # accept SDK Bearer JWTs
-  --set extraArgs.oidc-extra-audience='<public-client-id>' \  # SDK client's audience (singular flag!)
-  --set extraArgs.bearer-token-login-fallback='false'  # invalid token → 403, not HTML login
+  --set extraArgs.cookie-secure='false' \
+  --set extraArgs.skip-jwt-bearer-tokens='true' \
+  --set extraArgs.oidc-extra-audience='<public-client-id>' \
+  --set extraArgs.bearer-token-login-fallback='false'
 ```
 
 The browser path uses the session cookie; the **SDK** sends an `Authorization: Bearer`

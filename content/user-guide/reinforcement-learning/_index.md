@@ -75,10 +75,10 @@ The examples on these pages come from a GRPO loop with LoRA adapters and an agen
 - [Teach a humanoid to run](../../tutorials/reinforcement-learning/humanoid-locomotion/_index): a simulator compiled onto the GPU, with a live video report of the policy as it learns.
 - [Reward design with Claude and sandboxes](../../tutorials/reinforcement-learning/eureka-reward-design/_index): model-written reward functions, each trained in a sandbox.
 - [Self-play league for Connect Four](../../tutorials/reinforcement-learning/self-play-league/_index): a learner, a league of its past snapshots, and Elo ratings.
+- [Train an analyst agent with SkyRL](../../tutorials/reinforcement-learning/agentic-rl-skyrl/_index): an agentic RL loop with a Sandbox VM per trial, a verifier, and an LLM judge, where trials and judge calls survive crashes.
 - [Red-team your RL grader](../../tutorials/reinforcement-learning/grader-red-team/_index): known exploits against three graders, and a sealed grader that refuses all of them.
 
 {{< /markdown >}}
 {{< /variant >}}
 
-- [Durable agentic RL with SkyRL and Harbor](../../tutorials/reinforcement-learning/agentic-rl-skyrl/_index): an agentic RL loop with sandboxes, verifiers, and judges. It has an open-source version, which the open-source code on these pages comes from.
 - [Code sandboxing](../agents/sandboxing/code-sandboxing): run model-written code safely inside an environment or a reward.

@@ -189,7 +189,7 @@ Calling a provider directly needs the fewest moving parts. The [Inference Gatewa
 | **Prompt and answer checks** | Write them into each task or app | Global guardrails on every call |
 | **Spend across teams** | One view per provider account | One view per virtual key |
 
-To move to the gateway, [add the provider](../inference-gateway/providers#add-a-hosted-provider), which stores the key as an organization-wide secret, then [point your client at the gateway](../inference-gateway/use-from-tasks-and-apps).
+To move to the gateway, [add the provider](../inference-gateway/providers#add-a-hosted-provider) with an organization-wide secret, then [point your client at the gateway](../inference-gateway/use-from-tasks-and-apps).
 
 {{< /markdown >}}
 {{< /variant >}}

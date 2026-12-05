@@ -75,7 +75,7 @@ These figures assume us-east-2, on-demand prices, EKS Auto Mode, the default set
 
 - Compute for your tasks, which is added when tasks run and removed when they finish.
 - Storage, which grows with your data.
-- Union.ai's subscription fee, which is billed separately. The 30-day free trial covers Union.ai's fee, not your cloud provider's: your cloud costs apply from the moment you create the resources, during the trial too.
+- Union.ai's subscription fee, which is billed separately. A new organization's [Team trial](../sign-up/team-trial) covers Union.ai's charges for 30 days or until its $950 of credit runs out, whichever comes first. It doesn't cover your cloud provider's: your cloud costs apply from the moment you create the resources, during the trial too.
 
 ## Lower your baseline
 

@@ -41,7 +41,7 @@ asyncio.run(main())
 
 Initialize `flyte` with a project and a domain before you open a session. Sessions are created there, as runs of their own.
 
-From outside your cluster, every call to a session goes through the Union.ai data proxy, signed in as you, the same sign-in `flyte.init_from_config()` uses. Commands, files, ports, commits, and snapshots all work as they do in a task.
+From outside your cluster, every call to a session goes through the Union.ai data proxy, signed in the way you initialized `flyte`. Commands, files, ports, commits, and snapshots all work as they do in a task.
 
 > [!NOTE] Calls from outside the cluster are slower
 > Each call from outside the cluster makes a round trip through the data proxy, so commands take noticeably longer than the few milliseconds they take from a task or an app. For high-volume workloads, such as many parallel RL rollouts, run the driver as a task or an app in your cluster.
@@ -52,6 +52,8 @@ For runs with nobody at the keyboard, sign in with an API key. A browser sign-in
 flyte create api-key --name sandbox-driver
 export FLYTE_API_KEY=<the key it printed>
 ```
+
+Then initialize with `flyte.init_from_api_key()`, which reads `FLYTE_API_KEY`. `flyte.init_from_config()` doesn't read it: it signs in as the config file says, which is through the browser unless the config sets another way to sign in, such as client credentials.
 
 ## From an app
 

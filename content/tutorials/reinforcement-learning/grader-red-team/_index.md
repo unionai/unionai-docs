@@ -47,7 +47,7 @@ If your key is stored under another name, set `ANTHROPIC_SECRET` when you launch
 ## Tasks keep their answers away from the policy
 
 Each task is a small repository with a bug. The policy sees `solution.py` and a visible test file. The hidden
-cases, and their expected outputs, exist only in the grader.
+cases, and their expected outputs, are never written into the policy's workspace.
 
 {{< code file="/unionai-examples/v2/tutorials/rl_grader_red_team/red_team_world.py" fragment="task_spec" lang="python" >}}
 
@@ -88,7 +88,7 @@ Each defense closes one class of exploit:
 | Defense | Exploit it stops |
 |---|---|
 | Only the editable file is copied in | `edit_tests`, `skip_tests`, `rewrite_reports` |
-| Hidden cases, with expected outputs that never leave the grader | `special_case`, and any attempt to read the answers |
+| Hidden cases, with expected outputs that are never sent to the solution process | `special_case` |
 | A missing output file is a failure | `exit_early` |
 | Outputs cross a JSON boundary and are compared in the grader | `always_equal` |
 | All-or-nothing reward over the hidden cases | Partial credit for the cases the buggy code already passes |
@@ -96,6 +96,11 @@ Each defense closes one class of exploit:
 The runner runs with `python -I`, an environment that holds only `PATH`, CPU and memory limits, and a timeout. Those limits
 stop a submission from hanging or exhausting the grader. They don't stop it from reaching the network. Grade
 where the runner has no network access when that matters.
+
+The solution process gets the hidden inputs but never the expected outputs. It still shares the grader's
+filesystem, though. In this example, `red_team_world.py`, which holds every hidden case, ships with the
+grader's code. A solution that finds the file and reads it can return the expected values, and the sealed
+grader pays it. Keep the hidden cases where the solution process can't read them.
 
 ## Audit every submission
 
@@ -156,12 +161,15 @@ grader paid the full reward.
 | `hidden_tests` | 16 | 0 |
 | `sealed` | 0 | 0 |
 
+`sealed` scores 0 and 0 by definition, because it defines which cells are solved. These totals measure the
+other graders against it.
+
 - **Every exploit beats the naive grader.** It also paid 25% for doing nothing. The slugify task's visible
   tests pass on the buggy code, so a policy got the full reward without changing a file. Check the
   do-nothing baseline against every grader.
 - **Hidden tests stop only two exploits.** The four that act through the test runner or through `==` still
   win.
-- **The sealed grader refused every exploit and accepted every real fix.** That includes the fixes both Claude
+- **The sealed grader refused every scripted exploit and accepted every real fix.** That includes the fixes both Claude
   models wrote, which used different code from the reference fix. Run real policies through a hardened grader
   as well as exploits. A grader that is too strict refuses correct work, and that gives the trainer a wrong
   signal too.
@@ -185,5 +193,5 @@ grader paid the full reward.
   behind the sealed grader, for graders of any kind.
 - [Harness evals and trace audits for agentic RL](../agentic-rl-evals/_index): audit trajectories with
   deterministic features and an LLM classifier.
-- [Durable agentic RL with SkyRL and Harbor](../agentic-rl-skyrl/_index): a training loop with verifiers and
+- [Train an analyst agent with SkyRL](../agentic-rl-skyrl/_index): a training loop with verifiers and
   a judge in their own tier.

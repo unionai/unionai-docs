@@ -54,7 +54,16 @@ flyte get logs my_run a0 --show-ts
 
 ## View the logs for a specific attempt
 
-An action can run more than once: Flyte records a separate attempt for each user-configured retry and for each automatic system retry (see [Key concepts](./interacting-with-runs#key-concepts)).
+{{< variant union >}}
+{{< markdown >}}
+An action can run more than once: Union records a separate attempt for each user-configured retry and for each automatic system retry (see [Key concepts](./interacting-with-runs#key-concepts)).
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+An action can run more than once: Flyte records a separate attempt for each user-configured retry. An automatic system retry relaunches the current attempt in place, so it doesn't add an attempt (see [Key concepts](./interacting-with-runs#key-concepts)).
+{{< /markdown >}}
+{{< /variant >}}
 
 By default, `flyte get logs` shows the logs for the **latest** attempt. To inspect an earlier attempt, pass its number with `--attempt`/`-a`:
 

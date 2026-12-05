@@ -35,21 +35,44 @@ Sampling deterministically from the iteration number means a resumed loop picks 
 An agentic environment is a world the policy explores, such as a directory of documents, a repository, or a database. Building it can take longer than an episode, so build each world once in a cached task and pass it to every episode:
 
 {{< variant flyte >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable_oss.py" fragment="build-world" lang=python >}}
 {{< markdown >}}
 
-The world is a `flyte.io.Dir` in your object store. Each episode downloads its own copy, so changes one episode makes to its files never reach another.
+```python
+@env.task(cache="auto")
+async def build_world(world_id: str) -> flyte.io.Dir:
+    root = Path(tempfile.mkdtemp()) / world_id
+    write_world_files(world_id, root)  # your code: the documents, repository, or database
+    return await flyte.io.Dir.from_local(str(root))
+
+
+@env.task(retries=1, timeout=flyte.Timeout(max_runtime=300))
+async def run_episode(episode_id: str, world: flyte.io.Dir) -> Trajectory:
+    local = await world.download(tempfile.mkdtemp())  # this episode's own copy
+    ...
+```
+
+The world is a `flyte.io.Dir` in your object store. Each episode downloads its own copy into a new directory, so changes one episode makes to its files never reach another. Pass the directory to `download()`: without one, local runs hand every episode the same directory.
 
 {{< /markdown >}}
 {{< /variant >}}
 {{< variant union >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable.py" fragment="build-world" lang=python >}}
 {{< markdown >}}
 
-The world is a read-only [volume](../tasks/task-programming/volumes/_index). Each episode forks it into an instant private copy and mounts the fork:
+Build the world in a [Sandbox VM](../vm-sandboxes/_index) and commit its disk. This build installs the tools, writes the files, checks every task against its verifier, and returns the disk:
 
 {{< /markdown >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable.py" fragment="generate" lang=python >}}
+{{< code file="/unionai-examples/v2/tutorials/agentic_rl_sandboxes/trial.py" fragment="build-world" lang=python >}}
+{{< markdown >}}
+
+The build sandbox can reach PyPI and nothing else, and it runs only this script. Each episode then opens its own sandbox on a copy-on-write fork of the disk. In the example, a Harbor environment provider opens it in `start`, once per trial, with the task's network policy (no network for these tasks):
+
+{{< /markdown >}}
+{{< code file="/unionai-examples/v2/tutorials/agentic_rl_sandboxes/harbor_union.py" fragment="provider-start" lang=python >}}
+{{< markdown >}}
+
+An episode's writes stay in its fork, so they never reach another episode or the world disk. See [Save and fork disks](../vm-sandboxes/persist-and-fork).
+
+{{< /markdown >}}
 {{< /variant >}}
 
 `cache="auto"` on the build task means every run, including one that re-scores old episodes with a new reward, gets the same world. That keeps the cache keys of the downstream tasks stable.
@@ -87,4 +110,11 @@ Some environments are long-running servers that clients step through over HTTP, 
 - [Reward setup](./reward-setup): score what happened in each episode.
 - [Rewards that resist hacking](./hard-to-game-rewards): grade episodes in a way the policy can't game.
 - [Inference rollouts](./inference-rollouts): generate the policy's actions.
-- [Durable agentic RL with SkyRL and Harbor](../../tutorials/reinforcement-learning/agentic-rl-skyrl/_index): the world-building and episode code on this page, in a complete loop.
+
+{{< variant union >}}
+{{< markdown >}}
+
+- [Train an analyst agent with SkyRL](../../tutorials/reinforcement-learning/agentic-rl-skyrl/_index): the world disk and per-episode sandboxes on this page, in a complete loop.
+
+{{< /markdown >}}
+{{< /variant >}}

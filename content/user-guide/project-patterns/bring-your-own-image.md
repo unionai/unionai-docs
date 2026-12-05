@@ -149,7 +149,18 @@ During development you only rebuild the base image when the Dockerfile changes. 
 
 ### Base image USER and WORKDIR requirements
 
-The remote builder honors whatever `USER` and `WORKDIR` your base image declares — it does not override them. The runtime extracts the code bundle into the container's `WORKDIR` at the start of every task, so the resolved `USER` needs to be able to read, write, and traverse that directory.
+{{< variant union >}}
+{{< markdown >}}
+The remote builder honors whatever `USER` and `WORKDIR` your base image declares — it does not override them.
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+Images that the local builder builds from your base run as `root`: the generated Dockerfile sets `USER root` after `FROM` and does not switch back. The requirements in this section apply when you use a non-root base image as-is, without adding layers.
+{{< /markdown >}}
+{{< /variant >}}
+
+The runtime extracts the code bundle into the container's `WORKDIR` at the start of every task, so the resolved `USER` needs to be able to read, write, and traverse that directory.
 
 #### What the runtime needs
 
@@ -165,13 +176,22 @@ A base image with `USER root` (or no `USER` declared) trivially satisfies this. 
 
 #### What you'll see
 
-The remote builder logs the resolved runtime identity at the end of every build:
+{{< variant union >}}
+{{< markdown >}}
+The remote builder logs the resolved runtime identity at the end of every build that adds layers to your base:
 
 ```text
 Built image runtime identity: USER="nonroot" WORKDIR="/home/nonroot" (base: registry.example.com/ubi9-minimal/python3.13-runtime:3.13.0)
 ```
 
 If the resolved `USER` and `WORKDIR` are incompatible (non-root `USER` with `WORKDIR` set to `""`, `/`, or `/root`), the builder emits a warning naming the problem and pointing here. **Fix the base image when you see this warning.** If you ignore it, your tasks will fail at start with:
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+If you use a non-root base image as-is and its `USER` can't write its `WORKDIR`, your tasks will fail at start with:
+{{< /markdown >}}
+{{< /variant >}}
 
 ```text
 PermissionError: [Errno 13] Permission denied
@@ -191,7 +211,7 @@ inside `flyte._internal.runtime.entrypoints.download_code_bundle`. The runtime d
 }
 ```
 
-In that example, `User` is non-root but `WorkingDir` is `/root` — the runtime warning will fire. Fix the base image's Dockerfile so the runtime `USER` actually owns its `WORKDIR`.
+In that example, `User` is non-root but `WorkingDir` is `/root`, so tasks that run as that `User` fail at start with the error above. Fix the base image's Dockerfile so the runtime `USER` actually owns its `WORKDIR`.
 
 > [!WARNING]
 > **`USER` must come *before* `WORKDIR` in your Dockerfile.** BuildKit's `WORKDIR` directive creates the directory if it doesn't exist, and it inherits ownership from the *currently active `USER`*. So this works:
@@ -214,7 +234,7 @@ In that example, `User` is non-root but `WorkingDir` is `/root` — the runtime 
 > USER nonroot
 > ```
 >
-> In both broken cases the OCI config shows `WorkingDir: "/home/nonroot"` (so the build-time WARN won't fire — the path itself isn't on the blocklist), but at runtime the resolved `nonroot` user can't write the code bundle into a directory it doesn't own.
+> In both broken cases the OCI config shows `WorkingDir: "/home/nonroot"`, but at runtime the resolved `nonroot` user can't write the code bundle into a directory it doesn't own.
 
 Three patterns that work — pick whichever fits your base:
 
@@ -268,22 +288,13 @@ env = flyte.TaskEnvironment(
 )
 ```
 
-> [!WARNING]
-> `.with_commands()` runs as the base image's declared `USER` — there is no `--user=root` escape hatch. Telling customers to layer `chmod 0755 /root && chown 65532:65532 /root` via `.with_commands()` looks plausible but fails the build with:
->
-> ```text
-> chmod: changing permissions of '/root': Operation not permitted
-> ```
->
-> because non-root users cannot change ownership of root-owned paths. Use `.with_workdir()` to redirect the WORKDIR instead, or modify the base image.
-
 First confirm the target path exists and is owned by the declared `USER`:
 
 ```bash
 docker run --rm --entrypoint sh <base-image> -c 'id; ls -ldn /home/nonroot 2>&1 || echo "/home/nonroot does not exist"'
 ```
 
-If `/home/<user>` does not exist either (some hardened bases ship neither `/home/<user>` nor a writable `WORKDIR`), there is no workaround that stays inside the Flyte build — you must publish a new base image whose `WORKDIR` is owned by the declared `USER`.
+If `/home/<user>` does not exist either (some hardened bases ship neither `/home/<user>` nor a writable `WORKDIR`), publish a new base image whose `WORKDIR` is owned by the declared `USER`.
 
 ## Decision matrix
 
