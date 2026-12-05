@@ -34,7 +34,7 @@ There are two things you can keep. `sb.commit()` keeps the disk, as a `SandboxVo
 | --- | --- | --- | --- | --- |
 | `sb.commit()` | Disk | Keeps running | About 2 seconds | Build an environment once and start many sessions on copies of it. |
 | `sb.close(commit=True)` | Disk | Closed | About 2 seconds | Keep the result of a session that is finished. |
-| `sb.fork(name)` | Disk | Parent and child both run | About 2 seconds | Try alternatives side by side from the same files. |
+| `sb.fork(name)` | Disk and mounted volumes | Parent and child both run | About 2 seconds | Try alternatives side by side from the same files. |
 | `sb.fork(name, memory=True)` | Disk, memory, processes | Parent and child both run | About 2 seconds | Branch a running process, such as a loaded interpreter. |
 | `sb.snapshot()` | Disk, memory, processes | Keeps running, after a pause of about half a second for a 1 GiB VM | About 2 seconds | Start many sessions from one warmed-up state. |
 | `sb.suspend()` | Disk, memory, processes | Paused for up to `keep` (1 hour at most) | Milliseconds when resumed in place, about 2 seconds otherwise | Wait on a person or a long tool call. |
@@ -178,7 +178,7 @@ async with runner.session("analysis", volume=disk) as sb:
 How publishing works:
 
 - **Named by you, versioned by content.** `publish_on_exit="name"` names the artifact. `publish_on_exit=True` names it after the session. Each version is the disk's own hash.
-- **Only clean endings publish.** A session that is closed, or reaches its `max_duration`, publishes its disk. A closed session has up to 21 minutes to commit its disk. Closing stops its commands first (`SIGTERM`, then `SIGKILL` after a grace period), so the disk is published as they left it. A session that is cancelled or fails publishes nothing. If a build fails partway, call `await sb.cancel()` so the half-built disk is not published.
+- **Only clean endings publish.** A session that is closed, or reaches its `max_duration`, publishes its disk. A closed session's worker has up to 20 minutes to commit its disk. If the commit takes longer, the disk isn't published. Closing stops its commands first (`SIGTERM`, then `SIGKILL` after a grace period), so the disk is published as they left it. A session that is cancelled or fails publishes nothing. If a build fails partway, call `await sb.cancel()` so the half-built disk is not published.
 - **Published by the worker.** The session's worker commits the disk and reports it, and the platform registers the artifact shortly after the session's action succeeds. A task that reads the artifact right after the session closes may need to wait and retry.
 - **`snapshot_interval` shortens the final commit.** For a session that writes a lot, `SandboxEnvironment(snapshot_interval=60)` writes its disk to storage every 60 seconds while it runs, without committing it. This leaves less to write when the session ends. Despite its name, it does not produce a `SandboxSnapshot` or a `SandboxVolume`, and nothing can start from these writes.
 - **Same cluster.** A published disk starts sessions on the cluster that committed it.
@@ -190,7 +190,7 @@ flyte get volumes
 flyte get volumes python-data-stack
 ```
 
-Each row has the volume's size, its locator, and the sandbox run that published it.
+Each row has the volume's locator and the sandbox run that published it. The size column shows `-` for a disk published with `publish_on_exit`.
 
 Publishing needs task artifacts enabled on your cluster. Ask your Union.ai solutions team if `from_artifact` finds nothing after a session closes cleanly.
 

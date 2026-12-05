@@ -40,7 +40,9 @@ These are not available:
 
 ## Full nodes
 
-A session goes to one of the microVM nodes in your cluster. A node without room for it refuses it, and the session ends with a `SandboxSessionError` whose message says it was refused, about 15 seconds after it was requested. Another node may have room. For workloads that start many sessions at once, retry a refused session a few times:
+A session goes to one of the microVM nodes in your cluster. When every node is full, the session waits in the queue until a node has room. If it isn't ready within `ready_timeout`, it fails with a `SandboxSessionError`.
+
+On older microVM nodes, a full node refuses the session instead, and the session ends with a `SandboxSessionError` whose message says it was refused, about 15 seconds after it was requested. Another node may have room. If your sessions are refused this way, retry a refused session a few times:
 
 ```python
 import asyncio
