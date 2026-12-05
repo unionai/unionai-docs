@@ -28,6 +28,7 @@ First, select an existing project or set up a new project in the
 
 4. Under **Authorized redirect URIs**, add an entry with the following callback URI:
    `https://signin.hosted.unionai.cloud/oauth2/v1/authorize/callback`.
+   Confirm this URI with the Union.ai team first: it depends on which sign-in provider serves your organization.
 
 5. Click **Create**.
 
