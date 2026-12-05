@@ -8,9 +8,10 @@ variants: -flyte +union
 
 # Single sign on setup
 
-Union.ai authentication uses OAuth2 with Okta and supports SAML and OIDC-compliant identity providers (IdP) to configure single sign on (SSO).
+Union.ai authentication uses OAuth2 and supports SAML and OIDC-compliant identity providers (IdP) to configure single sign on (SSO).
 
 To enable SSO, create an app for your preferred identity provider and provide the associated secrets to the Union.ai team.
+Union.ai is moving sign-in to a new provider, and the callback URI your app registers depends on which provider serves your organization, so confirm it with the Union.ai team before you create the app.
 The team will then complete the process.
 
 ## Google OpenID Connect

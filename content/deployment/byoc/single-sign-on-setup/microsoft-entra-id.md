@@ -31,6 +31,8 @@ To set up your Union.ai instance to use Microsoft Entra ID as the identity provi
 
    `https://signin.hosted.unionai.cloud/oauth2/v1/authorize/callback`
 
+   Confirm this URI with the Union.ai team first: it depends on which sign-in provider serves your organization.
+
 1. Click **Register**.
 
 > [!NOTE] Make the app visible to users

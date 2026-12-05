@@ -23,6 +23,7 @@ Now, referencing those directions, follow the steps below:
 1. Complete all the steps in that section and make a note of the **application (client) ID**.
 
 1. Where a callback URI needs to be specified, use `https://signin.hosted.unionai.cloud/oauth2/v1/authorize/callback`.
+   Confirm this URI with the Union.ai team first: it depends on which sign-in provider serves your organization.
 
 1. The last step in the setup will generate the **client secret**. Copy this value to a text file on your computer.
    Make a copy of this value.
