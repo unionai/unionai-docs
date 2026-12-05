@@ -55,7 +55,8 @@ this grader, and two weaker ones, against six exploits.
 
 On {{< key product_name >}}, keep the sealed copy of an environment as a read-only
 [volume](../tasks/task-programming/volumes/_index). Each episode forks it to act in, and the grader forks the
-same sealed copy again to grade in. The grader never mounts the episode's fork.
+same sealed copy again to grade in. The grader never mounts the episode's fork. When episodes run in Sandbox
+VMs (early access), the sealed copy is a committed disk instead. See [Save and fork disks](../vm-sandboxes/persist-and-fork).
 
 {{< /markdown >}}
 {{< /variant >}}

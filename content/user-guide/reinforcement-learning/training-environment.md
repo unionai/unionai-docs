@@ -97,6 +97,14 @@ For coding agents, computer-use agents, and physical AI, the environment is a ru
 - **Grade in a fresh copy.** Apply the policy's outputs to a new copy of the snapshot and grade there, not in the machine the policy controlled. See [Rewards that resist hacking](./hard-to-game-rewards#grade-outside-the-policys-reach).
 - **Keep the actions with the trajectory.** For computer use, store the screenshots and input events. For simulators, store the action sequence and the seed. A stored trajectory can be replayed, audited, and re-scored without running the policy again.
 
+{{< variant union >}}
+{{< markdown >}}
+
+On {{< key product_name >}}, a Sandbox VM, in early access, can be this machine, as in the world build above. It runs the platform's base image, not your `flyte.Image`: install the stack once and commit the disk. It starts with no outbound network, and you open only what the episode needs. See [Network and security](../vm-sandboxes/network-and-security).
+
+{{< /markdown >}}
+{{< /variant >}}
+
 ## Run model-written code safely
 
 When the policy writes code that runs during an episode or during scoring, such as a generated function and the test suite that checks it, run that code in a sandbox rather than in the task's own process. See [Code sandboxing](../agents/sandboxing/code-sandboxing), and the [MLE bot](../../tutorials/agents/mle-bot/_index) tutorial for an agent whose generated code runs in a sandbox.
