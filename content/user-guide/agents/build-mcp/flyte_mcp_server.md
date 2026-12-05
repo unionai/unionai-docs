@@ -45,8 +45,8 @@ Prefer stdio unless you need one of the two things only HTTP gives you: a single
 
 {{< variant flyte >}}
 {{< markdown >}}
-> [!NOTE] Remote deployment is not available here
-> Deploying the server as a long-running app requires Union.ai apps, which open-source Flyte does not provide. Use the local stdio mode below. Everything else on this page — tool groups, individual tools, and allowlists — applies to both modes.
+> [!NOTE] Remote deployment needs app serving
+> Deploying the server as a long-running app needs app serving, which is off by default in open-source Flyte and requires Knative Serving. See [Enable app serving](../../../oss-deployment/app-serving). Apps there are public by default, and `requires_auth=True` doesn't put the endpoint behind a login: the server only refuses a request that carries no credentials, and passes whatever bearer token a request sends on to Flyte. Before you deploy a shared server, add authentication at the ingress as that page describes. This page covers the local stdio mode below. Everything else on this page — tool groups, individual tools, and allowlists — applies to both modes.
 {{< /markdown >}}
 {{< /variant >}}
 
