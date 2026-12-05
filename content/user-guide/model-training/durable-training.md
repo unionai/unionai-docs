@@ -110,7 +110,9 @@ Running out of GPU memory is different: the framework raises its own exception, 
 
 ## Handle GPU hardware faults
 
-When the platform attributes a failure to a GPU fault, such as a GPU that fell off the bus or an uncorrectable ECC error, the driver receives `flyte.errors.GPUFaultSystemError`. The platform has already retried the task on other hardware by then, so move it to a different GPU type or queue instead of retrying in place. `flyte.errors.GPUFaultUserError` means your code caused the fault, so fix the code rather than retrying. See [Handling GPU hardware faults](../tasks/task-programming/error-handling#handling-gpu-hardware-faults-xid-errors).
+This section applies only if your Flyte backend release includes GPU fault classification and each GPU node runs a health daemon that records GPU Xid faults as Kubernetes Warning Events (reason `GPUXidError` or `GPUSXidError`) on the task's pod. flyteorg/flyte doesn't include such a daemon. Without both, the platform doesn't raise these errors.
+
+When the platform attributes a failure to a GPU fault, such as a GPU that fell off the bus or an uncorrectable ECC error, the driver receives `flyte.errors.GPUFaultSystemError`. By then the platform has already retried the task as a system failure, and those retries can land on the same faulty node. Move the task to a different GPU type or queue instead of retrying in place. `flyte.errors.GPUFaultUserError` means your code caused the fault, so fix the code rather than retrying. See [Handling GPU hardware faults](../tasks/task-programming/error-handling#handling-gpu-hardware-faults-xid-errors).
 
 {{< /markdown >}}
 {{< /variant >}}
