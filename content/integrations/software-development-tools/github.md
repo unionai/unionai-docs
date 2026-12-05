@@ -16,7 +16,7 @@ Receive [GitHub webhooks](https://docs.github.com/en/webhooks) in Flyte and turn
 pip install "flyteplugins-github[app]"
 ```
 
-Requires Python 3.10 or later. Install only the extras you use:
+Requires Python 3.11 or later. Install only the extras you use:
 
 | Extra | Adds | Needed for |
 |---|---|---|
