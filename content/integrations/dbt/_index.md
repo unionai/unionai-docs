@@ -124,15 +124,15 @@ async def dbt_pipeline():
 
 ## Outputs
 
-`DbtTask` returns a list of `DbtNodeResult` values summarized from dbt node results.
+`DbtTask` returns a list of `DbtNodeResult` values summarized from dbt node results. It returns them only when the dbt command succeeds. If dbt reports failure, the task fails instead. See [Reports and failures](#reports-and-failures).
 
 ```python
 from flyteplugins.dbt import DbtNodeResult
 
 @env.task
-async def count_failed_tests() -> int:
+async def test_node_names() -> list[str]:
     results: list[DbtNodeResult] = await dbt_build.aio(command="test")
-    return sum(result.status.lower() == "fail" for result in results)
+    return [result.name for result in results]
 ```
 
 Each `DbtNodeResult` includes:
