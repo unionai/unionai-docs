@@ -192,10 +192,9 @@ path breaks the SDK (the cloud walkthrough avoids this by splitting into three i
 auth on one). Two path groups need different handling:
 
 - **Auth-discovery** (`AuthMetadataService`): the SDK reads it *before* it has a token,
-  so it must **bypass auth**. Gated, it returns oauth2-proxy's sign-in page instead of
-  the metadata, and the SDK never starts login. If that response keeps its 401 status,
-  ConnectRPC reports it as `UNAUTHENTICATED`; if it arrives as a 200, the SDK raises
-  `InitializationError: InvalidEndpoint`.
+  so it must **bypass auth**. The `flyte-http` Ingress has no route for this path, so
+  without one of its own Traefik answers `404`, and the SDK never gets the metadata it
+  needs to start login.
 - **The `flyteidl2.*` API**: needs `oauth2-auth` (Bearer validation) but **not**
   `oauth2-signin`, so an unauthenticated call gets a clean gRPC 401 the SDK retries after
   login, not sign-in HTML.
@@ -207,7 +206,7 @@ so these win over the `flyte-http` Ingress for their paths:
 kubectl apply -f - <<'EOF'
 # Discovery — highest priority, NO middleware. The SDK reads it before it has a
 # token; it must reach Flyte directly so it returns the real metadata (issuer,
-# client ID), not oauth2-proxy's unparseable 401. (Equivalent of wellknownIngress.)
+# client ID), not the API route's oauth2-auth 401. (Equivalent of wellknownIngress.)
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -249,13 +248,13 @@ EOF
 Now `flyte.local` routes three ways by precedence: discovery (300) bypasses auth, the
 API (100) requires a Bearer token, and everything else, the `/v2` console, falls
 through to the `flyte-http` Ingress with the full browser middleware chain. Verify the
-discovery path returns JSON rather than oauth2-proxy's 401:
+discovery path returns JSON:
 
 ```bash
 curl -s -X POST --resolve flyte.local:443:127.0.0.1 -k \
   https://flyte.local/flyteidl2.auth.AuthMetadataService/GetPublicClientConfig \
   -H 'Content-Type: application/json' -d '{}' | head -c 120
-# → a JSON body, not "Unauthorized"
+# → a JSON body
 ```
 
 ## Advertise your IdP to the SDK/CLI
@@ -318,7 +317,7 @@ with the resulting token.
 | Symptom | Cause and fix |
 |---|---|
 | `flyte.run` fails the upload with `Unauthorized`, **no browser opens** | The SDK is on plain HTTP (`insecure: True`) and skipped auth. Use `insecure: False` + `https://flyte.local`. |
-| `Unauthorized` or `InitializationError: InvalidEndpoint` over `https://flyte.local`, **no browser opens** | The auth-discovery path is still behind auth, so the SDK can't read the login metadata. Which error you see depends on whether the sign-in page comes back with a 401 or a 200. Apply the two `IngressRoute`s in [Split the API and discovery paths](#split-the-api-and-discovery-paths-off-the-browser-middleware). |
+| **No browser opens** over `https://flyte.local`, and the discovery `curl` in [Split the API and discovery paths](#split-the-api-and-discovery-paths-off-the-browser-middleware) returns `404` | The auth-discovery path has no route, so the SDK can't read the login metadata. Apply the two `IngressRoute`s in [Split the API and discovery paths](#split-the-api-and-discovery-paths-off-the-browser-middleware). |
 | `InitializationError: Service is unavailable` / `EndpointUnavailable`, **no browser opens** | The SDK couldn't reach the API. A common cause is a rejected TLS cert (see the cert section of the [Kind deployment guide](_index#replace-the-default-cert-with-one-for-flytelocal)). |
 | `Connection refused` to `https://flyte.local` | No TLS listener: Traefik's `websecure` isn't exposed, or the cluster lacks the `30443 → 443` mapping. See [step 2 of the Kind deployment guide](_index#2-create-the-kind-cluster) / the [Traefik install](#install-the-ingress-controller). |
 | Upload still 401 *after* a successful browser login | oauth2-proxy rejects the Bearer token. Confirm `skip-jwt-bearer-tokens=true` and `oidc-extra-audience=<your-client-id>` ([oauth2-proxy install](#deploy-oauth2-proxy)); check its logs for `audience ... does not match`. |
