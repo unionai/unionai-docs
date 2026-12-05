@@ -56,7 +56,7 @@ docs patch counter for when a secondary component releases but the SDK triple ha
 | `/docs/latest` | the tip of `main`, rebuilt on every merge | no |
 | `/docs/v2` | the newest v2 cut, the canonical surface | **yes** |
 | `/docs/v2.x.y.z` | an older, superseded cut | no |
-| `/docs/v1` | the newest v1 cut | yes |
+| `/docs/v1` | the newest v1 cut | no |
 | `/docs/stable` | redirects to `/docs/v2` | n/a |
 
 The newest cut is served **once**, at `/docs/<line>`. It only gets its own numbered URL when a
@@ -76,7 +76,7 @@ API reference and opens a draft pull request that bumps `versions.toml`. Merging
 cut: the build materializes the tag and rebuilds.
 
 You can also start one by hand from the Actions tab, by running **Regenerate API docs** (when the
-SDK changed) or **Cut a docs version** (when only a secondary component moved). Both open a draft
+SDK changed) or **Cut docs version** (when only a secondary component moved). Both open a draft
 PR rather than publishing directly.
 
 **Nothing auto-merges.** Every path ends in a pull request that a maintainer reviews.
