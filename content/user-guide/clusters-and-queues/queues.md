@@ -383,8 +383,9 @@ queue's limits:
 - **Runs in flight** and **Actions in flight**, against `run_concurrency` and
   `action_concurrency`.
 
-When the action at the head of a `strict_fifo` queue is waiting for resources,
-**Overview** shows a banner naming it, how long it has waited, and whether the
+If your organization has the console's queue resource caps views turned on,
+and the action at the head of a `strict_fifo` queue is waiting for resources,
+**Overview** shows a banner saying how long it has waited and whether the
 queue's cap or cluster capacity is holding it, with links to its run and to the
 queue's settings. The queue list marks that queue with a badge.
 
