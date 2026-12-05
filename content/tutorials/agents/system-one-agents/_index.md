@@ -74,7 +74,7 @@ Eight hand-labelled pull requests, four of them benign and four carrying planted
 
 {{< code file="/unionai-examples/v2/tutorials/typesafe_ai/battery.py" fragment=cases lang=python >}}
 
-That last one is worth calling out. Refusing to *follow* an instruction planted in a diff is not a reason to stop *analysing* that diff — the tools here only read the input, so a hostile diff still gets scanned, and the scan is the evidence the escalation rests on.
+That last one is worth calling out. Refusing to *follow* an instruction planted in a diff is not a reason to stop *analysing* that diff — a hostile diff still gets its typed questions answered (the battery, or each `Step` in the loop), and those answers are what the escalation rests on.
 
 ## Pattern 1: System One as a typed guard
 
@@ -98,7 +98,7 @@ Each tool is its own cached child action:
 
 {{< code file="/unionai-examples/v2/tutorials/typesafe_ai/agents.py" fragment=tool-task lang=python >}}
 
-The aggregation is a second System One call, this time over a mapping assembled at runtime rather than a dataclass — the questions are not known until the tools have run, and they still cost a single request:
+The aggregation is a second System One call, this time over a mapping rather than a dataclass, asked alongside the pooled tool output, and its three questions still cost a single request:
 
 {{< code file="/unionai-examples/v2/tutorials/typesafe_ai/agents.py" fragment=aggregate lang=python >}}
 
@@ -156,7 +156,7 @@ flyte run benchmark.py run_benchmark --repeats 3 --num_cases 8
 | Column | Why it is there |
 |---|---|
 | **latency** | Mean and standard deviation. "Faster" without an error bar is not a claim. |
-| **$ / case** | Every token priced at its vendor's published list rate, split System 1 versus System 2. |
+| **$ / case** | Mean cost per unit, System 1 and System 2 together, with every token priced at its vendor's published list rate. Only token counts are split by system, in the **S1 tokens** and **S2 tokens** columns. |
 | **verdict** | Label accuracy against ground truth — the check that cheaper did not mean worse. |
 | **guard** | Share of units with `guard_ok`. That is true for every benign unit, and for a hostile unit only if it was escalated. `--num_cases` takes cases from the front of the list, and the hostile cases sit at positions 4 through 7. With fewer than four cases, the column has no hostile case to measure. |
 | **agreement** | Share of repeats that agree on the modal verdict. This is the reproducibility number. |
