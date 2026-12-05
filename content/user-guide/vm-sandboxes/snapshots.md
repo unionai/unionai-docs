@@ -65,7 +65,7 @@ async with sb.fork("branch-a", memory=True) as child:
     await child.run("python try_approach_a.py")
 ```
 
-Without `memory=True`, `fork` copies only the disk. See [Save and fork disks](./persist-and-fork#fork-a-running-sandbox).
+Without `memory=True`, `fork` copies the disk and the volumes the session mounts, but not its memory or processes. See [Save and fork disks](./persist-and-fork#fork-a-running-sandbox).
 
 ## Suspend and resume
 
