@@ -96,7 +96,7 @@ async def train_sklearn():
     model.fit(X_train, y_train)
 ```
 
-Supported frameworks include any framework with an `mlflow.{framework}.autolog()` function. You can find the [full list of supported frameworks](https://mlflow.org/docs/latest/ml/tracking/autolog/#supported-libraries) in the MLflow documentation.
+The plugin always passes `log_models` and `log_datasets` to `mlflow.{framework}.autolog()`. So `framework` works only with autologgers that accept both parameters, such as `sklearn`, `pytorch`, `xgboost`, `lightgbm`, and `transformers`. Autologgers that don't accept them, such as `openai`, `langchain`, `anthropic`, `dspy`, `gemini`, and `llama_index`, raise `TypeError`. You can find the [full list of MLflow autologgers](https://mlflow.org/docs/latest/ml/tracking/autolog/#supported-libraries) in the MLflow documentation.
 
 You can pass additional autolog parameters via `autolog_kwargs`:
 
