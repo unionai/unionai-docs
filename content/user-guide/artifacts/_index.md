@@ -10,7 +10,7 @@ variants: -flyte +union
 
 An artifact is a named, versioned reference to an object in storage. Instead of remembering which bucket path holds last week's training set, you register the output under a name, and downstream tasks, triggers, and apps refer to it by that name.
 
-Your data path does not change. Files, directories, and dataframes are offloaded to object storage exactly as before. An artifact adds a name, a version, and a record of where it came from. Registering under the same name again creates a new version, and Union records which run produced each version and which tasks and apps consume it, so you can trace a deployed model back to the dataset it was trained on.
+Your data path does not change. Files, directories, and dataframes are offloaded to object storage exactly as before. An artifact adds a name, a version, and a record of where it came from. Registering under the same name again creates a new version, and Union records which run produced each version, which apps declare it as a parameter, and which runs its triggers started, so you can trace a deployed model back to the dataset it was trained on.
 
 Any `flyte.io.File`, `flyte.io.Dir`, or `flyte.io.DataFrame` can become an artifact. The most common way is to wrap a task's return value:
 
@@ -44,7 +44,7 @@ Mount model weights and datasets into serving apps with `flyte.app.ArtifactValue
 {{< /link-card >}}
 
 {{< link-card target="lineage" icon="diagram-3" title="Automatic lineage tracking" >}}
-Union records who produced each artifact version and which tasks, triggers, and apps depend on it, and shows the graph in the UI.
+Union records who produced each artifact version and which triggers and apps depend on it, and shows the graph in the UI.
 {{< /link-card >}}
 
 {{< link-card target="partitions" icon="grid-3x3" title="Partitioned artifacts" >}}
