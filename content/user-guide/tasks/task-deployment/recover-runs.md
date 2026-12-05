@@ -108,6 +108,8 @@ To replay a prior run with code you have changed, see [Fork a run](./fork-runs).
 flyte rerun <run-name> --recover --follow
 ```
 
+`--recover` requires `flyte` 2.5.17 or later and a backend that supports recovery. `--action-name` requires `flyte` 2.6.3 or later.
+
 | Option | Description |
 |---|---|
 | `--recover` | Reuse the prior run's succeeded actions, re-running only what failed or never ran. |
@@ -127,7 +129,8 @@ Reused actions land in the `RECOVERED` phase, which is terminal and success-equi
 
 The source task's inputs become options on `flyte rerun`, read off the run itself rather than from
 local code. Every one is optional: an input you leave out keeps the prior run's value, so changing
-one input of a five-input task is one flag rather than five.
+one input of a five-input task is one flag rather than five. Changing inputs requires `flyte` 2.6.5
+or later.
 
 ```bash
 flyte rerun <run-name> --threshold 0.9
@@ -147,7 +150,10 @@ different action tree, `--action-name` cannot be combined with `--recover`.
 
 ## Recover programmatically
 
-`flyte.rerun()` takes the same arguments the CLI exposes:
+`flyte.rerun()` takes the same arguments the CLI exposes. The `recover`, `force_rerun_actions` and
+`allow_missing_source_outputs` arguments, on `flyte.rerun()` and on `flyte.with_runcontext(...).rerun()`,
+require `flyte` 2.6.3 or later. Changing inputs together with `recover=True` requires `flyte` 2.6.5
+or later.
 
 ```python
 import flyte
