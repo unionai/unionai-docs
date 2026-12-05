@@ -95,7 +95,7 @@ The `rescreen_demo` task always runs two screening rounds: a strict first pass (
 flyte run drug_molecule_screening.py rescreen_demo
 ```
 
-Or pass the same inputs to `pipeline` directly:
+Or call `pipeline` directly with the same initial target profile and a brief that asks for round 2 only if `all_criteria_met` is 0 after the first report:
 
 ```
 flyte run drug_molecule_screening.py pipeline \
