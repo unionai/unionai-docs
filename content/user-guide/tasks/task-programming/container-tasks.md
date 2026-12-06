@@ -240,7 +240,7 @@ Container tasks support these types:
 - Primitives: `str`, `int`, `float`, `bool`
 - Temporal: `datetime.datetime`, `datetime.timedelta`
 - File system: `File`, `Dir`
-- Complex types: dataclasses, Pydantic models
+- Complex types: dataclasses and Pydantic models. In local execution, these don't work as outputs: Flyte passes the output file's text to the type's constructor, which raises `TypeError` (a dataclass with at most one required field gets the raw text as its first field instead).
 
 In remote execution, the copilot sidecar writes a dataclass or Pydantic input to its input file as MessagePack-encoded bytes.
 It fails on outputs of types other than those listed here, such as `list[int]` or `dict[str, int]`.
@@ -250,7 +250,7 @@ It fails on outputs of types other than those listed here, such as `list[int]` o
 1. **Use specific image tags**: Prefer `alpine:3.18` over `alpine:latest` for reproducibility
 2. **Keep containers focused**: Each container task should do one thing well
 3. **Handle errors gracefully**: Ensure your container commands exit with appropriate status codes
-4. **Test locally first**: Container tasks can run locally with Docker, making debugging easier
+4. **Test locally first**: Container tasks can run locally with Docker, making debugging easier. Dataclass and Pydantic outputs work only in remote execution
 5. **Consider image size**: Smaller images lead to faster task startup times
 6. **Document input/output contracts**: Clearly specify what data flows in and out
 
