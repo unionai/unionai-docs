@@ -16,7 +16,8 @@ tasks: reusable environments, traced function calls, and retry strategies.
 This example uses two task environments with different characteristics:
 
 1. **`llm_env`** (reusable): For tasks that make many LLM calls in a loop or
-   process batches in parallel. Container reuse avoids cold starts.
+   process batches in parallel. On a Union backend, container reuse avoids cold
+   starts.
 2. **`driver_env`** (standard): For orchestration tasks that fan out work to
    other tasks but don't make LLM calls themselves.
 
@@ -24,7 +25,9 @@ This example uses two task environments with different characteristics:
 
 When processing a batch of topics, each topic goes through multiple LLM calls
 (generate, critique, revise, repeat). With 5 topics × ~7 calls each, that's ~35
-LLM calls. `ReusePolicy` keeps containers warm to handle this efficiently:
+LLM calls. On a Union backend, `ReusePolicy` keeps containers warm to handle this
+efficiently. Reusable containers are only available on a Union backend; see
+[Reusable containers](../../tasks/task-configuration/reusable-containers).
 
 {{< code file="/unionai-examples/v2/user-guide/advanced-project/generate.py" lang="python" fragment="reusable-env" >}}
 
@@ -37,7 +40,7 @@ LLM calls. `ReusePolicy` keeps containers warm to handle this efficiently:
 | `scaledown_ttl` | Minimum wait before scaling down a replica |
 | `idle_ttl` | Time after which idle containers shut down completely |
 
-The configuration above keeps 2 containers ready, allows 4 concurrent tasks per
+On a Union backend, the configuration above keeps 2 containers ready, allows 4 concurrent tasks per
 container, waits 5 minutes before scaling down, and shuts down after 30 minutes
 of inactivity.
 
@@ -153,8 +156,10 @@ The `Critique` model validates that:
 - `strengths` and `improvements` are lists of strings
 - All required fields are present
 
-If the LLM returns malformed JSON, Pydantic raises a validation error, which
-triggers a retry (if configured).
+If the LLM returns malformed JSON, `json.loads` raises a `JSONDecodeError`
+before Pydantic sees it. If the JSON parses but fields are missing or out of
+range, Pydantic raises a validation error. Either error triggers a retry (if
+configured).
 
 ## Next steps
 
