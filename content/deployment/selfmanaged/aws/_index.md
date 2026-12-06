@@ -356,7 +356,7 @@ export TASK_IAM_ROLE_ARN=$(aws iam create-role \
 
 Attach an inline policy to each role:
 
-- The system role's policy gives the data plane services access to the bucket, and permits the runtime secret-store operations the operator proxy uses.
+- The system role's policy gives the data plane services access to the bucket, and permits the Secrets Manager operations the operator proxy uses to create, describe, update, list and delete runtime secrets.
 - The task role's policy lets task pods use the bucket, read runtime secrets, and obtain an ECR authorization token.
 
 ```shell
@@ -385,6 +385,7 @@ aws iam put-role-policy \
         "Effect": "Allow",
         "Action": [
           "secretsmanager:CreateSecret",
+          "secretsmanager:DeleteSecret",
           "secretsmanager:DescribeSecret",
           "secretsmanager:GetSecretValue",
           "secretsmanager:PutSecretValue",
@@ -392,6 +393,12 @@ aws iam put-role-policy \
           "secretsmanager:TagResource"
         ],
         "Resource": "arn:aws:secretsmanager:$AWS_REGION:$AWS_ACCOUNT_ID:secret:*"
+      },
+      {
+        "Sid": "SecretsManagerList",
+        "Effect": "Allow",
+        "Action": "secretsmanager:ListSecrets",
+        "Resource": "*"
       }
     ]
   }')"
