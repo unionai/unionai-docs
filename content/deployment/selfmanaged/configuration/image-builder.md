@@ -69,11 +69,13 @@ imageBuilder:
   defaultRepository: ""
 
   # -- How build-image task and operator proxy will attempt to authenticate against the default repository.
-  # -- Supported values are "noop", "google", "aws", "azure"
+  # -- Supported values are "noop", "basic", "google", "aws", "azure"
   # -- "noop" no authentication is attempted
   # -- "google" uses docker-credential-gcr to authenticate to the default registry
   # -- "aws" uses docker-credential-ecr-login to authenticate to the default registry
   # -- "azure" uses az acr login to authenticate to the default registry. Requires Azure Workload Identity to be enabled.
+  # -- "basic" uses docker username/password auth to authenticate to the registry. The operator proxy reads its credentials from imageBuilder.basicAuth.
+  # -- "basic" works only if your data plane release's operator supports it; confirm with Union support before using it.
   authenticationType: "noop"
 
   buildkit:
