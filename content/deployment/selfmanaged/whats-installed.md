@@ -2,7 +2,7 @@
 title: What Union.ai installs in your cluster
 description: The cloud resources and in-cluster services a Self-Managed data plane runs on, the permissions they hold, and what they cost while idle.
 icon: box-seam
-weight: 4
+weight: 5
 variants: -flyte +union
 ---
 
@@ -10,7 +10,7 @@ variants: -flyte +union
 
 Union.ai runs your tasks in your own cloud account. Your code, data, logs and container images stay there. Union.ai's control plane stores run metadata and pointers to your data, not the data itself.
 
-To make this work, setup puts resources in two places: cloud resources you create when you [provision your cloud resources](./_index#aws-gcp-and-azure-set-up-from-the-unionai-ui), and services Union.ai installs in your Kubernetes cluster when you [connect your cluster](./connect-a-cluster). Union.ai's services run all the time, so your cloud bill includes a fixed amount even when no tasks run: on AWS, about **$400–450 per month** at on-demand prices. See [What it costs when nothing is running](#what-it-costs-when-nothing-is-running).
+To make this work, setup puts resources in two places: cloud resources you create when you [provision your cloud resources](./_index#set-up-from-the-unionai-ui), and services Union.ai installs in your Kubernetes cluster when you [connect your cluster](./connect-a-cluster). Union.ai's services run all the time, so your cloud bill includes a fixed amount even when no tasks run: on AWS, about **$400–450 per month** at on-demand prices. See [What it costs when nothing is running](#what-it-costs-when-nothing-is-running).
 
 ## Cloud resources you create
 
@@ -22,7 +22,7 @@ To make this work, setup puts resources in two places: cloud resources you creat
 | Workload identity | IAM roles, GCP service accounts or Azure managed identities | Gives Union.ai's services and your tasks access to the bucket, registry and secrets, with no long-lived keys. |
 | Secret store | Secrets Manager, Secret Manager or Key Vault | Holds your task secrets and the key Union.ai's services use to authenticate. |
 
-The provisioning page for [AWS](./aws/_index), [GCP](./gcp/_index) or [Azure](./azure/_index) creates these and lists the billable resources among them.
+The provisioning page for [AWS](./aws/_index), [GCP](./gcp/_index) or [Azure](./azure/_index) creates these and lists the billable resources among them. With the **Other** provider, there is no workload identity or cloud secret store: an access key pair in a Kubernetes Secret gives access to the bucket, and task secrets are Kubernetes Secrets. See [Prepare other infrastructure](./other).
 
 ## Services Union.ai installs
 
