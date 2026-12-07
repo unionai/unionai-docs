@@ -16,7 +16,7 @@ Run [CrewAI](https://docs.crewai.com/) agents on Flyte. CrewAI drives the loop t
 pip install flyteplugins-agents-crewai
 ```
 
-Requires Python 3.10 or later.
+Requires Python 3.11 or later.
 
 ## Quick start
 

@@ -31,10 +31,12 @@ Use a fork to:
   else, what if training used a different reward from step 4 on.
 
 > [!NOTE] Availability
-> `flyte fork` ships in `flyteplugins-union` (`pip install flyteplugins-union`) and is remote-only:
-> forking a run has no local equivalent. Changing the inputs or code of actions inside a run needs
-> `flyte` 2.13.4 or later in the task image. Forking a run that is still running needs
-> `flyteplugins-union` 0.24.0 or later, and has to be enabled for your organization.
+> `flyte fork` ships in `flyteplugins-union` 0.8.1 and later (`pip install flyteplugins-union`),
+> alongside `flyte` 2.6.5. It is remote-only: forking a run has no local equivalent.
+> `--task-action-inputs` and `--target-action` require `flyteplugins-union` 0.21.1 or later and
+> `flyte` 2.13.4 or later where you fork. The image of every task in the run needs `flyte` 2.13.4
+> or later; it doesn't need `flyteplugins-union`. Forking a run that is still running needs
+> `flyteplugins-union` 0.24.0 or later.
 
 ## How it relates to rerun and recover
 
@@ -81,36 +83,9 @@ context, settings, environment variables and labels before launching. The new ru
 
 ## Change the inputs of an action inside a run
 
-The same edits are available from the CLI and the SDK. `--task-action-inputs` takes JSON keyed by
-action name (`flyte get action <run-name>` lists them, and `a0` is the root action). Without a file
-and task, the source run's code is replayed:
-
-```bash
-flyte fork <run-name> --task-action-inputs '{"<action>": {"query": "checkout errors region=eu-west"}}'
-flyte fork <run-name> --task-action-inputs @overrides.json main.py main
-```
-
-```python
-from flyteplugins.union import fork
-
-fork("<run-name>", task_action_inputs={"<action>": {"query": "checkout errors region=eu-west"}})
-```
-
-The overridden action re-runs, so does anything that consumes its outputs, and its ancestors re-run
-to call it again. Everything else is reused. File and Dir inputs take a remote URI or a local path,
-which is uploaded to the run's data plane; the control plane only sees the names of the overridden
-actions.
-
-To apply your local code to one action instead of the whole run, name it with `--target-action`
-and give the task that action runs. Its input options then set that action's inputs:
-
-```bash
-flyte fork <run-name> --target-action <action> main.py score --threshold 0.9
-```
-
-```python
-fork("<run-name>", task_template=score, target_action="<action>", threshold=0.9)
-```
+The same edits are available from the CLI and the SDK: see
+[Changing the inputs of actions inside the run](#changing-the-inputs-of-actions-inside-the-run) and
+[Changing one action's code](#changing-one-actions-code).
 
 ## Fork a run that's still running
 
@@ -171,9 +146,6 @@ source. A failed abort is reported as a warning, and the new run is still return
 - **Overrides need the source to have reached the action.** Overriding the inputs of an action
   the source hasn't started raises `SourceActionNotStartedError`. Fork once the source reaches it,
   or use `--wait-for` on an action before it.
-- **The organization has to allow it.** Otherwise the fork is refused with "Forking a running run
-  is not enabled for this organization", and the console's Edit and Fork items stay disabled with
-  "Fork is available once the run has finished." Forking a finished run works either way.
 - **A task input named `abort_source`, `wait_for` or `wait_timeout`** can't be passed as a keyword
   to `fork()`. Pass it through `task_action_inputs={"a0": {...}}` instead.
 
@@ -214,8 +186,9 @@ otherwise they run again (`--wait-for` the step's `generate` action to avoid tha
 
 ## Fork from the CLI
 
-`flyte fork` takes the run first, then the file and task. `flyte run`'s options (image, copy
-style, service account, env, labels, queue) come before the run name:
+`flyte fork` takes the run first, then the file and task (optional with `--task-action-inputs` or
+`--plan`). `flyte run`'s options (image, copy style, service account, env, labels, queue) come before
+the run name:
 
 ```bash
 flyte fork <run-name> main.py main
@@ -250,6 +223,48 @@ flyte fork <run-name> main.py main --threshold 0.9
 When the inputs you pass cover the whole interface, the source run's inputs are never fetched, so a
 run whose inputs have been cleaned up from storage can still be forked.
 
+### Changing the inputs of actions inside the run
+
+`--task-action-inputs` sets new inputs on specific task actions, as JSON keyed by action name, or
+`@` followed by the path of a JSON file. Without a file and task, the fork replays the source run's
+code:
+
+```bash
+flyte fork <run-name> --task-action-inputs '{"a3": {"learning_rate": 0.01}}'
+flyte fork <run-name> --task-action-inputs @overrides.json main.py main
+```
+
+Each overridden action re-runs with its new inputs, and so does everything that consumes its
+outputs. Its ancestors re-run to call it again, without the task cache. Everything else is
+recovered from the source run. Inputs you leave out keep the value the forked run computes. The
+key `a0` is the root action, the same as passing its inputs as options.
+
+Every action name must be a task action of the source run, and every input must be on that
+action's interface; otherwise the fork is refused before anything is submitted. Values convert the
+way `flyte run` JSON inputs do (ints for floats, ISO dates, enums by member name, dataclasses as
+objects). For `File` and `Dir` inputs, pass a remote URI, or a local path that is uploaded when the
+fork is submitted; a local directory must be non-empty and contain no subdirectories. `DataFrame`
+inputs take a remote URI.
+
+The fork logs a warning when an override may not apply: when it is nested under another overridden
+action, or when you also change the root inputs. Either can rename the overridden action, and
+actions are matched by name.
+
+### Changing one action's code
+
+`--target-action` applies your local code to one task action instead of the whole run. That action
+and the tasks it calls run your code; every other action keeps the source run's code. The task you
+name must be the one that action runs, and its input options set that action's inputs:
+
+```bash
+flyte fork <run-name> --target-action a2 main.py train
+flyte fork <run-name> --target-action a2 --task-action-inputs '{"a3": {"x": 1}}' main.py train
+```
+
+Only the action's code is replaced. Its interface, image, resources, cache settings and retries
+still come from its parent's copy of the task, so a local change to the task's interface is
+refused: fork the whole run instead. The target action re-runs without the task cache.
+
 ## Fork programmatically
 
 ```python
@@ -259,8 +274,13 @@ fork("<run-name>", task_template=main)                          # new code
 fork("<run-name>", task_template=main, threshold=0.9)           # new code and inputs
 fork("<run-name>", threshold=0.9)                               # source code, new inputs
 fork("<run-name>", task_template=main, force_rerun_actions=["a3"])
-fork("<run-name>", task_action_inputs={"<action>": {"threshold": 0.9}})
+fork("<run-name>", task_action_inputs={"a3": {"learning_rate": 0.01}})  # one action's inputs
+fork("<run-name>", task_template=train, target_action="a2")            # one action's code
 ```
+
+`task_action_inputs` and `target_action` follow the same rules as `--task-action-inputs` and
+`--target-action`, and have the same requirements. With `target_action`, keyword inputs are that
+action's inputs.
 
 `with_forkcontext()` accepts the same keyword arguments as `flyte.with_runcontext()` and returns a
 runner that can also `fork()`:
@@ -273,8 +293,9 @@ Every form has an async twin: `await fork.aio(...)`.
 
 ## What re-executes
 
-A fork reuses an action when its **action name** matches one that succeeded in the source run, and
-action names are computed rather than assigned:
+A fork reuses an action when its **action name** matches one that succeeded in the source run,
+unless it is forced to re-run (`--force-rerun-action`, an action whose inputs or code you override,
+and that action's ancestors). Action names are computed rather than assigned:
 
 ```mermaid
 flowchart LR
@@ -303,12 +324,16 @@ Two properties follow, and they explain nearly everything about what a fork re-r
 
 ### What a code change re-runs
 
+With the default cache policy, a code change renames an action as follows. A task whose cache sets
+`version_override` or custom `policies` follows different rules, described after the table.
+
 | You change | On fork |
 |---|---|
-| A task's function body | that task re-runs |
+| A task's function body | that task re-runs, unless its cache sets `version_override` (see below) |
 | A task's signature | that task re-runs |
-| A task's docstring | that task re-runs |
+| A task's docstring | that task re-runs, unless its cache sets `version_override` |
 | The task function's name | that task re-runs |
+| Arguments to the task's `@env.task(...)` decorator | that task re-runs, unless its cache sets `version_override` (`prefix` always re-runs) |
 | The `flyte.TaskEnvironment` name | every task in it re-runs |
 | Comments inside a task | reused |
 | Formatting or whitespace | reused |
@@ -317,13 +342,30 @@ Two properties follow, and they explain nearly everything about what a fork re-r
 | A module-level constant a task reads | reused (see below) |
 | A helper function a task calls | reused (see below) |
 
-> [!WARNING] Identity is the function body, and only the function body
-> A task's identity hashes only the decorated function's own source. If you edit a module-level
+> [!WARNING] Identity is the function's own source, and nothing else
+> A task's identity hashes the decorated function's own source, decorator lines included. If you edit a module-level
 > constant it reads, or a helper function it calls, the action name does not change, so a task
 > that already succeeded is reused and your change has no effect on it. Nothing warns you.
 >
 > Use `--force-rerun-action` to re-execute those actions explicitly, or move the changed logic
 > into the task body.
+
+Because the hashed source includes the decorator, an argument passed to `@env.task(...)`, such as
+`retries`, `timeout` or `interruptible`, renames the action when you change it, unless the task's
+cache sets a `version_override`. `prefix` is the exception: it is part of the task's name, so
+changing it renames the action even with a `version_override`. A setting made on the
+`flyte.TaskEnvironment` instead, such as `interruptible` or `queue`, isn't part of the task's
+source and doesn't rename the action.
+
+The task's cache policy decides the hash. With
+`cache=flyte.Cache(behavior="override", version_override="v1")`, the version string replaces the
+body hash, so editing the function body does not rename the action and the task is reused. Change
+`version_override` to make it re-run. A change to the task's name or interface still renames the
+action: its signature, the function name, the decorator's `prefix`, or the environment's name.
+
+Without a `version_override`, a cache `salt` changes the hash. Custom cache `policies` replace the
+default source hash rather than adding to it, so they decide which code changes rename the action.
+A policy that returns a fixed version keeps an edited task reused, just like `version_override`.
 
 The same rule governs `flyte.trace` functions: a traced function hashes its own body, so editing it
 causes it to re-execute instead of replaying its recorded result. A helper it calls still does not

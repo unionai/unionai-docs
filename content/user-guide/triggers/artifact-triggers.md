@@ -56,6 +56,8 @@ flyte deploy validation.py env
 
 From then on, every new version of `customer_model` in the task's project and domain starts a run of `validate`, with the new version bound to the `model` input. The task body sees an ordinary `File` or `Dir` and needs no artifact-specific code.
 
+Deploying the task again updates the trigger in place: later versions of `customer_model` start runs of the newly deployed task version, unless the trigger pins a `task_version`. See [Pinning a trigger to a task version](./manage-triggers#pinning-a-trigger-to-a-task-version).
+
 ## What counts as a new version
 
 The trigger fires no matter how the version was published: a task output wrapped with `flyte.artifacts.new()`, an upload through `flyte.remote.Artifact.create()` or `flyte create artifact`, or a Hugging Face prefetch. This makes triggers a clean handoff point between external processes and your pipelines: a partner drops a dataset, publishes it as an artifact, and your processing task starts on its own.
@@ -74,7 +76,7 @@ All other inputs must have values in the trigger definition or defaults on the t
 ## Firing an artifact trigger by hand
 
 > [!NOTE]
-> Firing a trigger from Python requires flyte 2.7.1 or later. Passing an `Artifact` object as an input override requires flyte 2.7.2 or later; on 2.7.1 the trigger path does not bind artifacts and raises a `TypeError`.
+> Firing a trigger from Python requires flyte 2.7.1 or later. Passing an `Artifact` object as an input override requires flyte 2.10.0 or later. Earlier releases don't bind artifacts when firing a trigger and raise a `TypeError`.
 
 An artifact trigger can also be fired on demand, from the UI or by passing it to `flyte.run()` in Python. See [Firing a trigger on demand](./manual-triggers#firing-a-trigger-on-demand).
 

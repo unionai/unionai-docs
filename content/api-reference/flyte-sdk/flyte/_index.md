@@ -2,7 +2,7 @@
 title: flyte
 description: "Flyte SDK for authoring compound AI applications, services and workflows."
 icon: box-seam
-version: 2.13.2
+version: 2.15.1
 variants: +flyte +union
 layout: py_api
 ---
@@ -676,6 +676,19 @@ two can never disagree. The endpoint still comes from the injected `_U_EP_OVERRI
 also be set explicitly with `FLYTE_ADMIN_ENDPOINT` (the endpoint is a platform setting, not
 an auth one, so it keeps the derived name). `FLYTE_AUTH_PROXY_COMMAND` configures a token
 command for an authenticating proxy in front of Flyte, independently of the auth type.
+
+The order of 3 to 5 is the default, and `FLYTE_AUTH_PRECEDENCE` changes it. It is a comma-separated
+list of `auth-env` (3), `workload-identity` (4) and `api-key` (5): the sources named are tried first,
+in that order, and the ones left out follow in their default order. A source the pod does not have
+is skipped, and a name this SDK does not know is ignored. For example, a cluster that sets
+`FLYTE_AUTH_TYPE` on every pod can add
+
+```
+FLYTE_AUTH_PRECEDENCE=workload-identity
+```
+
+so that a pod with a workload identity uses it and a pod without one keeps the auth type. One
+cluster setting then serves images that predate this variable, which ignore it, and newer ones.
 
 `FLYTE_AUTH_TYPE` / `FLYTE_AUTH_COMMAND` / `FLYTE_AUTH_PROXY_COMMAND` are the preferred
 names; the ones derived from the config keys (`FLYTE_ADMIN_AUTHTYPE`, `FLYTE_ADMIN_COMMAND`,

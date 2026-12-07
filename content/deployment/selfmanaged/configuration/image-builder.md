@@ -64,7 +64,8 @@ imageBuilder:
   buildkitUri: ""
 
   # -- The default repository to publish images to when "registry" is not specified in ImageSpec.
-  # -- Note, the build-image task will fail unless "registry" is specified or a default repository is provided.
+  # -- When empty, the chart derives it from storage.provider, storage.region, storage.gcp.projectId (GCP),
+  # -- global.AWS_ACCOUNT_ID (AWS), and imageBuilder.registryName (default "union-dataplane").
   defaultRepository: ""
 
   # -- How build-image task and operator proxy will attempt to authenticate against the default repository.

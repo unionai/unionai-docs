@@ -27,7 +27,7 @@ You install the agent, in the `dataplane-agent` namespace, and Union.ai installs
 
 A cluster pool groups clusters that share an object store, a secret store and an image registry. A new organization has none, so you create one first.
 
-1. In the Union.ai UI, select **Connect your cluster**, on the home page or in the sidebar.
+1. In the Union.ai UI, select **Connect your cluster**, on the home page or in the sidebar. The **Add a cluster** wizard opens. On **Deployment**, select **Self-Managed**, then select **Continue**.
 2. The dialog opens on the **Create a cluster pool** form. Select your cloud provider, and fill in its form as shown below. Your first pool is always named `default`, so the **Pool name** field is already filled in.
 3. Select **Create cluster pool**.
 
@@ -161,7 +161,7 @@ The **Installation progress** panel on the cluster's page tracks two phases:
 | **Installing the Union agent** | The agent starts in your cluster and connects out to Union.ai. The panel shows the connection status. |
 | **Installing the Union operator** | Union.ai installs the data plane through that connection. The panel shows the cluster's health. |
 
-Only the first phase needs you. Once the agent connects, Union.ai installs the data plane itself, so there is nothing more to run. The second phase takes a few minutes on a new cluster, mostly spent pulling images. You can leave the page while it runs and come back to it later. Until it finishes, the cluster shows as **Unhealthy** at the top of the page. That is expected during the install.
+Only the first phase needs you. Once the agent connects, Union.ai installs the data plane itself, so there is nothing more to run. The second phase takes a few minutes on a new cluster, mostly spent pulling images. You can leave the page while it runs and come back to it later. Until it finishes, the cluster shows as **Setting up** at the top of the page. If a phase fails, the header shows the cluster's actual health instead.
 
 If you check progress with `kubectl`, the agent runs in the `dataplane-agent` namespace, and the data plane installs into the namespace you entered when you registered the cluster, or `union` if you left it empty.
 

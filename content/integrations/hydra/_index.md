@@ -124,7 +124,7 @@ On-cluster execution is the default. Every entry point exposes an explicit knob:
 | `flyte hydra run`      | `--local`                   | `--mode remote` (default)              |
 | Python SDK             | `mode="local"`              | `mode="remote"` (default)              |
 
-For the `@hydra.main` launcher, the default applies as soon as `hydra/launcher=flyte` is selected.
+For the `@hydra.main` launcher, the default applies as soon as `hydra/launcher=flyte` is selected. `FlyteLauncher` doesn't decide where `flyte.run` executes, though: your `main` must read `hydra.launcher.mode` and pass it to `flyte.with_runcontext`, as the standard pattern in the next section does. Without that step, `flyte.run` runs remotely if a client is configured and locally if not.
 
 Remote runs print the Flyte run URL immediately after submission, before any waiting. By default the plugin then waits for every submitted run to reach a terminal phase, capped at 32 worker threads. To tune or disable waiting:
 
@@ -179,20 +179,23 @@ python train.py --multirun \
   "optimizer.lr=interval(1e-4,1e-1)"
 ```
 
-Inside `@hydra.main`, the standard pattern is:
+Inside `@hydra.main`, the standard pattern reads `hydra.launcher.mode` and passes it to `flyte.with_runcontext`:
 
-```python{hl_lines=[7]}
+```python{hl_lines=["11-12", 14]}
 import flyte
 import hydra
-from omegaconf import DictConfig
+from hydra.core.hydra_config import HydraConfig
+from omegaconf import DictConfig, OmegaConf
 from flyteplugins.hydra import apply_task_env
 
 
 @hydra.main(version_base=None, config_path="conf", config_name="training")
 def main(cfg: DictConfig):
     flyte.init_from_config()
+    mode = OmegaConf.select(HydraConfig.get(), "launcher.mode")
+    runner = flyte.with_runcontext(mode=mode) if mode else flyte
     entry_task = apply_task_env(pipeline, cfg)
-    return flyte.run(entry_task, cfg=cfg, dataset=cfg.data.dataset)
+    return runner.run(entry_task, cfg=cfg, dataset=cfg.data.dataset)
 
 
 if __name__ == "__main__":
@@ -371,7 +374,7 @@ eval "$(_FLYTE_COMPLETE=bash_source flyte)"
 Once installed, `flyte hydra run` adds Hydra-aware completion after `SCRIPT TASK_NAME`. The command imports the script, inspects the task signature, and suggests:
 
 - The app override flag matching the task's `DictConfig` parameter (`--cfg`, `--config`, ...).
-- Override values for that flag and `--hydra-override` via Hydra's own completion engine, including config keys, config-group selections and sweep functions.
+- Override values for that flag and `--hydra-override` via Hydra's own completion engine, including config keys, values and config-group selections.
 
 ```bash{hl_lines=["2-3", "6-7"]}
 flyte hydra run --config-path conf --config-name training \

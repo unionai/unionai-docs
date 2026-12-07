@@ -232,21 +232,26 @@ async def process_workflow(urls: list[str]) -> list[dict]:
 
 ### 4. Limit fanout for system stability
 
-Flyte tracks a bounded number of actions per run for monitoring and visualization:
+{{< variant union >}}
+{{< markdown >}}
+A run has a bounded number of actions:
 
-- **Current limit**: 200k actions per run
-- **What happens past the limit**: The run keeps executing — this is not an execution gate.
-  Actions beyond the cap are not tracked by the run service, so the UI stops showing them and
-  displays a truncation notice. Fetching a specific action directly
-  (`flyte get action <run-name> <action-name>`) still returns correct data, because it reads from
-  the run database rather than the tracked view.
-- **Future**: Higher limits will be supported (contact the Union team if needed)
+- **Action limit**: By default, a run is limited to 200,000 actions. Actions past that limit can
+  fail with an error that names the limit. To raise it for your organization, contact the Union.ai team.
+- **Tracking limit**: The UI tracks up to 200,000 actions per run. If your organization's limit is
+  higher, actions past that point still run, but the UI doesn't show them and displays a truncation
+  notice. Fetching a specific action directly (`flyte get action <run-name> <action-name>`) still
+  returns correct data, because it reads from the run database rather than the tracked view.
+
+See [Action limits](./life-of-a-run#action-limits).
 
 Staying under the limit keeps the whole run observable. It counts the **total** actions in the run,
 summed across every map and fanout. Note that per-map `concurrency` does **not** help here: it
 throttles how many actions run *at once*, not how many the run creates in total, so only batching
 reduces the count. For how the two controls compose,
 see [Per-map concurrency vs. the run-level action cap](../tasks/task-programming/controlling-parallelism#per-map-concurrency-vs-the-run-level-action-cap).
+{{< /markdown >}}
+{{< /variant >}}
 
 **Example: Control fanout with batching**
 
@@ -261,7 +266,7 @@ async def process_million_items(items: list[dict]) -> list[dict]:
     batches = [items[i:i + batch_size] for i in range(0, len(items), batch_size)]
 
     # Use flyte.map for parallel execution
-    results = await flyte.map(process_batch, batches)
+    results = [r async for r in flyte.map.aio(process_batch, batches, return_exceptions=False)]
 
     return [item for batch in results for item in batch]
 ```
@@ -279,13 +284,13 @@ from flyte.io import File, Dir, DataFrame
 async def process_large_file(input_file: File) -> File:
     """Files passed by reference, not copied."""
     # Download only when needed
-    local_path = input_file.download()
+    local_path = await input_file.download()
 
     # Process file
     result_path = process(local_path)
 
     # Upload result
-    return File.new_remote(result_path)
+    return await File.from_local(result_path)
 ```
 
 **Use inline types for small data**:
@@ -341,7 +346,7 @@ async def process_item(item: dict) -> dict:
 @env.task
 async def parallel_processing(items: list[dict]) -> list[dict]:
     """Process items in parallel using map."""
-    results = await flyte.map(process_item, items)
+    results = [r async for r in flyte.map.aio(process_item, items, return_exceptions=False)]
     return results
 ```
 
@@ -368,7 +373,7 @@ Follow this workflow to optimize your Flyte workflows:
 5. **Reusable containers**: Enable reusable containers to eliminate `t`.
 6. **Traces**: Use traces for lightweight operations within tasks.
 7. **Cache**: Enable caching for deterministic, expensive tasks.
-8. **Limit fanout**: Keep total actions below 200k.
+8. **Limit fanout**: Batch work to keep the total number of actions in a run down{{< variant union >}}, below 200k{{< /variant >}}.
 9. **Monitor**: Use the UI to monitor execution and identify issues.
 10. **Iterate**: Continuously refine based on performance metrics.
 
@@ -447,7 +452,7 @@ async def process_dataset(items: list[dict]) -> list[dict]:
     batch_size = 1000
     batches = [items[i:i + batch_size] for i in range(0, len(items), batch_size)]
 
-    results = await flyte.map(process_batch, batches)
+    results = [r async for r in flyte.map.aio(process_batch, batches, return_exceptions=False)]
     return [item for batch in results for item in batch]
 ```
 
@@ -462,7 +467,12 @@ async def process_dataset(items: list[dict]) -> list[dict]:
 
 Reach out to the Union team if you:
 
+{{< variant union >}}
+{{< markdown >}}
 - Need more than 200k tracked actions per run, or need full UI visibility beyond that point
+{{< /markdown >}}
+{{< /variant >}}
+
 - Want to use high-performance metastores (Redis, PostgreSQL) instead of object stores
 - Have specific performance requirements or constraints
 - Need help profiling and optimizing your workflows

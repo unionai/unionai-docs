@@ -264,7 +264,7 @@ With a Helm release named `union` in the release namespace `union`, app serving 
 | `union-work-ns` | ClusterRole | Multi-namespace |
 | `union-<component>-work-ns-cluster-read` | ClusterRole | Multi-namespace. The operator, proxy, leaseworker, and pod webhook |
 | `union-clusterresourcesync-cluster-write` | ClusterRole | Multi-namespace, with `clusterresourcesync` on |
-| `union-secret-read` | Role | Multi-namespace. Secret reads in `proxy.secretsNamespace` |
+| `union-secret-read` | Role | Multi-namespace. Secret reads in the namespace set by `proxy.secretManager.namespace`, the release namespace by default |
 | `union-kube-state-metrics` | Role, or ClusterRole with `prometheus.kube-state-metrics.releaseNamespace: false` | Both |
 
 Enabling more components, such as propeller, `nodeobserver`, or `node-bootstrap`, adds roles named the

@@ -17,13 +17,56 @@ This guide covers how to build AI applications, data pipelines, and ML workflows
 
 Programs written using the Flyte 2 SDK can run on either a Union.ai or Flyte OSS back-end. This guide applies to both.
 
+{{< variant union >}}
+{{< markdown >}}
+To try Union.ai on infrastructure you control, [run it on your machine](../../deployment/selfhosted-base/try-locally) with `flyte start onebox`, or install [Self-Hosted Base](../../deployment/selfhosted-base/_index) in your own Kubernetes cluster.
+{{< /markdown >}}
+{{< /variant >}}
+
 ## Pure Python, no DSL
 
 Flyte lets you write workflows in standard Python: no domain-specific language, no special syntax, no restrictions.
 
-Your "workflow" is simply a task that calls other tasks:
+In Flyte, your "workflow" is a task that calls other tasks.
+Compare the same code as plain Python and as Flyte tasks. The Flyte version imports `flyte`, adds a `TaskEnvironment`, and decorates the tasks with `@env.task`. The function bodies stay the same.
+
+{{< tabs "pure-python" >}}
+{{< tab "Plain Python" >}}
+{{< markdown >}}
 
 ```python
+def should_process(item: str) -> bool:
+    return bool(item)
+
+async def process_item(item: str) -> str:
+    return item.upper()
+
+async def my_workflow(data: list[str]) -> list[str]:
+    results = []
+    for item in data:
+        if should_process(item):
+            result = await process_item(item)
+            results.append(result)
+    return results
+```
+
+{{< /markdown >}}
+{{< /tab >}}
+{{< tab "Flyte" >}}
+{{< markdown >}}
+
+```python
+import flyte
+
+env = flyte.TaskEnvironment(name="my_env")
+
+def should_process(item: str) -> bool:
+    return bool(item)
+
+@env.task()
+async def process_item(item: str) -> str:
+    return item.upper()
+
 @env.task()
 async def my_workflow(data: list[str]) -> list[str]:
     results = []
@@ -33,6 +76,10 @@ async def my_workflow(data: list[str]) -> list[str]:
             results.append(result)
     return results
 ```
+
+{{< /markdown >}}
+{{< /tab >}}
+{{< /tabs >}}
 
 You can use everything Python offers:
 
@@ -55,10 +102,9 @@ This persistence happens automatically. You don't need to add logging or manuall
 
 ## Reproducibility
 
-Flyte ensures that runs can be reproduced exactly:
+Flyte helps you reproduce runs:
 
-- **Deterministic execution**: same inputs produce same outputs
-- **Caching**: task results are cached and reused when inputs match
+- **Caching**: tasks with caching enabled reuse earlier results when inputs match
 - **Versioned containers**: code runs in the same environment every time
 
 Caching is configurable per task:
@@ -70,7 +116,7 @@ async def expensive_computation(data: str) -> str:
     ...
 ```
 
-When you rerun a workflow, Flyte serves cached results for unchanged tasks rather than recomputing them.
+When you rerun a workflow, Flyte serves cached results for unchanged tasks that have caching enabled.
 
 ## Recoverability
 
@@ -88,8 +134,8 @@ Flyte handles the hard parts of distributed execution:
 
 - **Parallel execution**: express parallelism with `asyncio.gather()`, Flyte handles the rest
 - **Dynamic workflows**: construct workflows based on runtime data, not just static definitions
-- **Fast scheduling**: reusable containers achieve millisecond-level task startup
-- **Resource management**: specify CPU, memory, and GPU requirements per task
+{{% variant union %}}- **Fast scheduling**: reusable containers achieve millisecond-level task startup
+{{% /variant %}}- **Resource management**: specify CPU, memory, and GPU requirements per task
 
 ## What this means in practice
 
@@ -111,11 +157,15 @@ Install the SDK and run your first workflow locally in a few minutes.
 {{< /link-card >}}
 
 {{< link-card target="core-concepts" icon="book" title="Core concepts" >}}
-The building blocks of every Flyte program: TaskEnvironments, tasks, runs, actions, and apps.
+The building blocks of every Flyte program: task environments, tasks, runs, actions, and apps.
 {{< /link-card >}}
 
 {{< link-card target="run-modes" icon="play-circle" title="Run modes" >}}
 Run the same task code locally in your Python process, or remotely on a devbox or a deployed cluster.
+{{< /link-card >}}
+
+{{< link-card target="cheatsheet" icon="card-checklist" title="Cheatsheet" >}}
+One-page reference for the most-used Flyte 2 SDK constructs and CLI commands, each linked to its full page.
 {{< /link-card >}}
 
 {{< /grid >}}

@@ -1,6 +1,6 @@
 ---
 title: What Union.ai installs in your cluster
-description: The cloud resources and in-cluster services a self-managed data plane runs on, the permissions they hold, and what they cost while idle.
+description: The cloud resources and in-cluster services a Self-Managed data plane runs on, the permissions they hold, and what they cost while idle.
 icon: box-seam
 weight: 4
 variants: -flyte +union
@@ -54,7 +54,7 @@ The figures were measured on an idle AWS cluster connected in October 2026, with
 
 ## Permissions
 
-A data plane connected from the Union.ai UI on chart 2026.11.4 or later runs in single-namespace mode. Every grant that can be namespaced is a Role in the release namespace. The chart also creates ClusterRoles for a fixed list of cluster-scoped reads, such as nodes and metrics. Your tasks run only in the namespace you registered. [Kubernetes access controls](./kubernetes-rbac) lists the roles and what each can reach.
+A data plane connected from the Union.ai UI on chart 2026.11.4 or later runs in single-namespace mode. Grants that can be namespaced are Roles in the release namespace. The one exception, when Prometheus is enabled (the default) and the release namespace isn't `default`, is a Role in the `default` namespace that lets Prometheus discover the API server endpoints. The chart also creates ClusterRoles for a fixed list of cluster-scoped reads, such as nodes and metrics. Your tasks run only in the namespace you registered. [Kubernetes access controls](./kubernetes-rbac) lists the roles and what each can reach.
 
 Two services run privileged pods: the image builder, which runs BuildKit in rootful mode, and the volume mount broker.
 
@@ -75,7 +75,7 @@ These figures assume us-east-2, on-demand prices, EKS Auto Mode, the default set
 
 - Compute for your tasks, which is added when tasks run and removed when they finish.
 - Storage, which grows with your data.
-- Union.ai's subscription fee, which is billed separately. The 30-day free trial covers Union.ai's fee, not your cloud provider's: your cloud costs apply from the moment you create the resources, during the trial too.
+- Union.ai's subscription fee, which is billed separately. A new organization's [Team trial](../sign-up/team-trial) covers Union.ai's charges for 30 days or until its $950 of credit runs out, whichever comes first. It doesn't cover your cloud provider's: your cloud costs apply from the moment you create the resources, during the trial too.
 
 ## Lower your baseline
 
