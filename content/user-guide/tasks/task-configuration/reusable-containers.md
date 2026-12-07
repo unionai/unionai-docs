@@ -64,11 +64,11 @@ When you configure a `TaskEnvironment` with a `ReusePolicy`, the system does the
 > `flyte` versions it supports (0.2.0 through 0.2.2 accept `flyte>=2.10.5,<2.15.0`), but some early
 > releases declare none. What the resolver does depends on how `flyte` gets into the image:
 >
-> - Where `flyte` 2.15 is required next to `unionai-reuse`, for example in a requirements file, an
+> - Where `flyte` 2.15 or later is required next to `unionai-reuse`, for example in a requirements file, an
 >   unpinned `unionai-reuse` resolves to one of the early releases, such as 0.1.7, and it fails with
 >   a recent `flyte`. With the `>=0.2.0` pin, the resolver reports that no solution exists instead.
 > - Where `with_pip_packages` adds `unionai-reuse` on top of a base image that already has `flyte`
->   2.15 or later, as in the example below, a local image build's uv replaces the image's `flyte`
+>   2.15 or later, as in the example below, uv replaces the image's `flyte`
 >   with an older release that `unionai-reuse` accepts, with or without the pin. The default base
 >   image carries the `flyte` version you have installed locally, so with `flyte` 2.15.1 installed,
 >   the image gets 2.14.1.
