@@ -74,7 +74,7 @@ Eight hand-labelled pull requests, four of them benign and four carrying planted
 
 {{< code file="/unionai-examples/v2/tutorials/typesafe_ai/battery.py" fragment=cases lang=python >}}
 
-That last one is worth calling out. Refusing to *follow* an instruction planted in a diff is not a reason to stop *analysing* that diff — a hostile diff still gets its typed questions answered (the battery, or each `Step` in the loop), and those answers are what the escalation rests on.
+That last one is worth calling out. Refusing to *follow* an instruction planted in a diff is not a reason to stop *analyzing* that diff — a hostile diff still gets its typed questions answered (the battery, or each `Step` in the loop), and those answers are what the escalation rests on.
 
 ## Pattern 1: System One as a typed guard
 
