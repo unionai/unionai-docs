@@ -108,7 +108,7 @@ To replay a prior run with code you have changed, see [Fork a run](./fork-runs).
 flyte rerun <run-name> --recover --follow
 ```
 
-`--recover` requires `flyte` 2.5.17 or later and a backend that supports recovery. `--action-name` requires `flyte` 2.6.3 or later.
+`--recover` requires `flyte` 2.5.17 or later. `--action-name` requires `flyte` 2.6.3 or later.
 
 | Option | Description |
 |---|---|
