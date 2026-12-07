@@ -17,7 +17,7 @@ configuration on this page. On AWS, GCP and other providers, the data plane char
 until you configure it the `interruptible` setting has no effect on placement. Both kinds of task can
 land on either kind of node, and a non-interruptible task may be evicted when a spot node is reclaimed.
 
-On Azure, both install paths already set it, the chart's `values.azure.yaml` and the agent you install from the Union.ai UI: the node
+On Azure, both install paths already set it: the chart's `values.azure.yaml` and the agent you install from the Union.ai UI. They set the node
 affinity keys shown under [Azure (AKS)](#azure-aks), and a toleration for the
 `kubernetes.azure.com/scalesetpriority=spot:NoSchedule` taint.
 
