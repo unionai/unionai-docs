@@ -189,9 +189,16 @@ which bound fired, the parent can tell "never started" from "started but ran too
 | `flyte.errors.DeadlineExceededError` | `deadline`: the total budget across all attempts ran out. | Usually give up, since the time budget is gone. |
 
 Existing `except flyte.errors.TaskTimeoutError` handlers catch all three. A backend that doesn't report which
-bound fired raises the base `flyte.errors.TaskTimeoutError`. The open-source Flyte backend reports a `max_runtime`
-timeout this way, so keep a handler for the base class if your tasks run there. It also doesn't enforce
-`max_queued_time`, so it never raises `flyte.errors.MaxQueuedTimeExceededError`.
+bound fired raises the base `flyte.errors.TaskTimeoutError`.
+
+{{< variant flyte >}}
+{{< markdown >}}
+
+The open-source Flyte backend reports a `max_runtime` timeout this way, so keep a handler for the base class. It
+also doesn't enforce `max_queued_time`, so it never raises `flyte.errors.MaxQueuedTimeExceededError`.
+
+{{< /markdown >}}
+{{< /variant >}}
 
 ## Handling GPU hardware faults (Xid errors)
 
@@ -329,10 +336,18 @@ async def main(epochs: int = 3) -> str:
 On a Union backend, wrapping each launch in `@flyte.trace` with a stable run name makes the driver safe to retry.
 A finished step replays its recorded result or error. A step that was still waiting when the driver died launches
 again under the same name. Union treats a run name that already exists as that run and returns it, so the driver
-waits on it rather than starting a duplicate. Depending on its version, the open-source Flyte backend can instead refuse a run
-name that already exists. The relaunched step then raises `flyte.errors.RuntimeUserError` with code
-`RunAlreadyExistsError` instead of waiting on the existing run. For the full example, see
+waits on it rather than starting a duplicate. For the full example, see
 [`run_of_runs.py`](https://github.com/flyteorg/flyte-sdk/blob/main/examples/advanced/run_of_runs.py).
+
+{{< variant flyte >}}
+{{< markdown >}}
+
+Depending on its version, the open-source Flyte backend can instead refuse a run name that already exists. The
+relaunched step then raises `flyte.errors.RuntimeUserError` with code `RunAlreadyExistsError` instead of waiting
+on the existing run.
+
+{{< /markdown >}}
+{{< /variant >}}
 
 {{< variant union >}}
 {{< markdown >}}
