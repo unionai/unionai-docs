@@ -95,7 +95,7 @@ async with out.writer(flush_bytes=8 << 20) as writer:
 
 ### Prefetch
 
-Reading a `JsonlDir` reads every shard after the first in a background task that runs ahead of your loop, buffering up to `queue_size` records. Each shard's read starts only after you have consumed every record of the shard before it, and the first shard has no read-ahead. It is on by default. `queue_size` defaults to 8192 records, and `prefetch=False` switches it off:
+Reading a `JsonlDir` reads every shard after the first in a background task that runs ahead of your loop, buffering up to `queue_size` records. Each shard's read starts only after you have consumed every record of the shard before it, and the first shard has no read-ahead. Prefetch is on by default. `queue_size` defaults to 8192 records, and `prefetch=False` switches it off:
 
 {{< code file="/unionai-examples/v2/user-guide/task-programming/files-and-directories/jsonl.py" fragment="prefetch" lang="python" >}}
 
