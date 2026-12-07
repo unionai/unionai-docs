@@ -206,7 +206,7 @@ Union On-Demand Compute runs batch work only.
 ### Capacity and regions
 
 - **Available GPU types:** NVIDIA RTX PRO 6000 and H100 are available in early access.
-  If you need L40S, H200, B200, or committed/dedicated capacity,
+  If you need T4, L4, L40S, H200, B200, or committed/dedicated capacity,
   [share your requirements](https://union.ai/on-demand?utm_source=docs#request-access).
 - Capacity is best effort, with no SLA or guarantee on GPU availability during early access. A task
   that cannot be placed waits in the queue until capacity is free. If you need guaranteed capacity,
