@@ -12,9 +12,6 @@ The **Plan & usage** page shows your organization's plan, the limits that come w
 
 To open it, go to **Settings** and select **Plan & usage** under **Billing**. Every member of the organization can open the page. The plan's price is shown only to members who can view billing.
 
-> [!NOTE]
-> If **Plan & usage** isn't listed under **Billing**, the page isn't turned on for your organization.
-
 For the limits of each plan, see [Product tiers](../deployment/product-tiers).
 
 ## Plan
@@ -40,7 +37,6 @@ Select **Raise limits** to ask Union.ai for higher limits.
 
 ### Gotchas
 
-- **Work on Union On-Demand is mostly left out.** The daily peaks mostly leave out work on Union On-Demand, and an organization that can run on Union On-Demand gets no running-now figure, even if it also has its own cluster. An organization that runs only on Union On-Demand sees its limits without daily bars.
 - **A day with no data has no bar.** Days before your organization's capacity history starts are left empty, not shown as zero.
 - **A figure that can't be read is left out.** Its row shows the limit alone.
 
