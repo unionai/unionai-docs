@@ -26,8 +26,7 @@ This example uses two task environments with different characteristics:
 When processing a batch of topics, each topic goes through multiple LLM calls
 (generate, critique, revise, repeat). With 5 topics × ~7 calls each, that's ~35
 LLM calls. On a Union backend, `ReusePolicy` keeps containers warm to handle this
-efficiently. Reusable containers are only available on a Union backend; see
-[Reusable containers](../../tasks/task-configuration/reusable-containers).
+efficiently. See [Reusable containers](../../tasks/task-configuration/reusable-containers).
 
 {{< code file="/unionai-examples/v2/user-guide/advanced-project/generate.py" lang="python" fragment="reusable-env" >}}
 
