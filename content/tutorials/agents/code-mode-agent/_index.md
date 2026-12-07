@@ -140,7 +140,7 @@ Open the printed URL and ask something like "Compare AAPL and MSFT over the last
 
 ## Going further
 
-- **More history, more tickers.** The queries are ordinary DuckDB SQL over whatever the model fetches. Because `query` awaits the durable task `_query_task`, large or slow queries are cached.
+- **More history, more tickers.** The queries are ordinary DuckDB SQL over whatever the model fetches. Because `query` awaits the durable task `_query_task`, every query is cached, so a repeated query returns its result without running DuckDB again.
 - **More MCP servers.** Add another `MCPServerSpec` for web search, Slack, or a ticketing system. Use `tool_filter` to expose only the tools the agent should have.
 - **Add a model-based tool.** A tool that calls another model, such as an LLM judge or an embedder, registers like any other. Cheap tools stay in-process, and expensive ones become tasks.
 - **More tools.** Write a function with a docstring and add it to the agent's `tools` list. The prompt regenerates from the signatures, so there is nothing else to wire up.
