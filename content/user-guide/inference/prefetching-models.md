@@ -88,7 +88,7 @@ Shard a model for tensor parallelism:
 model is saved in vLLM's per-rank sharded-state format:
 `model-rank-{rank}-part-{part}.safetensors` files, in place of the original
 weight files. The vLLM plugin's streaming loader reads them when the app sets
-`model_path`, keeps `stream_model=True` (the default) and runs with a
+`model_path`, keeps `stream_model=True` (the default), and runs with a
 tensor-parallel size above 1. With a draft model configured, the plugin doesn't
 stream, so it can't load a sharded model.
 
