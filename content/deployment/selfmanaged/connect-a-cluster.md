@@ -2,21 +2,21 @@
 title: Connect your cluster
 description: Connect your cluster to Union.ai, so your workloads run on your own infrastructure instead of your machine.
 icon: hdd-network
-weight: 4
+weight: 5
 variants: -flyte +union
 ---
 
 # Connect your cluster
 
-You have an organization and the cloud resources your data plane runs on. Now connect your cluster to Union.ai, and Union.ai installs the data plane into it. Your code, data and credentials stay in your cloud account.
+You have an organization and the cloud resources your data plane runs on. Now connect your cluster to Union.ai, and Union.ai installs the data plane into it. Your code, data and credentials stay in your own infrastructure.
 
 **Nothing dials in.** You install an agent into your cluster, and the agent connects out to Union.ai. You do not open a port, expose an endpoint, or hand over cluster credentials.
 
-The steps are the same on AWS, GCP, and Azure: create a cluster pool, register the cluster, and install the agent. Only the values you enter in the two forms differ, so those two steps have a tab for each provider.
+The steps are the same on AWS, GCP, and Azure, and on any other Kubernetes cluster with the **Other** provider (early access): create a cluster pool, register the cluster, and install the agent. Only the values you enter in the two forms differ, so those two steps have a tab for each provider.
 
 ## What you'll need
 
-- The values printed at the end of the provisioning page for your provider: [AWS](./aws/_index#8-collect-the-values-for-connecting-your-cluster), [GCP](./gcp/_index#8-collect-the-values-for-connecting-your-cluster), or [Azure](./azure/_index#10-check-the-resources-and-collect-the-values). If you are using resources you already had, check that they meet the requirements on that page, and collect the same values for them.
+- The values printed at the end of the provisioning page for your provider: [AWS](./aws/_index#8-collect-the-values-for-connecting-your-cluster), [GCP](./gcp/_index#8-collect-the-values-for-connecting-your-cluster), or [Azure](./azure/_index#10-check-the-resources-and-collect-the-values). If you are using resources you already had, check that they meet the requirements on that page, and collect the same values for them. For an on-premises cluster, or infrastructure from more than one provider, see [Prepare other infrastructure](./other).
 - [Helm](https://helm.sh/docs/intro/install/) installed, and `kubectl` access to the cluster from the shell where you provisioned it.
 
 ## What this installs
@@ -27,7 +27,7 @@ You install the agent, in the `dataplane-agent` namespace, and Union.ai installs
 
 A cluster pool groups clusters that share an object store, a secret store and an image registry. A new organization has none, so you create one first.
 
-1. In the Union.ai UI, select **Connect your cluster**, on the home page or in the sidebar.
+1. In the Union.ai UI, select **Connect your cluster**, on the home page or in the sidebar. The **Add a cluster** wizard opens. On **Deployment**, select **Self-Managed**, then select **Continue**.
 2. The dialog opens on the **Create a cluster pool** form. Select your cloud provider, and fill in its form as shown below. Your first pool is always named `default`, so the **Pool name** field is already filled in.
 3. Select **Create cluster pool**.
 
@@ -67,6 +67,21 @@ No secret needs to exist in Secrets Manager yet. The data plane creates and mana
 | **Storage container** | The container's Data Lake Storage URI, in the form `abfs://metadata@<storage-account>.dfs.core.windows.net`, with no path after it |
 | **Key Vault URI** | The vault's URI, in the form `https://<vault-name>.vault.azure.net/` |
 | **Image registry** | The registry's login server, in the form `<registry-name>.azurecr.io`. You do not need a repository path: Union.ai adds its own. |
+
+{{< /markdown >}}
+{{< /tab >}}
+{{< tab "Other" >}}
+{{< markdown >}}
+
+The **Other** provider is in early access and is not turned on for every organization. Where it isn't, its tile shows **Coming soon**.
+
+| Field | Value |
+|---|---|
+| **Object store** | The bucket, as `s3://<bucket-name>`, with no key prefix after it |
+| **Object store endpoint** | The URL of the store's S3-compatible API as the cluster reaches it, starting with `https://` or `http://` |
+| **Image registry** | Optional. The registry host and repository, without a scheme, for example `registry.internal:5000/union` |
+
+The form has no secret store field. On this provider, runtime secrets are Kubernetes Secrets in the cluster. See [Prepare other infrastructure](./other#what-the-forms-ask-for) for each value.
 
 {{< /markdown >}}
 {{< /tab >}}
@@ -124,13 +139,27 @@ When the pool is created, the dialog moves straight on to **Register a cluster**
 
 {{< /markdown >}}
 {{< /tab >}}
+{{< tab "Other" >}}
+{{< markdown >}}
+
+| Field | Value |
+|---|---|
+| **Name** | A name for the cluster in Union.ai, for example `my-cluster`. You cannot change it once the cluster is registered. |
+| **Cluster pool** | Already set to `default`, the pool you just created. |
+| **Namespace** | Leave it empty to use `union`, or enter the namespace the data plane should install into. |
+| **Object store credentials secret name** | The name of the Kubernetes Secret that holds the object store's access key pair, for example `storage-credentials` |
+
+Before you install the agent, create that Secret in the namespace, with the keys `access_key_id` and `secret_key`. The form shows the command below the field, with a button to copy it. Only the Secret's name and namespace are sent to Union.ai. To deliver the Secret from a secret manager instead, see [Deliver the storage credentials](./other#deliver-the-storage-credentials).
+
+{{< /markdown >}}
+{{< /tab >}}
 {{< /tabs >}}
 
 Select **Register cluster**. Union.ai registers the cluster and takes you to its page, where you install the agent. Registering does not put anything on your cluster by itself.
 
 ## 3. Install the agent
 
-The cluster's page, **Install Union on your AWS cluster** (or GCP, or Azure), shows an install command generated for this cluster. Copy it with **Copy install command**, and run it in the shell where `kubectl` can reach the cluster. The agent installs itself and connects out to Union.ai.
+The cluster's page, **Install Union on your AWS cluster** (or GCP, Azure, or On prem), shows an install command generated for this cluster. Copy it with **Copy install command**, and run it in the shell where `kubectl` can reach the cluster. The agent installs itself and connects out to Union.ai.
 
 ![The Install Union on your AWS cluster page, with the Ensure Helm is installed and Install Union steps, and the Installation progress panel showing the agent installed and the Union operator installing](../../_static/images/deployment/marketplace/connect-a-cluster/install-union.png)
 
@@ -161,7 +190,7 @@ The **Installation progress** panel on the cluster's page tracks two phases:
 | **Installing the Union agent** | The agent starts in your cluster and connects out to Union.ai. The panel shows the connection status. |
 | **Installing the Union operator** | Union.ai installs the data plane through that connection. The panel shows the cluster's health. |
 
-Only the first phase needs you. Once the agent connects, Union.ai installs the data plane itself, so there is nothing more to run. The second phase takes a few minutes on a new cluster, mostly spent pulling images. You can leave the page while it runs and come back to it later. Until it finishes, the cluster shows as **Unhealthy** at the top of the page. That is expected during the install.
+Only the first phase needs you. Once the agent connects, Union.ai installs the data plane itself, so there is nothing more to run. The second phase takes a few minutes on a new cluster, mostly spent pulling images. You can leave the page while it runs and come back to it later. Until it finishes, the cluster shows as **Setting up** at the top of the page. If a phase fails, the header shows the cluster's actual health instead.
 
 If you check progress with `kubectl`, the agent runs in the `dataplane-agent` namespace, and the data plane installs into the namespace you entered when you registered the cluster, or `union` if you left it empty.
 

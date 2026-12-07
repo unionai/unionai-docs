@@ -18,7 +18,7 @@ Mistral is server-side, which changes two things relative to the other adapters:
 pip install flyteplugins-agents-mistral
 ```
 
-Requires Python 3.10 or later and `mistralai[agents]` 2.0 or later.
+Requires Python 3.11 or later and `mistralai[agents]` 2.0 or later.
 
 ## Quick start
 

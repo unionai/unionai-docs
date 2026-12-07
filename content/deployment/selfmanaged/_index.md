@@ -1,18 +1,18 @@
 ---
-title: Self-managed deployment
+title: Self-Managed deployment
 description: Run the data plane on your own Kubernetes cluster, owning and operating the cluster while Union.ai runs the control plane.
 icon: server
-weight: 4
+weight: 3
 variants: -flyte +union
 ---
 
-# Self-managed deployment
+# Self-Managed deployment
 
-In a self-managed deployment, you operate the data plane on your own Kubernetes infrastructure.
+In a Self-Managed deployment, you operate the data plane on your own Kubernetes infrastructure.
 Union.ai runs the control plane, and you own and operate the Kubernetes cluster the data plane runs on.
-On AWS, GCP, and Azure, when you set up from the Union.ai UI, you install an agent that connects out to Union.ai, and Union.ai installs the data plane into your cluster through that connection. Nothing dials in to your cluster.
+When you set up from the Union.ai UI, you install an agent that connects out to Union.ai, and Union.ai installs the data plane into your cluster through that connection. Nothing dials in to your cluster.
 
-## AWS, GCP, and Azure: set up from the Union.ai UI
+## Set up from the Union.ai UI
 
 Before you start, [subscribe and sign up](../sign-up/_index). Then:
 
@@ -20,15 +20,16 @@ Before you start, [subscribe and sign up](../sign-up/_index). Then:
    - [AWS](./aws/_index)
    - [GCP](./gcp/_index)
    - [Azure](./azure/_index)
+   - [Other infrastructure](./other), for an on-premises cluster or infrastructure from more than one provider (early access)
 2. [Connect your cluster](./connect-a-cluster). You enter your resources' details in the Union.ai UI and install the agent it gives you, and the agent installs the data plane. You skip the Helm install below.
 
 Each provider's page has a **Legacy steps** page under it: the earlier instructions, which install the data plane yourself with Helm. They remain for deployments that were set up that way. For a new deployment on AWS, GCP, or Azure, use the steps above.
 
 ## Other providers: set up with Helm
 
-The UI flow covers AWS, GCP, and Azure today. On OCI, CoreWeave, Crusoe, and Nebius, and on generic Kubernetes (on-premises or any other environment), you provision the infrastructure and install the data plane with Helm yourself. Existing AWS, GCP, and Azure deployments that were set up with Helm follow this path too:
+The UI flow covers AWS, GCP, and Azure, and, where the **Other** provider is turned on, any other Kubernetes cluster. Otherwise, on OCI, CoreWeave, Crusoe, and Nebius, and on generic Kubernetes (on-premises or any other environment), you provision the infrastructure and install the data plane with Helm yourself. Existing AWS, GCP, and Azure deployments that were set up with Helm follow this path too:
 
-1. Review the [platform architecture](../platform-architecture) to understand the control plane, data plane operators, and security model.
+1. Read [Architecture](../../user-guide/get-started/core-concepts/architecture) to understand the control plane, the data plane, and the Union.ai operator.
 2. Review the [infrastructure recommendations](./infrastructure-recommendations/_index) for the sizing model, networking and IP planning, identity, and the [scaling constraints](./infrastructure-recommendations/scaling-constraints) to plan around.
 3. Provision your infrastructure using the page for your provider:
    - [OCI](./infrastructure-recommendations/oci)

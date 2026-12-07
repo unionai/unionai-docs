@@ -26,7 +26,7 @@ We're building an ensemble weather forecasting system. Ensemble forecasting runs
 The pipeline has five stages:
 
 1. **Data ingestion**: Pull satellite imagery from NOAA GOES, reanalysis data from ERA5, and surface observations from weather stations in parallel.
-2. **Preprocessing**: Fuse the datasets, interpolate to a common grid, and run quality control using Dask for distributed computation.
+2. **Preprocessing**: Merge the datasets and run quality control using Dask for distributed computation.
 3. **GPU simulation**: Run ensemble atmospheric physics on H200 GPUs. Each ensemble member evolves independently. PyTorch handles the tensor operations; `torch.compile` optimizes the kernels.
 4. **Event detection**: Monitor for hurricanes (high wind + low pressure) and heatwaves during simulation. When extreme events are detected, the pipeline can adaptively refine the grid resolution.
 5. **Real-time reporting**: Stream metrics to a live Flyte Reports dashboard showing convergence and detected events.
@@ -36,7 +36,7 @@ This workflow is a good example of where Flyte shines!
 - **Parallel data ingestion**: Three different data sources, three different APIs, all running concurrently. Flyte's async task execution handles this naturally.
 - **Resource heterogeneity**: Data ingestion needs CPU and network. Preprocessing needs a Dask cluster. Simulation needs GPUs. Flyte provisions exactly what each stage needs.
 - **Caching**: ERA5 data fetches can take minutes. Run the pipeline twice with the same date range, and Flyte skips the fetch entirely.
-- **Adaptive workflows**: When a hurricane is detected, we can dynamically refine the simulation. Flyte makes this kind of conditional logic straightforward.
+- **Adaptive workflows**: When an extreme event is detected, we can dynamically refine the simulation. Flyte makes this kind of conditional logic straightforward.
 
 ## Implementation
 
@@ -59,7 +59,7 @@ Climate data comes in specialized formats such as NetCDF, HDF5, and GRIB. The co
 > [!NOTE]
 > Decreasing the grid spacing via `grid_resolution_km` (for example, from 10 km to 5 km) increases grid resolution and significantly increases memory usage because it introduces more data points and intermediate state. Even with 141 GB of H200 GPU memory, high-resolution or adaptively refined simulations may exceed available VRAM, especially when running large ensembles.
 >
-> To mitigate this, consider reducing the ensemble size, limiting the refined region, running fewer physics variables, or scaling the simulation across more GPUs so memory is distributed more evenly.
+> To mitigate this, consider reducing the ensemble size, changing the refinement code to refine only a subregion instead of the full domain, running fewer physics variables, or scaling the simulation across more GPUs so memory is distributed more evenly.
 
 `ClimateMetrics` collects diagnostics at each iteration, such as convergence rate, energy conservation, and detected phenomena. These metrics are streamed to the real-time dashboard so you can monitor how the simulation evolves as it runs.
 
@@ -71,7 +71,7 @@ Different stages need different resources. Flyte's `TaskEnvironment` declares ex
 
 Here’s what each environment is responsible for:
 
-- **`gpu_env`**: Runs the atmospheric simulations on H200 GPUs. The 130 GB of GPU memory is used to hold the ensemble members in VRAM during execution.
+- **`gpu_env`**: Runs the atmospheric simulations on H200 GPUs. The GPU is requested with `gpu="H200:1"`. The `memory="130Gi"` setting requests 130 GiB of host memory for the task's container, separate from the GPU's VRAM.
 - **`dask_env`**: Provides a distributed Dask cluster for preprocessing. A scheduler and multiple workers handle data fusion and transformation in parallel.
 - **`cpu_env`**: Handles data ingestion and orchestration. This environment also includes the secrets required to access the ERA5 API.
 
@@ -105,7 +105,6 @@ All three tasks return Flyte `File` objects that hold references to data in blob
 
 The three data sources need to be combined into a unified atmospheric state. This means:
 
-- Interpolating to a common grid
 - Handling missing values
 - Merging variables from different sources
 - Quality control
@@ -140,7 +139,7 @@ The physics step is the computational kernel. It runs advection (wind transport)
 
 Every 10 timesteps, the simulation checks for extreme events:
 
-- **Hurricanes**: Wind speed > 33 m/s with low pressure
+- **Hurricanes**: Any value in state channels 2 and 3 with a magnitude above 33. The code treats these channels as wind, but the state tensor is ordered `[temperature, pressure, humidity, wind_u, wind_v]`, so they hold humidity and `wind_u`
 - **Heatwaves**: Temperature anomalies exceeding thresholds
 
 Detected phenomena get logged to the metrics, which flow to the live dashboard.
@@ -170,11 +169,11 @@ The workflow then enters an iterative loop:
 1. Run GPU simulation (single or multi-GPU)
 2. Check convergence by comparing forecasts across iterations
 3. Detect extreme events
-4. If a hurricane is detected and we haven't refined yet, double the grid resolution
+4. If the run hasn't converged, an extreme event (a hurricane or heatwave) is detected, and we haven't refined yet, double the grid resolution
 5. Stream metrics to the live dashboard
 6. Repeat until converged or max iterations reached
 
-Adaptive mesh refinement is the key feature here. When the simulation detects a hurricane forming, it automatically increases resolution to capture the fine-scale dynamics. This is expensive, so we limit it to one refinement per run.
+Adaptive mesh refinement is the key feature here. When the pipeline detects an extreme event, it automatically increases resolution to capture the fine-scale dynamics. This is expensive, so we limit it to one refinement per run.
 
 ### Running the pipeline
 
@@ -210,11 +209,11 @@ Ensemble forecasting addresses this uncertainty by:
 
 ### Adaptive mesh refinement
 
-When a hurricane begins to form, coarse spatial grids are not sufficient to resolve critical features like eyewall dynamics. Adaptive mesh refinement allows the simulation to focus compute where it matters most by:
+When a hurricane begins to form, coarse spatial grids are not sufficient to resolve critical features like eyewall dynamics. Adaptive mesh refinement allows the simulation to resolve these features by:
 
 - Increasing grid resolution, for example from 10 km to 5 km
 - Reducing the timestep to maintain numerical stability
-- Refining only the regions of interest instead of the entire domain
+- Interpolating the data onto the finer grid across the entire domain
 
 This approach is computationally expensive, but it is essential for producing accurate intensity forecasts.
 
@@ -224,8 +223,8 @@ Rather than analyzing results after a simulation completes, this pipeline detect
 
 The system monitors for conditions such as:
 
-- **Hurricanes**: Wind speeds exceeding 33 m/s (Category 1 threshold) combined with central pressure below 980 mb
-- **Heatwaves**: Sustained temperature anomalies over a defined period
+- **Hurricanes**: A recorded maximum wind speed above 33 m/s (Category 1 threshold) combined with a recorded minimum pressure below 980 mb. The code records these from the state tensor `[temperature, pressure, humidity, wind_u, wind_v]`: the wind speed comes from the same channels 2 and 3 (humidity and `wind_u`) as the in-simulation check, and the pressure is derived from channel 3 (`wind_u`), not from the pressure channel
+- **Heatwaves**: A temperature anomaly that exceeds a threshold at any check
 
 Detecting these events in real time enables adaptive responses, such as refining the simulation or triggering alerts, and supports earlier warnings for extreme weather.
 
@@ -233,7 +232,7 @@ Detecting these events in real time enables adaptive responses, such as refining
 
 This example is intentionally scoped to keep the ideas clear, but there are several natural ways to extend it for more realistic workloads.
 
-To model different ocean basins, change the `region` parameter to values like `"pacific"` or `"indian"`. The ingestion tasks automatically adjust to pull the appropriate satellite coverage for each region.
+To model a different ocean basin, change the `region` parameter. The satellite ingestion task pulls GOES-16 data for `"atlantic"` and GOES-17 data for `"pacific"`. The task fails if any day in your `date_range` has no imagery, and GOES-17 imagery ends on January 10, 2023, so `"pacific"` fails with the example's default dates in September 2024. Any other value, such as `"indian"`, falls back to GOES-16, which covers the Atlantic.
 
 To run longer forecasts, increase `simulation_hours` in `SimulationParams`. The default of 240 hours, or 10 days, is typical for medium-range forecasting, but you can run longer simulations if you have the compute budget.
 

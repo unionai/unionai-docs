@@ -180,7 +180,7 @@ After training completes, a separate task runs inference on a single GPU:
 
 The task is async so it can `asyncio.gather` the downloads of the validation manifest, the images and the training artifacts in parallel rather than sequentially, a simple speedup that matters when downloading hundreds of megabytes from object storage.
 
-The evaluation task loads the adapter state dict from `adapter_artifact.pt`, rebuilds the frozen backbone fresh from HuggingFace (there's no need to checkpoint 3B weights, only the ~10,500 adapter weights travel with the artifact), and runs greedy decoding on each validation example. The metric is accuracy against the ground-truth CIFAR-10 label: a prediction counts as correct when the normalized label is one of the words in the generated text, or equals the whole generated text.
+The evaluation task loads the adapter state dict from `adapter_artifact.pt`, rebuilds the frozen backbone fresh from HuggingFace (there's no need to checkpoint 3B weights, only the ~10,500 adapter weights travel with the artifact), and runs greedy decoding on the first `eval_examples` validation examples (16 by default). The metric is accuracy against the ground-truth CIFAR-10 label: a prediction counts as correct when the normalized label is one of the words in the generated text, or equals the whole generated text.
 
 ### Putting it all together
 
@@ -228,6 +228,6 @@ To resume a failed or interrupted run, uncomment the `resume_training_artifacts`
 
 **Using a larger Qwen model.** Change `DEFAULT_MODEL_NAME` to `Qwen/Qwen2.5-VL-7B-Instruct` or a larger variant. You may need to increase `memory` in `training_env` and reduce `per_device_batch_size`. The frozen backbone + adapter pattern becomes more valuable at larger scales where you're always training the same ~10,500-parameter adapter regardless of backbone size.
 
-**Training keeps failing.** Add `retries=3` to the `@training_env.task` decorator to have Flyte rerun the training task on transient failures such as spot instance preemptions. A retry reruns the task with the same inputs, so training restarts from the beginning, not from the last checkpoint. To keep the progress a failed run made, start a new run and pass its recovery artifact as `resume_training_artifacts`, as described in [Fault tolerance and recovery](#fault-tolerance-and-recovery).
+**Training keeps failing.** Add `retries=3` to the `@training_env.task` decorator to have Flyte rerun the training task when the job fails. A retry reruns the task with the same inputs, so training restarts from the beginning, not from the last checkpoint. To keep the progress a failed run made, start a new run and pass its recovery artifact as `resume_training_artifacts`, as described in [Fault tolerance and recovery](#fault-tolerance-and-recovery).
 
 **Scaling to more nodes.** Increase `NUM_NODES` in `config.py`. The Elastic plugin, DeepSpeed strategy, and gradient accumulation calculation all adapt automatically. The recovery system is unchanged as each run still gets its own recovery URI.

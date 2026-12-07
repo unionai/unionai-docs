@@ -2,7 +2,7 @@
 title: Error handling
 description: Catch and recover from task failures, including out-of-memory errors, timeouts, missing GPU capacity, and GPU hardware faults.
 icon: exclamation-triangle
-weight: 13
+weight: 14
 variants: +flyte +union
 ---
 
@@ -94,6 +94,18 @@ long time if the cluster has none free. Set
 [`max_queued_time`](../task-configuration/retries-and-timeouts#max_queued_time-fail-fast-when-capacity-isnt-available)
 to bound that wait. When it fires, the parent catches `flyte.errors.MaxQueuedTimeExceededError` and can try a
 different accelerator instead of waiting forever:
+
+{{< variant flyte >}}
+{{< markdown >}}
+> [!NOTE]
+> The open-source Flyte backend doesn't enforce `max_queued_time`. On it, a queued task is never
+> failed for exceeding `max_queued_time`, so `MaxQueuedTimeExceededError` is never raised and the
+> `except flyte.errors.MaxQueuedTimeExceededError` branches on this page never run. The other
+> branches of the combined example under "Handling GPU hardware faults", such as the fallback after
+> an out-of-memory error, still work. Everything this page says about
+> `MaxQueuedTimeExceededError` applies only on a Union backend.
+{{< /markdown >}}
+{{< /variant >}}
 
 ```python
 from datetime import timedelta
@@ -193,9 +205,10 @@ very different things:
   error the task's retries are already used up. Fix the code, or change what you run (a different kernel,
   precision, or batch size); don't simply re-run it.
 - `flyte.errors.GPUFaultSystemError`: the hardware failed, for example an uncorrectable ECC error, a GPU that
-  fell off the bus, or an NVLink error. The platform retries these without charging your retry budget and
-  reschedules onto other hardware where it can. You only see this error after the platform has given up, so
-  retrying in place is unlikely to help. Move to a different GPU type, queue, or cluster instead.
+  fell off the bus, or an NVLink error. The platform retries these even when the task sets no retries, and
+  reschedules onto other hardware where it can. On a Union backend each of these retries counts against the
+  task's retry budget; on the open-source Flyte backend it doesn't. You only see this error after the platform
+  has given up, so retrying in place is unlikely to help. Move to a different GPU type, queue, or cluster instead.
 
 {{< variant union >}}
 {{< markdown >}}

@@ -235,12 +235,15 @@ sequenceDiagram
 2. **Eventual consistency**: The Run Service may be slightly behind the actual execution state.
 3. **Visualization**: Run Service paints the entire run onto the UI.
 
-### UI limitations
+{{< variant union >}}
+{{< markdown >}}
+### Action limits
 
-- **Current limit**: The UI is currently limited to displaying 200k actions per run. Past that
-  point the run continues to execute, but later actions are no longer tracked and the UI shows a
-  truncation notice.
-- **Future improvements**: This limit will be increased in future releases. Contact the Union team if you need higher limits.
+- **Action limit**: By default, a run is limited to 200,000 actions. Actions past that limit can fail with an error that names the limit.
+- **Tracking limit**: The UI tracks up to 200,000 actions per run. If your organization's limit is higher, actions past that point still run, but the UI doesn't show them and displays a truncation notice instead.
+- **Higher limits**: Contact the Union.ai team to raise the limit for your organization.
+{{< /markdown >}}
+{{< /variant >}}
 
 ## Optimization opportunities
 

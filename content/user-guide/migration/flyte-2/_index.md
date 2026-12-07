@@ -55,11 +55,12 @@ As in Flyte 1, Flyte 2 supports caching at the task level (via `@env.task(cache=
 {{< code file="/unionai-examples/v2/user-guide/flyte-2/trace.py" fragment="all" lang="python" >}}
 
 Here `call_llm` runs in the same container as `main` and acts as an automated checkpoint with full observability in the UI.
-If the task fails due to a system error (e.g., node preemption or infrastructure failure), Flyte can recover and replay from the
-last successful trace rather than restarting from the beginning.
+A failed task can be retried, after a system error (for example, node preemption) or after a user error when retries are configured.
+On a retry, Flyte replays the results of traced calls that already returned, rather than restarting from the beginning.
+See [Traces](../../tasks/task-programming/traces) for which calls replay.
 
-Note that tracing is distinct from caching: traces are recovered only if there is a system failure
-whereas with cached outputs are persisted for reuse across separate runs.
+Tracing is distinct from caching: traces are replayed when the task is retried,
+whereas cached outputs are persisted for reuse across separate runs.
 
 ## Improved remote functionality
 

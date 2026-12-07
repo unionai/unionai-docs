@@ -62,6 +62,7 @@ The key idiom is `task.override(...)(args)`: `override()` returns a callable tas
 | **pod_template** | [Pod templates](./pod-templates) &bull; [`PodTemplate` API ref](../../../api-reference/flyte-sdk/flyte/podtemplate) |
 | **interruptible** | [Interruptible tasks](./interruptible-tasks-and-queues) |
 | **links** | [Additional task settings](./additional-task-settings#links) |
+| **plugin_config** | [Task plugins](./task-plugins) |
 
 {{< /markdown >}}
 {{< /variant >}}
@@ -84,6 +85,7 @@ The key idiom is `task.override(...)(args)`: `override()` returns a callable tas
 | **queue** | [Queues](./queues) |
 | **interruptible** | [Interruptible tasks](./interruptible-tasks-and-queues) |
 | **links** | [Additional task settings](./additional-task-settings#links) |
+| **plugin_config** | [Task plugins](./task-plugins) |
 
 {{< /markdown >}}
 {{< /variant >}}

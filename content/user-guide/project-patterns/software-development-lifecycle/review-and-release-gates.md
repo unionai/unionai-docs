@@ -57,7 +57,7 @@ Treat a release as a promotion: the same versioned code moves between domains as
 2. Run the gate there, against real data.
 3. If it passes, promote the same version to `staging`, then to `production`.
 
-Deploying the same commit twice produces the same version, and tasks already registered at that version are not registered again. Every run traces back to its commit. If you rebuild for each environment, you can no longer show that what you tested is what you shipped.
+Because the version is the commit SHA, every run traces back to its commit. If you rebuild for each environment, you can no longer show that what you tested is what you shipped.
 
 ## Gate agent pull requests
 

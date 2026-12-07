@@ -148,8 +148,7 @@ flyte deploy app.py
 
 **For headless or browser-restricted environments** - Uses OAuth2 device flow with code verification.
 
-> [!IMPORTANT]
-> Device flow is temporarily unavailable for newly provisioned Union organizations while we transition authentication providers. Organizations that already use device flow can continue to do so. For new organizations, use [PKCE](#pkce) when a browser is available or an [API key](#api-key) for non-interactive access.
+If device flow fails with `Unable to retrieve Device Authentication Code` and an `invalid_client` reason, device flow isn't enabled for your organization yet. Use [PKCE](#pkce) when a browser is available or an [API key](#api-key) for non-interactive access, and contact Union support.
 
 #### When to use
 
@@ -396,10 +395,10 @@ List existing keys:
 flyte get api-key
 ```
 
-Delete a key:
+Delete a key by its client ID, which `flyte create api-key` prints:
 
 ```bash
-flyte delete api-key my-ci-key
+flyte delete api-key <client-id>
 ```
 
 {{< /markdown >}}
@@ -590,7 +589,7 @@ echo $FLYTE_API_KEY
 ## Best practices
 
 1. **Local development**: Use PKCE authentication for the best experience
-2. **Remote development**: Use device flow where supported; for newly provisioned organizations, use PKCE when a browser is available or an API key for headless environments
+2. **Remote development**: Use device flow for hosted notebooks and SSH sessions; if your organization rejects the device authorization request with `invalid_client`, use PKCE when a browser is available or an API key
 3. **Production/CI**: Always use API keys for automated environments
 4. **API key security**:
    - Store in secret managers (GitHub Secrets, AWS Secrets Manager, Vault)
