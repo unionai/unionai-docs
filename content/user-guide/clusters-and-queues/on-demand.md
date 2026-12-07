@@ -1,18 +1,18 @@
 ---
-title: Union On-Demand
+title: Union On-Demand Compute
 description: Run tasks on GPUs and CPUs that Union.ai provisions, operates, and bills by the minute, by sending runs to the union-ondemand queue.
 icon: gpu-card
 weight: 6
 variants: -flyte +union
 ---
 
-# Union On-Demand
+# Union On-Demand Compute
 
-> [!NOTE] Invitation only
-> Union On-Demand is in beta and available by invitation. Union.ai contacts the organizations it
-> invites.
+> [!NOTE] Early access
+> Union On-Demand Compute is in early access. [Request access or share your GPU capacity needs](https://union.ai/on-demand?utm_source=docs#request-access)
+> to get the queue enabled for your organization.
 
-Union On-Demand gives your runs GPUs and CPUs that Union.ai provisions, operates, and bills by the
+Union On-Demand Compute gives your runs GPUs and CPUs that Union.ai provisions, operates, and bills by the
 minute. There is no cluster to run and no capacity commitment. Send a run to the `union-ondemand`
 queue:
 
@@ -26,21 +26,40 @@ errors, and the image build.
 
 ## When to use it
 
-During the beta, use Union On-Demand for work that is not business-critical and does not involve
+During early access, use Union On-Demand Compute for work that is not business-critical and does not involve
 sensitive IP or data. For critical, IP-sensitive, or data-sensitive workloads, use your own data
-plane.
+plane (Union-Managed, Self-Managed, or Self-Hosted).
 
 | Your situation | Use |
 |---|---|
-| Short GPU bursts: evaluations, fine-tuning, batch inference, backfills | Union On-Demand |
-| Burst beyond your own clusters, or waiting on cloud quota | Union On-Demand, next to your data plane |
-| You want GPUs without signing a capacity contract first | Union On-Demand |
-| Steady, around-the-clock GPU work | Reserved capacity (whole nodes, 12-month term, 20% below on-demand rates) |
-| Workloads that must stay inside your own cloud account | Your own data plane |
+| Short, on-demand GPU jobs: evaluations, fine-tuning, batch inference, backfills | Union On-Demand Compute |
+| Overflow beyond your own clusters, or waiting on cloud quota | Union On-Demand Compute, alongside your own data plane |
+| You want GPUs without signing a capacity contract first | Union On-Demand Compute |
+| Steady GPU usage, committed monthly spend, or dedicated single-tenant nodes | [Share your capacity needs](https://union.ai/on-demand?utm_source=docs#request-access) or contact your account team — we are scoping committed pool usage and dedicated capacity based on demand |
+| Workloads that must stay inside your own cloud account or require SOC 2 / HIPAA today | Union-Managed, Self-Managed, or Self-Hosted |
+
+## How it fits with other Union deployments
+
+Union On-Demand Compute runs inside your existing Union organization. During early access, enable it alongside a **Union-Managed** or **Self-Managed** data plane in the same control plane for pay-as-you-go or overflow batch workloads.
+
+When used alongside your own clusters:
+
+- Runs sent to `union-ondemand` execute entirely on Union-operated compute and read/write to the object store bucket configured for On-Demand Compute.
+- Runs sent to your own queues stay completely inside your cloud account and VPC.
+- A single run cannot span `union-ondemand` and another queue.
+
+| | Union On-Demand Compute | Union-Managed | Self-Managed | Self-Hosted |
+|---|---|---|---|---|
+| **Who operates compute** | Union.ai | Union.ai in your cloud account | You (any Kubernetes) | You (control plane and data plane) |
+| **Machine isolation** | Shared machines, gVisor sandbox per task | Dedicated to your organization | Dedicated to your organization | Dedicated to your organization |
+| **Where data lives** | Object store bucket you own | Your cloud account and VPC | Your cloud or on-prem environment | Your environment |
+| **Workloads supported** | Batch tasks (single-node up to 8 GPUs) | Batch, multi-node, Apps, serving, volumes | Batch, multi-node, Apps, serving, volumes | Batch, multi-node, Apps, serving, volumes |
+| **Setup** | Connect a bucket in the console | Automated Union setup in your cloud | Helm install on your Kubernetes cluster | Helm install of full platform |
+| **Compliance (current)** | Early access (not covered by SOC 2 or HIPAA BAA) | Union enterprise security and compliance | Union control plane + your data plane controls | Full customer residency |
 
 ## How it works
 
-Union On-Demand is a queue, `union-ondemand`, that your control plane schedules onto like any other
+Union On-Demand Compute is backed by the `union-ondemand` queue, which your control plane schedules onto like any other
 [queue](./queues). Union.ai operates the compute behind it. The data your tasks read and write
 lives in a bucket you own.
 
@@ -55,10 +74,10 @@ lives in a bucket you own.
 
 ### Concepts
 
-| Concept | What it means on Union On-Demand |
+| Concept | What it means on Union On-Demand Compute |
 |---|---|
 | Queue | `union-ondemand` appears in your organization's queue list once enabled. The queue page shows runs and actions completed per day and the CPU, memory, and GPU minutes used. |
-| Whole runs | An entire run executes on Union On-Demand. A run that starts on `union-ondemand` keeps all its child actions there, and a run on one of your own queues cannot place children on it. Inside an On-Demand run, CPU and GPU tasks can call each other. |
+| Whole runs | An entire run executes on Union On-Demand Compute. A run that starts on `union-ondemand` keeps all its child actions there, and a run on one of your own queues cannot place children on it. Inside an On-Demand run, CPU and GPU tasks can call each other. |
 | Your bucket | One object store bucket you own holds run metadata (inputs, outputs, run context, reports) and raw data (files, directories, dataframes). If Union.ai cannot reach your bucket, runs fail with a retryable error. They are never served from storage that Union.ai owns. |
 | Images | Built by the remote image builder. Local image builds are not supported. |
 | Sandboxed tasks | Every task, CPU or GPU, runs in a gVisor sandbox. CPU tasks run as Kubernetes pods in a namespace used only by your organization. GPU tasks run as sandboxed containers on the GPU provider's machines. |
@@ -66,15 +85,15 @@ lives in a bucket you own.
 
 ## Prerequisites
 
-- An invitation to Union On-Demand.
+- Early access enabled for your organization ([request access](https://union.ai/on-demand?utm_source=docs#request-access)).
 - An organization admin who can manage clusters and secrets.
 - An S3-compatible bucket you own, and an access key scoped to it. Use a bucket that only Union
-  On-Demand uses.
+  On-Demand Compute uses.
 - `flyte` 2.13.6 or later, so that `get_logs` returns logs for GPU tasks.
 
 > [!WARNING] Egress charges
 > On-Demand compute may run in a different cloud or region from your bucket. If your storage
-> provider charges egress, it bills you for every read from Union On-Demand. Cloudflare R2 and
+> provider charges egress, it bills you for every read from Union On-Demand Compute. Cloudflare R2 and
 > Tigris do not charge egress fees.
 
 ## Enable the queue
@@ -98,7 +117,7 @@ Enable the queue once per organization.
 The `union-ondemand` queue appears in your queue list, usually within seconds and within 10 minutes
 at most.
 
-## Run on Union On-Demand
+## Run on Union On-Demand Compute
 
 Set the queue on the run context:
 
@@ -128,8 +147,8 @@ default queue for an organization, domain, or project in **Default Settings**. S
 
 Build images with the remote image builder (`image_builder="remote"`).
 
-A project that uses Union On-Demand offers only `union-ondemand` in the launch form, because a run
-cannot mix Union On-Demand with your other queues.
+A project that uses Union On-Demand Compute offers only `union-ondemand` in the launch form, because a run
+cannot mix Union On-Demand Compute with your other queues.
 
 ### Watch the run
 
@@ -155,9 +174,9 @@ For rates and the GPU types offered, contact your Union.ai account team.
   when it ends.
 - **No charge for start-up, idle time, or teardown.** Provisioning machines, pulling images, and
   shutting down are not billed.
-- **Billed on what you request.** A CPU task is billed for the vCPUs and memory it requests, for as
-  long as it runs. A GPU task is billed for GPU time only. Its CPU and memory are included in the
-  GPU rate.
+- **Billed on what you request or use, whichever is higher.** Tasks are billed for the vCPUs and
+  memory they request or use while running; GPU tasks are billed for GPU time along with their
+  vCPU and memory.
 - **Image builds are billed as vCPU time.** A build is billed for its build time multiplied by the
   builder's 16 vCPUs, at the vCPU rate.
 - **Local disk included.** Each action gets up to 200 GB of scratch disk at no extra charge.
@@ -169,26 +188,34 @@ appear on your Union.ai invoice.
 
 ## Limits
 
-Union On-Demand runs batch work only.
+Union On-Demand Compute runs batch work only.
 
 | Supported | Not supported |
 |---|---|
-| Batch work: training, fine-tuning, evaluations, batch inference, backfills | Apps and model serving |
-| CPU-only and GPU tasks, and runs that mix them | Mixing Union On-Demand and your own queues in one run |
-| Up to 8 GPUs of one type in a task | Multi-node or interconnected GPU jobs: Ray, Spark, MPI |
+| Batch work: training, fine-tuning, evaluations, batch inference, backfills | Apps and online model serving (on the shared pool) |
+| CPU-only and GPU tasks, and runs that mix them | Mixing Union On-Demand Compute and your own queues in one run |
+| Up to 8 GPUs of one type in a task (for example, an 8×H100 task gets up to 64 vCPUs and 320 GiB of memory) | Multi-node or interconnected GPU jobs on the shared pool (Ray, Spark, MPI, InfiniBand) |
 | Images from the remote image builder | Local image builds |
 | Data through your bucket, plus scratch space that is removed when the task ends | Persistent volumes |
 | | Named pod templates, and pod settings that reach outside the task: host paths and host namespaces, node selectors, tolerations, init containers, security contexts, service accounts, and secret volumes |
 | | Reusable containers |
 | | Confidential computing and machines dedicated to one customer |
 
+*Need online serving / Union Apps or multi-node distributed training on Union-operated compute? [Share your requirements](https://union.ai/on-demand?utm_source=docs#request-access)—we are expanding capacity and scoping reserved/dedicated options for these workloads.*
+
 ### Capacity and regions
 
-- Capacity is best effort. A task that cannot be placed waits in the queue until capacity is free.
+- **Available GPU types:** NVIDIA T4, L4, RTX PRO 6000, and H100 are available in early access.
+  If you need L40S, H200, B200, or committed/dedicated capacity,
+  [share your requirements](https://union.ai/on-demand?utm_source=docs#request-access).
+- Capacity is best effort, with no SLA or guarantee on GPU availability during early access. A task
+  that cannot be placed waits in the queue until capacity is free. If you need guaranteed capacity,
+  contact your Union.ai account team to scope committed or dedicated options.
 - The number of GPUs of each type running at once is capped across all organizations.
 - A task runs until its timeout, or for 24 hours if it sets none.
 - CPU tasks run in AWS US East (Ohio), `us-east-2`. GPU tasks run wherever the GPU provider has
-  capacity, in a cloud and region it chooses. Region pinning is not available.
+  capacity, in a cloud and region it chooses (including outside the US, such as Europe or Asia).
+  Region pinning is not available today.
 
 ### What is kept after a task ends
 
@@ -198,12 +225,13 @@ days.
 
 ## Security model
 
-Union On-Demand is multi-tenant. Machines are shared between customers, and every task, CPU or
-GPU, is isolated in its own gVisor sandbox that is removed when the task ends. Your data stays in
-a bucket you own. Union.ai operates the service and holds the access keys you provide.
+Union On-Demand Compute is multi-tenant. Machines are shared between customers, and every task, CPU or
+GPU, is isolated in its own gVisor sandbox that is removed when the task ends. Your data is stored in
+a bucket you own—never in Union-owned storage—and is processed on machines Union.ai operates while
+your tasks run. Union.ai operates the service and holds the access keys you provide.
 
-If your security policy requires machines that no other customer uses, run on your own data plane.
-The rest of the platform works the same way there.
+If your security policy requires machines that no other customer uses, run on your own data plane
+(Union-Managed, Self-Managed, or Self-Hosted). The rest of the platform works the same way there.
 
 ### Isolation from other customers
 
@@ -233,7 +261,7 @@ Run data is written to an object store bucket you own:
 - **Metadata:** inputs, outputs, run context, and reports.
 - **Raw data:** files, directories, and dataframes.
 
-A run on Union On-Demand always uses your configured bucket and path. Union.ai does not copy your
+A run on Union On-Demand Compute always uses your configured bucket and path. Union.ai does not copy your
 data into storage it owns. Run records in your control plane (names, status, timings, errors) are
 kept as they are for any run.
 
@@ -242,10 +270,10 @@ encryption at rest in your bucket.
 
 ### Your bucket and access keys
 
-To read and write your bucket, Union On-Demand needs access keys that you create and give to
+To read and write your bucket, Union On-Demand Compute needs access keys that you create and give to
 Union.ai.
 
-- **Use a separate bucket.** Use a bucket that only Union On-Demand uses, with keys scoped to that
+- **Use a separate bucket.** Use a bucket that only Union On-Demand Compute uses, with keys scoped to that
   bucket alone. Keep data that On-Demand runs should not touch in a different bucket.
 - **Keys are validated.** Union.ai checks that the keys can read, write, and delete a test object
   before it enables the queue. Only HTTPS endpoints are accepted.
@@ -255,7 +283,7 @@ Union.ai.
   endpoint.
 - **Keys are available to your tasks.** The keys are passed to your tasks as standard environment
   variables, so your code and libraries such as `boto3` and `s3fs` can use your bucket directly.
-  Any code you run on Union On-Demand, including third-party packages, can use them.
+  Any code you run on Union On-Demand Compute, including third-party packages, can use them.
 - **Rotation.** You can rotate the keys at any time. Tasks that start after the rotation receive
   the new keys.
 
@@ -263,7 +291,7 @@ Union.ai.
 
 Tasks report progress, start child actions, and read run metadata by calling your control plane.
 They authenticate with credentials that Union.ai manages for your organization's use of Union
-On-Demand. These credentials are never shown to you or to anyone outside Union.ai's services, and
+On-Demand Compute. These credentials are never shown to you or to anyone outside Union.ai's services, and
 they act only within your organization.
 
 ### What you are trusting Union.ai with
@@ -300,9 +328,10 @@ entered.
 
 ### Compliance
 
-During the beta, Union On-Demand is not covered by Union.ai's SOC 2 report, HIPAA commitments, or
+During early access, Union On-Demand Compute is not covered by Union.ai's SOC 2 report, HIPAA commitments, or
 business associate agreements (BAAs). Do not run regulated data or protected health information on
-Union On-Demand.
+Union On-Demand Compute. Use Union-Managed or Self-Managed for regulated workloads today; expanded
+compliance and region controls for Union On-Demand Compute are on our roadmap.
 
 ### Shared responsibility
 
@@ -315,7 +344,7 @@ Union On-Demand.
 | The bucket, its access policy, its encryption, and its egress charges | You |
 | Creating, scoping, and rotating the access keys you give Union.ai | You |
 | The code and dependencies you run | You |
-| Who in your organization can launch runs on Union On-Demand | You |
+| Who in your organization can launch runs on Union On-Demand Compute | You |
 
 ## Troubleshooting
 
@@ -326,11 +355,12 @@ Union On-Demand.
 | `AccessDenied` or `NoSuchBucket` during validation | The key or bucket name is wrong, or the key lacks read, write, or delete on the bucket. |
 | `endpoint ... not allowed` | Private and internal endpoints are refused. Use a public HTTPS endpoint. |
 | Runs fail with `organization storage unavailable` | Union.ai cannot reach your bucket with the stored key. Check the key and bucket, then retry. |
-| `accelerator "<x>" is not available on this queue` | Union On-Demand does not offer that GPU type. Ask your Union.ai account team which types are available. |
-| Task rejected with `violates PodSecurity baseline` | The task asks for host access or added privileges, which Union On-Demand does not allow. |
+| `accelerator "<x>" is not available on this queue` | Union On-Demand Compute does not offer that GPU type. Ask your Union.ai account team which types are available. |
+| Task rejected with `violates PodSecurity baseline` | The task asks for host access or added privileges, which Union On-Demand Compute does not allow. |
 
 ## Related pages
 
+- [Request access or share GPU capacity needs](https://union.ai/on-demand?utm_source=docs#request-access)
 - [Queues](../tasks/task-configuration/queues): target a queue from task code.
 - [Managing queues](./queues): create and manage your own queues.
 - [Container images](../tasks/task-configuration/container-images): build images with the remote
