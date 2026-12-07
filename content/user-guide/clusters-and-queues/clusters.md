@@ -183,6 +183,14 @@ clusters; `flyte get cluster --deleted` or `Cluster.listall(deleted=True)`
 lists them instead, which is how you find one to undelete. A `deleting` cluster
 is still live and appears in the normal listing.
 
+To see which data plane version a cluster runs, go to **Settings → Clusters** in
+the console. The **Version** column shows the cluster's chart version, or its
+operator version when the chart doesn't report a release version. Where the
+cluster reports more than one of its chart, operator, and Kubernetes versions,
+hover over or focus the version to see them. The
+control plane version is under **Help → System** in the console's navigation
+sidebar.
+
 ## Cluster lifecycle
 
 A cluster is in one of five lifecycle states. The `drain`, `activate`, `delete`,
