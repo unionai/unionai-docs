@@ -103,7 +103,7 @@ A run can be recovered only while your organization's retention still shows it, 
 90 days after it ended. Once a run is past your organization's retention (30 days on the Team
 plan), it is hidden, and `flyte rerun --recover` reports it as not found. If your retention is
 longer than 90 days, recovering from a run that ended more than 90 days ago is refused with
-`FAILED_PRECONDITION`.
+`FAILED_PRECONDITION`. Forking a finished run has the same limits.
 
 {{< /markdown >}}
 {{< /variant >}}
