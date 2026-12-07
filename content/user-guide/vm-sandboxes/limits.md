@@ -42,29 +42,6 @@ These are not available:
 
 A session goes to one of the microVM nodes in your cluster. When every node is full, the session waits in the queue until a node has room. If it isn't ready within `ready_timeout`, it fails with a `SandboxSessionError`.
 
-On older microVM nodes, a full node refuses the session instead, and the session ends with a `SandboxSessionError` whose message says it was refused, about 15 seconds after it was requested. Another node may have room. If your sessions are refused this way, retry a refused session a few times:
-
-```python
-import asyncio
-import contextlib
-
-from flyteplugins.union import sandbox
-
-
-@contextlib.asynccontextmanager
-async def open_session(env: sandbox.SandboxEnvironment, name: str, tries: int = 6, **kwargs):
-    async with contextlib.AsyncExitStack() as stack:
-        for attempt in range(tries):
-            try:
-                sb = await stack.enter_async_context(env.session(name, **kwargs))
-                break
-            except sandbox.SandboxSessionError as e:
-                if "refused" not in str(e) or attempt == tries - 1:
-                    raise
-                await asyncio.sleep(2)
-        yield sb
-```
-
 Ask your Union.ai solutions team to size your microVM node pool for your peak number of concurrent sessions.
 
 ## Errors
