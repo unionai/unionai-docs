@@ -8,7 +8,7 @@ variants: -flyte +union
 
 # Connect your cluster
 
-You have an organization and the cloud resources your data plane runs on. Now connect your cluster to Union.ai, and Union.ai installs the data plane into it. Your code, data and credentials stay in your cloud account.
+You have an organization and the cloud resources your data plane runs on. Now connect your cluster to Union.ai, and Union.ai installs the data plane into it. Your code, data and credentials stay in your own infrastructure.
 
 **Nothing dials in.** You install an agent into your cluster, and the agent connects out to Union.ai. You do not open a port, expose an endpoint, or hand over cluster credentials.
 
@@ -73,7 +73,7 @@ No secret needs to exist in Secrets Manager yet. The data plane creates and mana
 {{< tab "Other" >}}
 {{< markdown >}}
 
-The **Other** provider is in early access and is not turned on for every organization.
+The **Other** provider is in early access and is not turned on for every organization. Where it isn't, its tile shows **Coming soon**.
 
 | Field | Value |
 |---|---|
@@ -149,7 +149,7 @@ When the pool is created, the dialog moves straight on to **Register a cluster**
 | **Namespace** | Leave it empty to use `union`, or enter the namespace the data plane should install into. |
 | **Object store credentials secret name** | The name of the Kubernetes Secret that holds the object store's access key pair, for example `storage-credentials` |
 
-Before you install the agent, create that Secret in the namespace, with the keys `access_key_id` and `secret_key`. The form shows a command for it under **Copy secret command**. Only the Secret's name is sent to Union.ai. To deliver the Secret from a secret manager instead, see [Deliver the storage credentials](./other#deliver-the-storage-credentials).
+Before you install the agent, create that Secret in the namespace, with the keys `access_key_id` and `secret_key`. The form shows the command below the field, with a button to copy it. Only the Secret's name and namespace are sent to Union.ai. To deliver the Secret from a secret manager instead, see [Deliver the storage credentials](./other#deliver-the-storage-credentials).
 
 {{< /markdown >}}
 {{< /tab >}}

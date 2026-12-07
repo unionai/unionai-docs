@@ -22,7 +22,7 @@ To make this work, setup puts resources in two places: cloud resources you creat
 | Workload identity | IAM roles, GCP service accounts or Azure managed identities | Gives Union.ai's services and your tasks access to the bucket, registry and secrets, with no long-lived keys. |
 | Secret store | Secrets Manager, Secret Manager or Key Vault | Holds your task secrets and the key Union.ai's services use to authenticate. |
 
-The provisioning page for [AWS](./aws/_index), [GCP](./gcp/_index) or [Azure](./azure/_index) creates these and lists the billable resources among them.
+The provisioning page for [AWS](./aws/_index), [GCP](./gcp/_index) or [Azure](./azure/_index) creates these and lists the billable resources among them. With the **Other** provider, there is no workload identity or cloud secret store: an access key pair in a Kubernetes Secret gives access to the bucket, and task secrets are Kubernetes Secrets. See [Prepare other infrastructure](./other).
 
 ## Services Union.ai installs
 

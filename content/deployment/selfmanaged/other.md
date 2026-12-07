@@ -9,7 +9,7 @@ variants: -flyte +union
 # Prepare other infrastructure
 
 > [!NOTE] Early access
-> The **Other** provider in **Connect your cluster** is in early access and is not turned on for every organization. To use it, talk to your Union.ai solutions team.
+> The **Other** provider in **Connect your cluster** is in early access and is not turned on for every organization. Where it isn't, the **Other** tile shows **Coming soon**. To use it, talk to your Union.ai solutions team.
 
 Use this page when your data plane doesn't run on a single cloud's services: an on-premises cluster, a Kubernetes distribution such as OpenShift, or a cluster on one provider with storage on another. It tells you what the **Other** forms in [Connect your cluster](./connect-a-cluster) ask for, and where to find those values in common systems.
 
@@ -23,13 +23,13 @@ With **Other**, there is no cloud account for those identities to come from. You
 |---|---|---|
 | Kubernetes cluster | EKS, GKE, or AKS | Any cluster that meets the [cluster requirements](./infrastructure-recommendations/generic#kubernetes-cluster), on-premises or at any provider |
 | Object storage | S3, Cloud Storage, or Blob Storage | Any S3-compatible store, such as Ceph, MinIO, Cloudflare R2, or Amazon S3 |
-| Access to object storage | Workload identity | An access key pair in a Kubernetes Secret you create. Union.ai receives only the Secret's name. |
+| Access to object storage | Workload identity | An access key pair in a Kubernetes Secret you create. Union.ai receives only the Secret's name and namespace. |
 | Runtime secrets | Secrets Manager, Secret Manager, or Key Vault | Kubernetes Secrets in the cluster. The form doesn't ask for a secret store. |
 | Image registry | ECR, Artifact Registry, or ACR | Any registry, given as a host and repository. Optional. |
 
 Record each component's provider on its own. A cluster on GCP doesn't mean its storage is on GCP.
 
-The forms take only the values below. If your setup needs something they have no field for, such as registry credentials, a private certificate authority, or path-style addressing for your object store, collect it in the [inventory for your solutions team](#inventory-for-your-solutions-team) and give it to them before you connect the cluster.
+The forms take only the values below. If your setup needs something they have no field for, such as registry credentials or a private certificate authority, collect it in the [inventory for your solutions team](#inventory-for-your-solutions-team) and give it to them before you connect the cluster.
 
 ## What the forms ask for
 
@@ -38,7 +38,7 @@ The forms take only the values below. If your setup needs something they have no
 | Field | Value |
 |---|---|
 | **Object store** | The bucket, as `s3://<bucket-name>`. A key prefix after the bucket name is not supported. Union.ai keeps metadata and fast-registration uploads in this one bucket. |
-| **Object store endpoint** | The URL of the store's S3-compatible API, as the cluster reaches it, with its scheme: `https://` or `http://`. Plain `http://` is fine for a store inside the cluster, for example `http://minio.minio.svc.cluster.local:9000`. |
+| **Object store endpoint** | The URL of the store's S3-compatible API, as the cluster reaches it, with its scheme: `https://` or `http://`. Plain `http://` is fine for a store inside the cluster, for example `http://minio.minio.svc.cluster.local:9000`. The data plane always sends path-style requests (`<endpoint>/<bucket>/<key>`), so the store must accept them. |
 | **Image registry** | Optional. The registry host and repository that built images are pushed to and pulled from, without a scheme, for example `registry.internal:5000/union`. |
 
 **Register a cluster**, for a pool created with **Other**:
@@ -48,17 +48,17 @@ The forms take only the values below. If your setup needs something they have no
 | **Namespace** | The namespace the data plane installs into. Leave it empty to use `union`. |
 | **Object store credentials secret name** | The name of a Kubernetes Secret in that namespace that holds the store's access key pair, for example `storage-credentials`. |
 
-The Secret must exist before you install the agent. It needs exactly two keys, `access_key_id` and `secret_key`. The form shows a command that creates it:
+The Secret must exist before you install the agent. It needs the keys `access_key_id` and `secret_key`. The form shows a command that creates it:
 
 ```bash
 kubectl create namespace union --dry-run=client -o yaml | kubectl apply -f -
-kubectl create secret generic storage-credentials \
+kubectl create secret generic 'storage-credentials' \
   --namespace union \
   --from-literal=access_key_id=<your-access-key> \
   --from-literal=secret_key=<your-secret-key>
 ```
 
-Replace `<your-access-key>` and `<your-secret-key>` with a key pair that can read and write the bucket. The key pair stays in your cluster. If your credentials live in a secret manager, deliver the Secret from there instead. See [Deliver the storage credentials](#deliver-the-storage-credentials).
+The form fills in the namespace and Secret name you entered. Replace `<your-access-key>` and `<your-secret-key>` with a key pair that can read and write the bucket. The key pair stays in your cluster. If your credentials live in a secret manager, deliver the Secret from there instead. See [Deliver the storage credentials](#deliver-the-storage-credentials).
 
 ## Find the object storage values
 
@@ -78,7 +78,12 @@ kubectl -n <obc-namespace> get configmap <obc-name> \
 
 - Use `BUCKET_NAME`, not the claim's name, in **Object store**. Rook can generate a bucket name that differs from the claim.
 - Build **Object store endpoint** from `BUCKET_HOST` and `BUCKET_PORT`. Ask your storage administrator whether the gateway serves `http` or `https`.
-- The OBC's Secret, which has the same name as the claim, holds the key pair under `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Union.ai doesn't read those keys. Copy the values into the Secret described above, under `access_key_id` and `secret_key`.
+- The OBC's Secret, which has the same name as the claim, holds the key pair under `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Union.ai doesn't read those keys. Copy the values into the Secret described above, under `access_key_id` and `secret_key`. They are base64-encoded in the claim's Secret, so decode them first:
+
+```bash
+kubectl -n <obc-namespace> get secret <obc-name> -o jsonpath='{.data.AWS_ACCESS_KEY_ID}' | base64 --decode
+kubectl -n <obc-namespace> get secret <obc-name> -o jsonpath='{.data.AWS_SECRET_ACCESS_KEY}' | base64 --decode
+```
 
 If the bucket wasn't created through an OBC, ask the storage administrator for the bucket name, the RGW endpoint, and a key pair. See the [Rook object storage documentation](https://rook.io/docs/rook/latest/Storage-Configuration/Object-Storage-RGW/object-storage/).
 
@@ -127,7 +132,9 @@ spec:
         property: secret_key
 ```
 
-Replace `<your-secret-store>` with the `SecretStore` or `ClusterSecretStore` that connects to your secret manager. If it's a namespaced `SecretStore`, set `kind: SecretStore` and create it in the `union` namespace. Replace `<path-to-the-key-pair>` with the secret's path in your secret manager. For Vault's KV version 2 engine, that's the logical path under the mount, such as `union/storage`, not the API path `kv/data/union/storage`.
+The examples here use the `union` namespace. If you entered a different namespace in the form, use that one.
+
+Replace `<your-secret-store>` with the `SecretStore` or `ClusterSecretStore` that connects to your secret manager. If it's a namespaced `SecretStore`, set `kind: SecretStore` and create it in the data plane's namespace. Replace `<path-to-the-key-pair>` with the secret's path in your secret manager. For Vault's KV version 2 engine, that's the logical path under the mount, such as `union/storage`, not the API path `kv/data/union/storage`.
 
 Check that the Secret exists before you install the agent:
 
@@ -150,7 +157,7 @@ metadata:
 type: Opaque
 ```
 
-The source Secret needs the annotations `reflector.v1.k8s.emberstack.com/reflection-allowed: "true"` and `reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "union"`. Reflector copies keys as they are, so the source must already use the key names Union.ai reads.
+The source Secret needs the annotations `reflector.v1.k8s.emberstack.com/reflection-allowed: "true"` and `reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "union"`, with the data plane's namespace in place of `union` if it differs. Reflector copies keys as they are, so the source must already use the key names Union.ai reads.
 
 ## Find the image registry value
 
@@ -166,20 +173,20 @@ A remote repository is a cache and can't take pushes. A virtual repository takes
 
 ## Red Hat OpenShift
 
-The data plane's image builder and app serving need OpenShift-specific settings, and OpenShift's Security Context Constraints apply to the pods Union.ai installs. Tell your solutions team the cluster runs OpenShift, and give them its version:
+The data plane's image builder and app serving need OpenShift-specific settings, and OpenShift's Security Context Constraints apply to the pods Union.ai installs. Tell your solutions team the cluster runs OpenShift, and give them its version, the **Server Version** line of:
 
 ```bash
-oc get clusterversion version -o jsonpath='{.status.desired.version}{"\n"}'
+oc version
 ```
 
 ## Inventory for your solutions team
 
-Complete one inventory for each cluster. Give references to credentials, such as a Secret's name or a path in your secret manager, never the credentials themselves. Send passwords, tokens, and access keys only through your approved secure channel. If a resource doesn't exist yet, write down the name it will have and mark it as pending.
+Complete one inventory for each cluster. Give references to credentials, such as a Secret's name or a path in your secret manager, never the credentials themselves. If a resource doesn't exist yet, write down the name it will have and mark it as pending.
 
 | Component | Provider | What to record |
 |---|---|---|
 | Kubernetes | OpenShift, GKE, or another distribution | Distribution and version, and the namespace for the data plane |
-| Object storage | Ceph, R2, S3, or another store | Bucket name, endpoint, the name of the credentials Secret, and whether the store needs path-style addressing |
+| Object storage | Ceph, R2, S3, or another store | Bucket name, endpoint, and the name of the credentials Secret |
 | Credentials delivery | `kubectl`, External Secrets Operator, Reflector, or another tool | Where the key pair comes from, and who keeps the Secret in sync |
 | Image registry | Artifactory or another registry | Host and repository, which repository accepts pushes, how nodes authenticate to pull, and any private certificate authority |
 | Single sign-on | Okta, Microsoft Entra ID, Ping Identity, JumpCloud, or another provider | The provider and protocol, SAML or OIDC. See [Single sign-on setup](../byoc/single-sign-on-setup/_index). |

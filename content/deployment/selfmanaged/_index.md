@@ -27,7 +27,7 @@ Each provider's page has a **Legacy steps** page under it: the earlier instructi
 
 ## Other providers: set up with Helm
 
-The UI flow covers AWS, GCP, and Azure, and other Kubernetes clusters in early access. On OCI, CoreWeave, Crusoe, and Nebius, and on generic Kubernetes (on-premises or any other environment), you provision the infrastructure and install the data plane with Helm yourself. Existing AWS, GCP, and Azure deployments that were set up with Helm follow this path too:
+The UI flow covers AWS, GCP, and Azure, and, where the **Other** provider is turned on, any other Kubernetes cluster. Otherwise, on OCI, CoreWeave, Crusoe, and Nebius, and on generic Kubernetes (on-premises or any other environment), you provision the infrastructure and install the data plane with Helm yourself. Existing AWS, GCP, and Azure deployments that were set up with Helm follow this path too:
 
 1. Read [Architecture](../../user-guide/get-started/core-concepts/architecture) to understand the control plane, the data plane, and the Union.ai operator.
 2. Review the [infrastructure recommendations](./infrastructure-recommendations/_index) for the sizing model, networking and IP planning, identity, and the [scaling constraints](./infrastructure-recommendations/scaling-constraints) to plan around.
