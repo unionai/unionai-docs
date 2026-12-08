@@ -8,7 +8,7 @@ variants: -flyte +union
 
 # Deploy the data plane on Red Hat OpenShift
 
-On Red Hat OpenShift, you install the data plane with Helm, following [Deploy the data plane](./_index), and add the chart's OpenShift overlay, `values.openshift.yaml`, on top of your provider's values file.
+On Red Hat OpenShift, you install the data plane with Helm, following [Deploy the data plane](./_index), and add the chart's OpenShift overlay, `values.openshift.yaml`, on top of your provider's values file. To connect an OpenShift cluster from the Union.ai UI instead, where the **Other** provider is turned on (early access), see [Red Hat OpenShift](../other#red-hat-openshift) on Prepare other infrastructure.
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ On Red Hat OpenShift, you install the data plane with Helm, following [Deploy th
 
 Follow [Deploy the data plane](./_index), with two changes:
 
-1. In step 4, download `values.openshift.yaml` from the same location as your provider's values file, as well as that file.
+1. In step 4, download `values.openshift.yaml` along with your provider's values file, from the same location.
 2. In step 5, pass `-f values.openshift.yaml` after `-f <VALUES_FILE>`. Helm applies values files in order, so the overlay must come after your provider's file.
 
 ## What the overlay changes
