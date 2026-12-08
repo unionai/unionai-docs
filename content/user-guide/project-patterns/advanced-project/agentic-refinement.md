@@ -95,17 +95,26 @@ for i in range(max_iterations):
 ### Why use flyte.group?
 
 Groups provide hierarchical organization in the Flyte UI. Since critique and
-revise are traced functions (not separate tasks), groups help organize them:
+revise are traced functions (not separate tasks), groups help organize them.
+`generate_initial_draft`, `critique_content`, and `revise_content` each call
+`call_llm`, which is also traced. It is recorded in the same group as the
+function that called it, not under it, so in the UI it appears next to that
+function:
 
 ```
 refine_report
 ├── generate_initial_draft (traced)
+├── call_llm (traced)
 ├── refinement_1
 │   ├── critique_content (traced)
-│   └── revise_content (traced)
+│   ├── call_llm (traced)
+│   ├── revise_content (traced)
+│   └── call_llm (traced)
 ├── refinement_2
 │   ├── critique_content (traced)
-│   └── revise_content (traced)
+│   ├── call_llm (traced)
+│   ├── revise_content (traced)
+│   └── call_llm (traced)
 └── [returns refined report]
 ```
 
