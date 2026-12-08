@@ -28,7 +28,7 @@ errors, and the image build.
 
 During early access, use Union On-Demand Compute for work that is not business-critical and does not involve
 sensitive IP or data. For critical, IP-sensitive, or data-sensitive workloads, use your own data
-plane (Union-Managed, Self-Managed, or Self-Hosted).
+plane (Union-Managed or Self-Managed).
 
 | Your situation | Use |
 |---|---|
@@ -36,7 +36,7 @@ plane (Union-Managed, Self-Managed, or Self-Hosted).
 | Overflow beyond your own clusters, or waiting on cloud quota | Union On-Demand Compute, alongside your own data plane |
 | You want GPUs without signing a capacity contract first | Union On-Demand Compute |
 | Steady GPU usage, committed monthly spend, or dedicated single-tenant nodes | [Share your capacity needs](https://union.ai/on-demand?utm_source=docs#request-access) or contact your account team. Union.ai is scoping committed pool usage and dedicated capacity based on demand. |
-| Workloads that must stay inside your own cloud account or require SOC 2 / HIPAA today | Union-Managed, Self-Managed, or Self-Hosted |
+| Workloads that must stay inside your own cloud account or require SOC 2 / HIPAA today | Union-Managed or Self-Managed |
 
 ## How it fits with other Union deployments
 
@@ -48,15 +48,15 @@ When used alongside your own clusters:
 - Runs sent to your own queues stay completely inside your cloud account and VPC.
 - A single run cannot span `union-ondemand` and another queue.
 
-| | Union On-Demand Compute | Union-Managed | Self-Managed | Self-Hosted |
-|---|---|---|---|---|
-| **Who operates compute** | Union.ai | Union.ai in your cloud account | You (any Kubernetes) | You (control plane and data plane) |
-| **Machine isolation** | Shared machines, gVisor sandbox per task | Dedicated to your organization | Dedicated to your organization | Dedicated to your organization |
-| **Where data lives** | Object store bucket you own | Your cloud account and VPC | Your cloud or on-prem environment | Your environment |
-| **Secrets and logs** | Stored by Union.ai. See [Data security](#data-security). | In your data plane | In your data plane | In your environment |
-| **Workloads supported** | Batch tasks (single-node up to 8 GPUs) | Batch, multi-node, Apps, serving, volumes | Batch, multi-node, Apps, serving, volumes | Batch, multi-node, Apps, serving, volumes |
-| **Setup** | Connect a bucket in the console | Automated Union setup in your cloud | Helm install on your Kubernetes cluster | Helm install of full platform |
-| **Compliance (current)** | Early access (not covered by SOC 2 or HIPAA BAA) | Union enterprise security and compliance | Union control plane + your data plane controls | Full customer residency |
+| | Union On-Demand Compute | Union-Managed | Self-Managed |
+|---|---|---|---|
+| **Who operates compute** | Union.ai | Union.ai in your cloud account | You (any Kubernetes) |
+| **Machine isolation** | Shared machines, gVisor sandbox per task | Dedicated to your organization | Dedicated to your organization |
+| **Where data lives** | Object store bucket you own | Your cloud account and VPC | Your cloud or on-prem environment |
+| **Secrets and logs** | Stored by Union.ai. See [Data security](#data-security). | In your data plane | In your data plane |
+| **Workloads supported** | Batch tasks (single-node up to 8 GPUs) | Batch, multi-node, Apps, serving, volumes | Batch, multi-node, Apps, serving, volumes |
+| **Setup** | Connect a bucket in the console | Automated Union setup in your cloud | Helm install on your Kubernetes cluster |
+| **Compliance (current)** | Early access (not covered by SOC 2 or HIPAA BAA) | Union enterprise security and compliance | Union control plane + your data plane controls |
 
 ## How it works
 
@@ -171,7 +171,7 @@ completed and the CPU, memory, and GPU minutes they used over the last 6 hours, 
 
 ## Billing
 
-For rates and the GPU types offered, contact your Union.ai account team.
+For rates, contact your Union.ai account team.
 
 - **Per minute, while your action runs.** Billing starts when the action starts running and stops
   when it ends.
@@ -202,6 +202,7 @@ Union On-Demand Compute runs batch work only.
 | On-demand GPU capacity | GPU tasks marked `interruptible`, which fail at scheduling |
 | Data through your bucket, plus scratch space that is removed when the task ends | Persistent volumes |
 | | Named pod templates, and pod settings that reach outside the task: host paths and host namespaces, node selectors, tolerations, init containers, security contexts, service accounts, and secret volumes |
+| | Sidecars or other extra containers in GPU tasks, which run a single container |
 | | Reusable containers |
 | | Confidential computing and machines dedicated to one customer |
 
@@ -209,8 +210,8 @@ Need online serving, Union Apps, or multi-node distributed training on Union-ope
 
 ### Capacity and regions
 
-- **Available GPU types:** NVIDIA RTX PRO 6000 and H100 are available in early access.
-  If you need T4, L4, L40S, H200, B200, or committed/dedicated capacity,
+- **Available GPU types:** In early access, the queue accepts tasks that request NVIDIA T4, L4,
+  L40S, RTX PRO 6000, or H100. If you need H200, B200, or committed/dedicated capacity,
   [share your requirements](https://union.ai/on-demand?utm_source=docs#request-access).
 - Capacity is best effort, with no SLA or guarantee on GPU availability during early access. A task
   that cannot be placed waits in the queue until capacity is free. If a GPU task's sandbox gets no
@@ -237,7 +238,7 @@ a bucket you own, never in Union-owned storage, and is processed on machines Uni
 your tasks run. Union.ai operates the service and holds the access keys you provide.
 
 If your security policy requires machines that no other customer uses, run on your own data plane
-(Union-Managed, Self-Managed, or Self-Hosted). The rest of the platform works the same way there.
+(Union-Managed or Self-Managed). The rest of the platform works the same way there.
 
 ### Data security
 
@@ -379,7 +380,7 @@ compliance and region controls for Union On-Demand Compute are on the Union.ai r
 | `endpoint "<x>" is not https` or `endpoint "<x>" is not a public host` | Private and internal endpoints are refused. Use a public HTTPS endpoint. |
 | Runs fail with `the organization's object store is unavailable` | Union.ai cannot reach your bucket with the stored key. Check the key and bucket, then retry. |
 | A GPU attempt fails with `CreateSandboxFailed` | No GPU of that type was found in time. The attempt is retried. |
-| `accelerator "<x>" is not available on this queue` | Union On-Demand Compute does not offer that GPU type. Ask your Union.ai account team which types are available. |
+| `accelerator "<x>" is not available on this queue` | Union On-Demand Compute does not offer that GPU type. Use one of the [available GPU types](#capacity-and-regions). |
 | Task rejected with `violates PodSecurity "baseline:latest"` | The task asks for host access or added privileges, which Union On-Demand Compute does not allow. |
 
 ## Related pages
