@@ -105,7 +105,7 @@ For Amazon S3 used from outside AWS, the endpoint is the bucket's regional endpo
 
 The **Register a cluster** form gives a `kubectl create secret` command. If your organization keeps credentials in a secret manager, deliver the same Secret from there instead. What Union.ai reads is the same either way: a Secret with the name you enter in the form, in the data plane's namespace, with the keys `access_key_id` and `secret_key`.
 
-The data plane reads the Secret when its chart is rendered, at install and upgrade, not while it runs. If you change the Secret, for example when External Secrets Operator syncs a rotated key pair, the running services keep the old key pair until the data plane is next rendered. Before you rotate the key pair, ask your solutions team how to apply the new one, and keep the old one valid until it is applied.
+The data plane reads the Secret when its chart is rendered, at install and upgrade, not while it runs. If you change the Secret, for example when External Secrets Operator syncs a rotated key pair, the running services keep the old key pair until the data plane is next rendered. Before you rotate the key pair, ask your solutions team how to apply the new one, and keep the old one valid until it is applied and every task that started before then has finished.
 
 ### External Secrets Operator
 
