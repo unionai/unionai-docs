@@ -34,8 +34,9 @@ Union.ai then installs the data plane, including the Union.ai operator.
 The control plane re-runs the same provisioning to apply infrastructure changes, such as new instance types or new versions of platform components, so upgrades are handled for you.
 On Azure, Union.ai's provisioning can't assign roles, so a change that needs a new role assignment waits until you run the setup script again.
 
-Union.ai's platform services, such as the operator, run on the same autoscaled CPU node pool as your CPU tasks and apps.
-The size you choose in the wizard sets how far the node pools can grow: see **Cluster sizes** for [AWS](./data-plane-setup-on-aws#cluster-sizes), [GCP](./data-plane-setup-on-gcp#cluster-sizes), and [Azure](./data-plane-setup-on-azure#cluster-sizes). GPU node pools scale down to zero when no task needs them.
+On a data plane that the wizard creates, Union.ai's platform services, such as the operator, run on a separate system node pool. The image builder runs on a node pool of its own, and your tasks and apps run on their own CPU and GPU node pools.
+This layout is set when Union.ai builds the data plane. On an older data plane, whether built with the wizard or the [legacy setup](./legacy/_index), the platform services may run on the same autoscaled CPU node pool as your CPU tasks and apps.
+The size you choose in the wizard sets how far the node pools for your tasks and apps can grow: see **Cluster sizes** for [AWS](./data-plane-setup-on-aws#cluster-sizes), [GCP](./data-plane-setup-on-gcp#cluster-sizes), and [Azure](./data-plane-setup-on-azure#cluster-sizes). GPU node pools scale down to zero when no task needs them.
 
 ## Additional configuration
 
