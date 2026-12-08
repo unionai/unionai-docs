@@ -72,7 +72,7 @@ async def gate(candidate_uri: str, baseline_uri: str, cases: list[dict]) -> bool
 Three settings do most of the work:
 
 - `cache="auto"` on `score_one`. The baseline's scores are the same for every candidate you test against it, so after the first gate they come from the cache. `repeat` is an input, so each repeat is a separate sample rather than a cache hit on the first one.
-- `retries=3` on `score_one`, not on `gate`. A transient provider error retries one case. A retry on `gate` would re-run every case.
+- `retries=3` on `score_one`. A transient provider error retries that one case.
 - `flyte.map.aio` for the fan-out. Each case is its own action, so a failure at case 900 doesn't lose the first 899.
 
 The cache key is the task's code plus its inputs, so cached scores are only valid while `model_uri` names exactly one model. Pass an immutable identifier, such as a registry version or a provider's dated model snapshot, never an alias like `latest`. If anything else that affects scoring changes, such as a judge model or a dependency, add it as an input to `score_one` so both sides are rescored.

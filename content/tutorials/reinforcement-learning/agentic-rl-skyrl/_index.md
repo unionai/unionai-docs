@@ -17,7 +17,7 @@ Reinforcement learning (RL) for tool-using agents runs many multi-turn rollouts 
 
 This tutorial keeps [SkyRL](https://github.com/NovaSky-AI/SkyRL)'s training loop unchanged and moves the rollout tier onto Union.ai. A custom SkyRL generator dispatches each [Harbor](https://github.com/laude-institute/harbor) trial as a Flyte action, and each trial runs in its own Sandbox VM, a copy-on-write fork of a world disk built once. Every trial and every judge call is a recorded action with its inputs, outputs, and lineage. A failure costs a retry of that one action, and a finished action never runs again.
 
-We injected each of these failures and measured the recovery ([Durability, measured](#durability-measured)):
+The example injects each of these failures, and [Durability, measured](#durability-measured) gives what each one cost:
 
 - A trainer crash gets its finished trials back from Flyte's record; only the trials in flight run again.
 - A dead sandbox costs one trial retry, not the step: every killed sandbox's trial was retried, and none were lost.
@@ -118,7 +118,7 @@ Two classes change. `UnionTrialGenerator` is a SkyRL `GeneratorInterface` that s
 
 ## Durability, measured
 
-Each injection is an input to `train` or `smoke`, off by default, and fires once: sandbox and judge failures on an action's first attempt, trainer crashes once per run. [What we broke and what happened](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#what-we-broke-and-what-happened) has each one in detail.
+Each injection is an input to `train` or `smoke`, off by default, and fires once: sandbox and judge failures on an action's first attempt, trainer crashes once per run. [Failures in detail](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#what-we-broke-and-what-happened) has each one.
 
 | Failure injected | What happened | Measured |
 | --- | --- | --- |
@@ -139,7 +139,7 @@ In the run that retrains under the new rubric, the world builds and the first st
 
 ## Results
 
-After 20 steps, the held-out score rose from 0.37 to 0.46 over 128 trials, a small gain that isn't statistically significant at this size. The pitch here is durability, not training quality; [Results in detail](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#results-in-detail) has the per-task numbers.
+After 20 steps, the held-out score rose from 0.37 to 0.46 over 128 trials, a small gain that isn't statistically significant at this size. [Results in detail](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#results-in-detail) has the per-task numbers.
 
 ## The code
 

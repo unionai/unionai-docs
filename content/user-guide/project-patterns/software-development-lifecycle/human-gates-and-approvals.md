@@ -26,7 +26,7 @@ A Slack approval is a condition underneath. If nobody clicks the button in Slack
 
 {{< code file="/unionai-examples/v2/integrations/flyte-plugins/slack/slack_tasks.py" fragment=approval lang=python >}}
 
-The task posts Block Kit buttons and pauses the run. When someone clicks a button, the receiver signals the condition and replaces the buttons with a "decided by" line. The button's `value` carries the run, action, and condition names, so the receiver needs only one setting to answer:
+The task posts Block Kit buttons and pauses the run. When someone clicks a button, the receiver signals the condition and replaces the whole message, prompt included, with a "decided by" line. The button's `value` carries the run, action, and condition names, so the receiver needs only one setting to answer:
 
 {{< code file="/unionai-examples/v2/integrations/flyte-plugins/slack/slack_webhooks.py" fragment=app lang=python >}}
 

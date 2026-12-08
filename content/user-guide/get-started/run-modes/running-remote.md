@@ -127,7 +127,7 @@ task:
 {{< /variant >}}
 
 > [!NOTE]
-> The registry (`--registry`, the `image.registry` config entry, or the `FLYTE_IMAGE_REGISTRY` environment variable) sets where **locally-built** images are pushed. It applies whenever the builder is `local` or `local-podman`: always on Flyte OSS, and on Union if you opt out of remote builds. With `--builder remote` (the Union default) images are built on the cluster, so no registry is required, which is why the Union example above omits it. Setting the registry from config requires flyte 2.5.9 or later.
+> The registry (`--registry`, the `image.registry` config entry, or the `FLYTE_IMAGE_REGISTRY` environment variable) sets where **locally-built** images are pushed. It applies whenever the builder is `local` or `local-podman`: always on Flyte OSS, and on Union unless you set the builder to `remote`. The builder comes from `--builder`, the `image.builder` config entry, or the `FLYTE_IMAGE_BUILDER` environment variable, and defaults to `local` when none of them is set. With the `remote` builder, images are built on the cluster, so no registry is required, which is why the Union example above omits it. Setting the registry from config requires flyte 2.5.9 or later.
 
 {{< variant flyte >}}
 {{< markdown >}}
@@ -255,14 +255,15 @@ flyte -c my-config.yaml run hello.py main
 {{< dropdown title="Configuration precedence" icon="control_knobs" >}}
 {{< markdown >}}
 
-Without an explicit path, the SDK searches these locations in order:
+Without an explicit path, the SDK checks these locations in order:
 
 1. `./config.yaml`
 2. `./.flyte/config.yaml`
-3. `UCTL_CONFIG` environment variable
-4. `FLYTECTL_CONFIG` environment variable
-5. `~/.union/config.yaml`
-6. `~/.flyte/config.yaml`
+3. `.flyte/config.yaml` in the root of the current Git repository
+4. `UCTL_CONFIG` environment variable
+5. `FLYTECTL_CONFIG` environment variable
+6. `~/.union/config.yaml`
+7. `~/.flyte/config.yaml`
 
 {{< /markdown >}}
 {{< /dropdown >}}

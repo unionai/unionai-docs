@@ -55,7 +55,7 @@ Union.ai on your machine starts read-only: you can look around, but not run anyt
 2. Sign in to Union.ai, or sign up. You land on your organization's **License Keys** page with this install filled in. Issue the key.
 3. Back in the UI, select **Add key** and paste it.
 
-See [License key](./_index#license-key) for trial and contract keys, and the limits a key carries.
+See [License key](./license-key) for trial and contract keys, and the limits a key carries.
 
 ## Run a workflow
 
@@ -154,7 +154,7 @@ It pulls the image and, if it's newer than the one running, replaces the contain
 |---|---|
 | Sign-in, users, and roles | [Authentication](./authentication) and [Authorization](./authorization), on a cluster |
 | Your own PostgreSQL and object store | [Amazon EKS](./eks), [Google GKE](./gke), or [any Kubernetes cluster](./kubernetes) |
-| Sizing for real workloads | A cluster install, sized as in [Sizing](./_index#sizing) |
+| Sizing for real workloads | A cluster install, sized as in [Sizing](./sizing) |
 | Durable task logs, metrics, and image builds | [Task logs](./logs), [Task metrics](./metrics), and [Image builder](./image-builder), on a cluster. The add-ons above keep them inside the container only. |
 
 ## Troubleshooting

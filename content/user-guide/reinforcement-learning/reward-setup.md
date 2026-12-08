@@ -44,7 +44,7 @@ The `judge_flake_rate` lines make the task fail right after the call, so you can
 
 Two more lines keep judging cheap:
 
-- `cache=flyte.Cache(behavior="auto", salt=JUDGE_CACHE_SALT)` keys the verdict on the rollout and the rubric, so judging the same rollout with the same rubric again, in any run, makes no API call. Change the salt when the prompt, the judge model, or the verdict schema changes, because `cache="auto"` hashes only the task's own code. See [Caching](../tasks/task-configuration/caching).
+- `cache=flyte.Cache(behavior="auto", salt=JUDGE_CACHE_SALT, ignored_inputs=("rerun",))` keys the verdict on the rollout and the rubric, so judging the same rollout with the same rubric again, in any run, makes no API call. The example's `survive_abort` increments `rerun` when it runs an aborted judge again, and `ignored_inputs` keeps `rerun` out of the key. A verdict reached on such a rerun is still a cache hit when you re-score below, which calls `judge` without `rerun`. Change the salt when the prompt, the judge model, or the verdict schema changes, because `cache="auto"` hashes only the task's own code. See [Caching](../tasks/task-configuration/caching).
 - A rollout with no answer scores 0 without an API call. Without that check, criteria such as "makes no unsupported claims" hold for an empty answer, and the judge rewards giving up.
 
 ## Verify with a simulator

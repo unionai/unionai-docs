@@ -30,7 +30,7 @@ If you provide only the run name, Flyte streams the logs for the run's parent (m
 flyte get logs my_run
 ```
 
-To see the logs for a specific action within the run, provide the action name as the second argument. Action names such as `a0` (the main action) and `a1`, `a2`, … (nested actions) identify each task execution in the run. See [Interact with runs and actions](./interacting-with-runs#understanding-runs-and-actions):
+To see the logs for a specific action within the run, provide the action name as the second argument. Action names identify each task execution in the run: the main action is `a0`, and each nested action gets a generated name. See [Interact with runs and actions](./interacting-with-runs#understanding-runs-and-actions):
 
 ```bash
 flyte get logs my_run a0

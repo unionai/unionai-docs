@@ -42,7 +42,9 @@ leaseworker for cleanup. Every stage of that exchange has a leaseworker metric:
 The charts ship Grafana dashboards that plot a subset of these metrics. They are installed as ConfigMaps
 carrying the `grafana_dashboard: "1"` label (`monitoring.dashboards.enabled`, on by default; change the
 label with `monitoring.dashboards.label` and `labelValue`), which a Grafana dashboard sidecar picks up.
-Point each dashboard's `$datasource` variable at the Prometheus that scrapes the cluster.
+Point each dashboard's `$datasource` variable at the Prometheus that scrapes the cluster. On the data plane
+Prometheus, set `$namespace` to **All**: its leaseworker series have no `namespace` label, so the default
+selection leaves the leaseworker panels empty.
 
 | Dashboard | Row | Panels |
 | --- | --- | --- |
@@ -56,14 +58,15 @@ from the tables below.
 
 ## Leaseworker
 
-Every leaseworker metric carries the standard Kubernetes labels Prometheus adds at scrape time
-(`namespace`, `pod`). The worker's own gauges are refreshed on every heartbeat round.
+The leaseworker sets no labels of its own on its metrics, and the data plane Prometheus `union-services`
+job adds no `namespace` or `pod` label, so a leaseworker series there carries only `job` and `instance`
+plus each metric's own labels, such as `phase` or `kind`. The worker's own gauges are refreshed on every heartbeat round.
 
 ### Worker
 
 | Metric | Type | What it measures | What to watch |
 | --- | --- | --- | --- |
-| `leaseworker:active_run_leases` | gauge | Run leases this worker holds whose action is executing | Your running-action count. The chart records it as `union:dp:leaseworker:active_actions`. |
+| `leaseworker:active_run_leases` | gauge | Run leases this worker holds whose action is executing | Your running-action count. With the Prometheus Operator, the chart records it as `union:dp:leaseworker:active_actions`. |
 | `leaseworker:finished_run_leases` | gauge | Run leases whose action finished but whose report the leasor has not accepted yet. They hold no capacity | Growing steadily means the leasor is not accepting reports. Check `heartbeater:request_errors`. |
 | `leaseworker:active_finalize_leases` | gauge | Finalize (cleanup) leases held | Growing without run leases finishing means cleanup is stuck. Check `evaluator:finalize_errors`. |
 | `leaseworker:available_capacity` | gauge | `leaseworker.capacity` minus the run slots in use, floored at 0 | At 0 the worker refuses new run leases (it still accepts finalize leases), and they count in `leases_rejected`. The chart default capacity is 100000, so this gauge does not reach 0 from load. |
@@ -189,7 +192,7 @@ Metrics under `leaseworker:generated_artifacts:`. The worker extracts artifacts 
 
 ### Recording rule
 
-The data plane chart's monitoring rules record `union:dp:leaseworker:active_actions` from
+With the Prometheus Operator, the data plane chart's monitoring rules record `union:dp:leaseworker:active_actions` from
 `leaseworker:active_run_leases`, next to the propeller and operator rules, so a dashboard can use one
 name for running work regardless of execution path.
 

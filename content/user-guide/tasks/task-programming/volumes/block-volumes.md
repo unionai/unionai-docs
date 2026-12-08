@@ -18,7 +18,7 @@ Everything else is still a Volume: it lives in object storage, `commit()` record
 immutable versions, forks are copy-on-write and share unchanged data, and you
 pass it between tasks like any other Volume. What changes is the trade-off:
 block volumes are much faster on workloads made of many small files, in return
-for a size limit, a single writer, and a cluster-level opt-in.
+for a size limit and a single writer.
 
 ## When to use a block volume
 
@@ -64,7 +64,7 @@ Stay with a **regular Volume** when:
 | **Immutable version type** | `ROVolume` | `ROBlockVolume` (an `ROVolume`) |
 | **Read-only mounts** | Yes, any number at once | No: fork, then mount the fork |
 | **Browse files without mounting** | Yes (`flyte explore volume`) | No |
-| **Cluster setup** | Mount broker | Mount broker **and** an administrator opt-in |
+| **Cluster setup** | Mount broker | Mount broker; allowed by default, an administrator can restrict it |
 
 ## Setup
 
@@ -88,7 +88,7 @@ task controls. The mount broker therefore allows block volumes only for the
 workloads the cluster administrator permits, by namespace, by service account,
 or both. By default, a single-namespace cluster allows only pods in the data
 plane's own namespace, and a multi-namespace cluster allows every pod. If a task
-isn't allowed, its `mount()` fails with the broker's reason. On a self-managed cluster, see
+isn't allowed, its `mount()` fails with the broker's reason. On a Self-Managed cluster, see
 [Enable block volumes](../../../../deployment/selfmanaged/configuration/volumes#enable-block-volumes).
 
 > [!NOTE]

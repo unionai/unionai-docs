@@ -1,6 +1,6 @@
 ---
 title: Production builds and troubleshooting
-description: Build the site the way production does, and diagnose what you see in the local preview.
+description: Build every variant of the site locally, and diagnose what you see in the local preview.
 icon: box-arrow-up
 weight: 11
 variants: +flyte +union
@@ -8,20 +8,22 @@ variants: +flyte +union
 
 # Production builds and troubleshooting
 
-This page covers building the site the way production does and troubleshooting what you see in the local preview.
+This page covers building every variant of the site locally and troubleshooting what you see in the local preview.
 To set up your machine and run the live preview for the first time, see [Set up a local docs dev environment](./quick-start).
 
-## Build the production site
+## Build the site
 
-To build every variant the way the Cloudflare production pipeline does, run:
+To build every variant of the site, run:
 
 ```bash
 make dist
 ```
 
 This builds all variants and writes the result to the `dist/` folder.
+It builds only the current content: production deploys also assemble every served version, so a
+`make dist` build has no `/docs/latest`, no pinned versions, and no `versions.json`.
 
-### Test the production build
+### Test the build
 
 Serve the `dist/` folder locally to confirm the site behaves as it would at its official URL:
 

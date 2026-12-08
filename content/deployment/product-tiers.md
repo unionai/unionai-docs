@@ -53,7 +53,7 @@ In the tables below, ✓ means included and – means not included.
 | Apps | ✓ | Custom |
 | Named artifacts | Unlimited. Each version is billed as an action. | Unlimited. Each version is billed as an action. |
 | Tracked runs | Unlimited. Each finished action of a tracked run is billed at the action ladder's rates, counted on a separate ladder and invoice line. | Unlimited. Each finished action of a tracked run is billed at the action rate, on its own invoice line. |
-| Retention | 30 days, with 90-day trends | Custom, contractual |
+| Retention | 30 days, with 90-day trends. Runs that finished longer ago are hidden, not deleted. Stopped apps and inactive triggers last changed longer ago are hidden from lists. | Custom, contractual. Runs, stopped apps, and inactive triggers past it are hidden the same way. |
 | Extended retention or deletion terms beyond 30 days | – | ✓ |
 
 ### Identity and security
