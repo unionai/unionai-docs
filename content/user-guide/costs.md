@@ -35,11 +35,18 @@ Every figure on the page is an estimate of your cloud provider's list price for 
 There are two entry points in the sidebar:
 
 - **Costs**, under **Home**, shows the whole organization.
-- **Costs**, under **Project Home**, shows one project. Its summary tiles and cost-over-time chart cover every domain of the project. The map and **Top 100 runs** show the domain named above the map. To switch domain, use the breadcrumb.
+- **Costs**, under **Project Home**, shows one project. The map and **Top 100 runs** show the domain named above the map. To switch domain, use the breadcrumb.
 
 Use the range selector to choose the last **6h**, **24h**, **7d**, or **30d**.
 
-To see the Costs pages, you need the `view_flyte_executions` action across the whole organization. The built-in Admin, Contributor, and Viewer policies include it. See [User management](./user-management). Anyone with that permission sees the costs of every project.
+To see the Costs pages, you need the `view_flyte_executions` action. The built-in Admin, Contributor, and Viewer policies include it. See [User management](./user-management). With the action across the whole organization, the organization page shows every project.
+
+If the breadcrumb above the organization map starts at **Projects you can access** before you open a run, you have the action on only some projects and domains, and the organization page shows only those:
+
+- The totals, the map, and the cost-over-time chart cover only those projects and domains.
+- **Cost** is the cost of the task, environment, and app pods in those projects and domains. **Workloads**, **System**, and **Unallocated** are not shown.
+- The cost-over-time chart shows workloads only.
+- The **Cost by instance type** table is not shown.
 
 ## Summary tiles
 
@@ -47,7 +54,7 @@ The tiles at the top of the page all cover the same time range.
 
 | Tile | What it shows |
 |---|---|
-| **Cost** | At the organization level, the list price of all your nodes in the range. In a project, the cost of every task, environment, and app pod in it. Either way, with the total for the previous period of the same length. |
+| **Cost** | At the organization level, with organization-wide access, the list price of all your nodes in the range. In a project, or with access to only some projects and domains, the cost of every task, environment, and app pod in them. Either way, with the total for the previous period of the same length. |
 | **Workloads** | The cost of every task, environment, and app pod in the range, and its share of **Cost**, with the total for the previous period. Organization level only. |
 | **System** | DaemonSet and system pods on your nodes, at list price, and their share of **Cost**. Organization level only. |
 | **Unallocated** | The part of your nodes that no pod requested, at list price, and its share of **Cost**. Organization level only. |
@@ -56,7 +63,7 @@ The tiles at the top of the page all cover the same time range.
 | **GPU utilization** | GPU busy time as a share of the GPU time requested. Shown when work in the range requested GPUs. |
 | **GPU memory utilization** | GPU memory used as a share of the memory the pods could allocate, with the highest pod's peak. |
 
-At the organization level, **Workloads**, **System**, and **Unallocated** split **Cost**, the list price of all your nodes in the range. Once you open a project, the tiles cover that project only: **Cost** is the cost of its pods, and **Workloads**, **System**, and **Unallocated** are no longer shown, since nodes don't belong to a project.
+With the action across the whole organization, **Workloads**, **System**, and **Unallocated** split **Cost** at the organization level, the list price of all your nodes in the range. Once you open a project, the tiles cover that project only: **Cost** is the cost of its pods, and **Workloads**, **System**, and **Unallocated** are no longer shown, since nodes don't belong to a project.
 
 The memory peak is measured against the memory a pod requested, not its limit. A pod that uses more memory than it requested, up to its limit, shows a peak above 100%. A peak of 1344% means that a pod used about 13 times the memory it requested.
 
@@ -95,7 +102,7 @@ A table under the map lists the same rows, with cost, unused cost, efficiency, C
 
 ## Cost over time
 
-The chart under the map shows how cost moved across the range, in one-hour bars, or four-hour bars for **30d**. At the organization level each bar is split into workloads, system pods, and unallocated capacity. On a project's Costs page it is split by domain. The chart is hidden once you drill into a task or a run. With a reusable environment open, it shows **Slot cost over time** instead, split into used and empty slots.
+The chart under the map shows how cost moved across the range, in one-hour bars, or four-hour bars for **30d**. At the organization level each bar is split into workloads, system pods, and unallocated capacity, or shows workloads only if you can see only some projects and domains. The chart is hidden once you drill into a task or a run. With a reusable environment open, it shows **Slot cost over time** instead, split into used and empty slots.
 
 Bars from the last two hours are drawn lighter, because their cost can still rise.
 
@@ -103,7 +110,7 @@ Bars from the last two hours are drawn lighter, because their cost can still ris
 
 ## Cost by instance type
 
-The organization page ends with a table of every node in the range, grouped by instance type and capacity type (on-demand or spot). For each, it shows the node-hours, the hourly price, the total cost, how that cost splits into workloads, system pods, and unallocated capacity, and the unallocated GPU-hours.
+With the action across the whole organization, the organization page ends with a table of every node in the range, grouped by instance type and capacity type (on-demand or spot). For each, it shows the node-hours, the hourly price, the total cost, how that cost splits into workloads, system pods, and unallocated capacity, and the unallocated GPU-hours.
 
 Use this table to see which node types carry your unallocated capacity, or to compare the page with your provider's bill.
 
