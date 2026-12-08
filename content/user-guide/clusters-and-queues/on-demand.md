@@ -44,7 +44,7 @@ Union On-Demand Compute runs inside your existing Union organization. During ear
 
 When used alongside your own clusters:
 
-- Runs sent to `union-ondemand` execute entirely on Union-operated compute and read/write to the object store bucket configured for On-Demand Compute.
+- Runs sent to `union-ondemand` execute entirely on Union-operated compute and read/write to the object store bucket configured for Union On-Demand Compute.
 - Runs sent to your own queues stay completely inside your cloud account and VPC.
 - A single run cannot span `union-ondemand` and another queue.
 
@@ -299,7 +299,7 @@ To read and write your bucket, Union On-Demand Compute needs access keys that yo
 Union.ai.
 
 - **Use a separate bucket.** Use a bucket that only Union On-Demand Compute uses, with keys scoped to that
-  bucket alone. Keep data that On-Demand runs should not touch in a different bucket.
+  bucket alone. Keep data that runs on Union On-Demand Compute should not touch in a different bucket.
 - **Keys are validated.** Union.ai checks that the keys can read, write, and delete a test object
   before it enables the queue. Only HTTPS endpoints are accepted.
 - **Keys are encrypted at rest.** Union.ai stores them encrypted with AES-256-GCM, bound to your
