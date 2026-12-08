@@ -52,9 +52,11 @@ If you want full control over the trigger behavior, you can define a trigger usi
 
 For complete parameter documentation, see the [`Trigger`](../../api-reference/flyte-sdk/flyte/trigger), [`Cron`](../../api-reference/flyte-sdk/flyte/cron), and [`FixedRate`](../../api-reference/flyte-sdk/flyte/fixedrate) API references.
 
-The `Trigger` class allows you to define custom triggers with full control over scheduling and execution behavior. It has the following signature:
+The `Trigger` class allows you to define custom triggers with full control over scheduling and execution behavior. Its signature includes the following parameters:
 
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/triggers/triggers.py" fragment="dummy-trigger" lang="python">}}
+
+It also takes `max_action_concurrency`, `notifications`, `custom_context`, and `task_version`, which this signature leaves out.
 
 {{< variant union >}}
 {{< markdown >}}
@@ -69,7 +71,7 @@ Only `name` is required. The `automation` parameter decides what fires the trigg
 
 Everything else describes the run that the trigger creates.
 
-Here's a comprehensive example showing all parameters:
+Here's an example that sets every parameter in the signature above:
 
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/triggers/triggers.py" fragment="comprehensive-trigger" lang="python">}}
 
