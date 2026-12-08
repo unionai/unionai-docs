@@ -8,7 +8,7 @@ variants: -flyte +union
 
 # Task access to cloud resources
 
-On a data plane created with the **Add a cluster** wizard, task pods run by default as one cloud identity that Union.ai creates in your account: the cluster's _worker_ identity. A task or run that sets its own `service_account` doesn't run as it.
+On a data plane created with the **Add a cluster** wizard, task pods run by default as one cloud identity that Union.ai creates in your account: the cluster's _worker_ identity. A task or run that sets its own `service_account` runs as the cloud identity bound to that Kubernetes service account instead, if it is bound to a different one.
 To let your task code reach your own cloud resources, such as a storage bucket, grant that identity access to them in your cloud account. On AWS, a permissions boundary limits what you can grant: see [AWS](#aws).
 Access you grant the worker identity applies to tasks in all projects and domains.
 
