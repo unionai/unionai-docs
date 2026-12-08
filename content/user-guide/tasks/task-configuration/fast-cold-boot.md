@@ -18,7 +18,7 @@ If you build from a Dockerfile, keep building it your way and pass the result th
 
 Fast cold boot is a data-plane setting.
 A Union-Managed data plane created with the [cluster setup wizard](../../../deployment/byoc/_index) in the Union.ai console has it on.
-It is set when Union.ai builds the data plane, so one built before then, or set up with the [legacy setup](../../../deployment/byoc/legacy/_index), may have it off.
+It is set when Union.ai builds the data plane, so an older data plane, including one set up with the [legacy setup](../../../deployment/byoc/legacy/_index), may have it off.
 Ask Union.ai support whether it's on for your data plane and whether it can be enabled.
 On a Self-Managed data plane, it is off by default. To enable it, set `nodeBootstrap.enabled` and then `imageBuilder.enableImageOptimization` in the [dataplane chart](../../../deployment/selfmanaged/helm-chart-reference/dataplane).
 
