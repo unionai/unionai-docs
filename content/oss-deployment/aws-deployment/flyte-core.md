@@ -691,7 +691,8 @@ Everything else — the `configuration.database`, `configuration.storage`,
 `serviceAccount`, `console`, and `ingress` blocks, including `apiJwtIngress` and
 `wellknownIngress` — is shaped the same in both charts, with these exceptions: only
 `flyte-core` has `console.enabled`, `console.autoscaling`, `console.podDisruptionBudget`,
-and `ingress.apiJwtIngress.keepHttpRoutes` (chart v2.0.54 or later), and only
-`flyte-binary` has `serviceAccount.imagePullSecrets`.
+`console.service.annotations`, and `ingress.apiJwtIngress.keepHttpRoutes` (chart v2.0.54
+or later), and only `flyte-binary` has `serviceAccount.imagePullSecrets` and
+`console.service.nodePort`.
 
 Next: secure the deployment with [Authentication and SSO](../authentication).
