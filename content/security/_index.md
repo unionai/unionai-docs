@@ -16,6 +16,8 @@ Beyond describing the model, it provides concrete verification steps so that rev
 
 > **Zero Trust, in one line:** No customer data, code, or logs ever touch Union.ai's control plane. Not in flight. Not at rest. Not ever.
 
+The exception is [Union On-Demand Compute](../user-guide/clusters-and-queues/on-demand#data-security), where Union.ai runs the compute and stores your organization's secrets and logs.
+
 ## Overview
 
 **[Architecture](./architecture/_index)**
