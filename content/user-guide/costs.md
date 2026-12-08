@@ -125,6 +125,17 @@ A run's cost page lists its 100 most expensive actions, with the same sort optio
 
 ![The cost page for a single run, listing its actions by cost](../_static/images/user-guide/costs/run-costs.png)
 
+You can also start from the run. If your organization has the Costs pages, open **Run info** on the run's page. The **Cost** row shows the run's cost, followed by "so far" while the run is still going. **See breakdown** opens the run's cost page in a new tab.
+
+## Find a run's cost
+
+The organization and project Costs pages have a search box next to **Data as of**:
+
+- Paste a link to a run, or to a run's cost page, to open that run's cost page.
+- Enter a run ID to look it up in the last 120 days. If the run has cost in one project and domain, its cost page opens. The same run ID can exist in more than one project or domain. If it does, the search lists each one with its cost, so you can pick one.
+
+On a project's Costs page, a run ID is looked up only in that project and domain.
+
 ## Limitations
 
 - The longest range is 30 days. Custom date ranges are not available.
