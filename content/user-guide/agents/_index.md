@@ -36,6 +36,18 @@ Safely execute LLM-generated code with workflow sandboxes or ephemeral container
 
 {{< /grid >}}
 
+{{< variant union >}}
+
+{{< grid >}}
+
+{{< link-card target="console-agents" icon="robot" title="Agents in the console" >}}
+Run ready-made coding agents, such as Claude Code, in your project from the console, separate from the agents you build with tasks.
+{{< /link-card >}}
+
+{{< /grid >}}
+
+{{< /variant >}}
+
 ## Related
 
 {{< grid >}}
