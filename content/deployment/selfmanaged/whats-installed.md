@@ -50,11 +50,11 @@ On GCP and Azure, the data plane doesn't install Metrics Server, because GKE and
 
 Requested resources are what Kubernetes reserves for each service. At idle the services use far less, about 0.1 vCPU and 2 GiB in total, but your nodes are sized to the requests, so the requests set your bill.
 
-The figures were measured on an idle AWS cluster connected in October 2026, with data plane chart 2026.10.1. A cluster connected earlier keeps the chart version it was installed with, so its services can differ.
+The figures were measured on an idle AWS cluster connected in October 2026, with data plane chart 2026.10.1. Union.ai upgrades a connected cluster to newer data plane chart versions over time, so the services on your cluster can differ.
 
 ## Permissions
 
-A data plane connected from the Union.ai UI on chart 2026.11.4 or later runs in single-namespace mode. Grants that can be namespaced are Roles in the release namespace. The one exception, when Prometheus is enabled (the default) and the release namespace isn't `default`, is a Role in the `default` namespace that lets Prometheus discover the API server endpoints. The chart also creates ClusterRoles for a fixed list of cluster-scoped reads, such as nodes and metrics. Your tasks run only in the namespace you registered. [Kubernetes access controls](./kubernetes-rbac) lists the roles and what each can reach.
+A data plane connected from the Union.ai UI runs in single-namespace mode once it is on chart 2026.11.4 or later. Grants that can be namespaced are Roles in the release namespace. The one exception, when Prometheus is enabled (the default) and the release namespace isn't `default`, is a Role in the `default` namespace that lets Prometheus discover the API server endpoints. The chart also creates ClusterRoles for a fixed list of cluster-scoped reads, such as nodes and metrics. Your tasks run only in the namespace you registered. [Kubernetes access controls](./kubernetes-rbac) lists the roles and what each can reach.
 
 Two services run privileged pods: the image builder, which runs BuildKit in rootful mode, and the volume mount broker.
 
