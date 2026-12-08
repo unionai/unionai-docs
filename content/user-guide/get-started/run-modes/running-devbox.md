@@ -233,12 +233,14 @@ import flyte
 
 env = flyte.TaskEnvironment(
     name="gpu_env",
+    image=flyte.Image.from_debian_base().with_pip_packages("torch"),
     resources=flyte.Resources(gpu=1),
 )
 
 @env.task
 def gpu_task() -> bool:
-    return torch.cuda.is_available()  # returns True if CUDA (provided by a GPU) is available
+    import torch
+    return torch.cuda.is_available()  # True if CUDA (provided by a GPU) is available
 ```
 
 ## Using the Apple Silicon GPU

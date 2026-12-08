@@ -77,16 +77,16 @@ or with the CLI:
 flyte run sandbox_hello.py hello
 ```
 
-Open the run in the UI. The sandbox session appears as a child action of `hello`, named `run-generated-code`. The task's output is `45 from` followed by the VM's hostname, and its logs show how long the sandbox took to start:
+Open the run in the UI. The sandbox session appears as a child action of `hello`, named `run-generated-code`. The task's output is `45 from` followed by the VM's hostname, and its logs show the session's action ID, which is generated, and how long the sandbox took to start:
 
 ```text
-sandbox run-generated-code ready in ... ms
+sandbox <action ID> ready in ... ms
 ```
 
 Here is what happened:
 
 1. `sandbox.SandboxEnvironment` declares what each sandbox looks like. Nothing is created until a session starts, and nothing is built or registered when you deploy it.
-2. `code_runner.session("run-generated-code")` asks for a microVM, waits until it answers, and yields a `Sandbox`. The name says what the session is for. It names the session's action, so a run's sessions read in order.
+2. `code_runner.session("run-generated-code")` asks for a microVM, waits until it answers, and yields a `Sandbox`. The name says what the session is for. It is the display name of the session's action, so a run's sessions read in order.
 3. `sb.fs.write_text` writes a file into the VM. `sb.run` runs a command to the end and returns its exit code, stdout, and stderr.
 4. Leaving the block closes the session. Its commands are stopped and the VM is torn down.
 

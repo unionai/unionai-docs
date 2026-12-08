@@ -100,10 +100,11 @@ To enable access to a resource in GCP you grant `<UserFlyteGSA>`access to that r
 > Here we refer to the default global-access GSA as`<UserFlyteGSA>`because the precise name differs across installations.
 > This GSA is identified by name and email of the following form:
 >
-> * Name: `<ClusterPrefix>-userflyterol-<Suffix>`
-> * Email: `<ClusterPrefix>-userflyterol-<Suffix>@<DataPlaneProjectID>.iam.gserviceaccount.com`
+> * Name: `<OrgPrefix>-userflyterol-<Suffix>`
+> * Email: `<OrgPrefix>-userflyterol-<Suffix>@<DataPlaneProjectID>.iam.gserviceaccount.com`
 >
-> `<ClusterPrefix>` is the first 12 characters of your data plane's cluster name with hyphens removed.
+> `<OrgPrefix>` is the first 12 characters of your Union.ai organization name with hyphens removed.
+> A data plane keeps the GSA name it was created with, so on an older data plane the prefix can differ.
 > `<DataPlaneProjectID>` is the ID of the GCP project that contains your data plane.
 
 > [!NOTE] Google Service Account (GSA)
@@ -115,15 +116,15 @@ To enable access to a resource in GCP you grant `<UserFlyteGSA>`access to that r
 
 In this section we refer to the default global-access GSA as`<UserFlyteGSA>`because the precise name differs across installations. The actual name and email of this GSA have the following forms:
 
-* Name: `<ClusterPrefix>-userflyterol-<Suffix>`
-* Email: `<ClusterPrefix>-userflyterol-<Suffix>@<DataPlaneProjectID>.iam.gserviceaccount.com`
+* Name: `<OrgPrefix>-userflyterol-<Suffix>`
+* Email: `<OrgPrefix>-userflyterol-<Suffix>@<DataPlaneProjectID>.iam.gserviceaccount.com`
 
 **You will need to have the email identifier of this role on hand when you enable access to resources for your task code.**
 
 To find the actual name of this GSA do the following:
 
 * In the GCP data plane project, go to **IAM & Admin > Service accounts**.
-* In the list of service account, find the one whose name and email match the pattern above. For example:
+* In the list of service accounts, find the one whose name contains `-userflyterol-`. For example:
 
 ![GCP IAM & Admin Service accounts list, used to find the UserFlyteGSA service account name and email](../../../../_static/images/user-guide/integrations/enabling-gcp-resources/user-flyte-gsa.png)
 

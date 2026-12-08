@@ -105,8 +105,12 @@ the versions you chose to publish.
 A published version defaults to the seal's **identity hash**, which covers the
 committed index and where its chunks live. Every seal writes a new index, so
 every seal is its own version; publishing the *same* seal twice is idempotent
-rather than duplicating it. Pass `artifact_version="v3"` to `commit()` or
-`finalize()` to choose the version string yourself.
+rather than duplicating it. To choose the version string yourself, pass
+`artifact_version="v3"` with `publish_artifact=True` to `commit()` or
+`finalize()`. A version published by returning the volume uses the identity
+hash, unless the caller declares the output with
+[`flyte.artifacts.produces`](../../../artifacts/declared-artifacts): the
+caller's declaration sets the name and version.
 
 Each version records a parent edge pointing at the previous *published* version
 of the same artifact, so the registry mirrors the branching shape of the
@@ -117,10 +121,15 @@ every published version carries:
 | Attribute | What it holds |
 |---|---|
 | `volume/name` | The volume's name |
-| `volume/locator` | The locator for this exact version, for `Volume.from_locator()` |
+| `volume/locator` | The locator of this version, for `Volume.from_locator()`, except as noted below |
 | `volume/used_bytes` | Bytes used at the seal |
 | `volume/inode_count` | Files, directories and symlinks at the seal |
 | `volume/metadata_store` | The metadata store backing the volume |
+
+When a task returns a mounted `RWVolume` and it's finalized as the task's
+output, these attributes are read before that final seal. `volume/locator`,
+`volume/used_bytes` and `volume/inode_count` then describe the volume's previous
+commit, or are missing if it was never committed.
 
 ### Branching under a different artifact
 
@@ -138,8 +147,10 @@ candidate = await base.fork(
 )
 ```
 
-Pass `artifact=None` to detach a branch from the registry entirely: it still
-commits durable versions, it just publishes none of them.
+Pass `artifact=None` to give a branch no artifact identity: returning it
+publishes nothing, unless the caller declares the output with
+`flyte.artifacts.produces`. `publish_artifact=True` on `commit()` or
+`finalize()` still publishes a version, under the volume's name.
 
 > [!NOTE]
 > Publishing is best-effort by design. If the registry is unreachable the seal
@@ -217,9 +228,9 @@ same type as the source: an `ROVolume` clones to an `ROVolume`, and a
 [block volume](./block-volumes) to a block volume of the same size. Mount or
 fork it like any other volume.
 
-To write to a clone or its forks, or to clone a clone, make the clone with
-`flyteplugins-union` 0.26.3 or later. Writes to a clone made with an earlier
-version fail. Clone it again with 0.26.3 or later to get a writable copy.
+To write to a clone or its forks, make the clone with `flyteplugins-union`
+0.26.3 or later. Writes to a clone made with an earlier version fail. Clone it
+again with 0.26.3 or later to get a writable copy.
 
 ### Promote later versions
 
