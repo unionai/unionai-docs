@@ -48,14 +48,14 @@ The tiles at the top of the page all cover the same time range.
 | Tile | What it shows |
 |---|---|
 | **Cost** | The cost of every task, environment, and app pod in the range, with the total for the previous period of the same length. |
-| **Idle** | The part of your nodes that no pod took, at list price. Organization level only. |
+| **Unallocated** | The part of your nodes that no pod took, at list price. Organization level only. |
 | **System** | DaemonSet and system pods on your nodes, at list price. Organization level only. |
 | **CPU utilization** | CPU used as a share of CPU requested, with the vCPU-hours requested. |
 | **Memory utilization** | Memory used as a share of memory requested, with the highest pod's peak. |
 | **GPU utilization** | GPU busy time as a share of the GPU time requested. Shown when work in the range requested GPUs. |
 | **GPU memory utilization** | GPU memory used as a share of the memory the pods could allocate, with the highest pod's peak. |
 
-At the organization level, **Cost**, **Idle**, and **System** add up to the list price of all your nodes in the range. Once you open a project, the tiles cover that project only, and **Idle** and **System** are no longer shown, since nodes don't belong to a project.
+At the organization level, **Cost**, **Unallocated**, and **System** add up to the list price of all your nodes in the range. Once you open a project, the tiles cover that project only, and **Unallocated** and **System** are no longer shown, since nodes don't belong to a project.
 
 The memory peak is measured against the memory a pod requested, not its limit. A pod that uses more memory than it requested, up to its limit, shows a peak above 100%. A peak of 1344% means that a pod used about 13 times the memory it requested.
 
