@@ -36,7 +36,7 @@ gcloud sql users create union --instance=<instance> --password='<password>'
 
 Use the instance's private IP address as `database.host`. Self-Hosted Base connects with TLS (`database.sslMode: require`).
 
-For thousands of tasks at once, give the instance a `max_connections` of at least 300. Cloud SQL's default limit depends on the instance's memory and is lower on small instances; set it with the `max_connections` database flag. See [Sizing](./_index#sizing).
+For thousands of tasks at once, give the instance a `max_connections` of at least 300. Cloud SQL's default limit depends on the instance's memory and is lower on small instances; set it with the `max_connections` database flag. See [Sizing](./sizing).
 
 ## Create the bucket
 
@@ -139,5 +139,5 @@ Anyone who can reach port `80` can use Self-Hosted Base until you put an authent
 | `403` from Cloud Storage in Self-Hosted Base's logs | The `selfhosted-base` service account isn't mapped to the Google service account. Check the annotation and the `workloadIdentityUser` binding for `[<namespace>/selfhosted-base]`. |
 | `flyte run` fails while uploading the code bundle, and Self-Hosted Base logs `signBlob` permission errors | The Google service account can't sign URLs. Grant it `roles/iam.serviceAccountTokenCreator` on itself. |
 | Tasks fail reading their inputs with `403` | The namespace's `default` service account isn't annotated, or isn't bound with `workloadIdentityUser`. |
-| The Self-Hosted Base pod restarts with `OOMKilled` | Its memory limit is too small for the actions in flight; 2 GiB holds about 13,000. Raise `resources`; see [Sizing](./_index#sizing). Self-Hosted Base before 2026.11.14 needs about 1 GiB plus 1 MiB for each action queued or running. |
-| Tasks stay queued while the cluster has room for them | Self-Hosted Base runs at most 500 tasks at once. Raise `extraConfig.leaseworker.capacity`; see [Sizing](./_index#sizing). |
+| The Self-Hosted Base pod restarts with `OOMKilled` | Its memory limit is too small for the actions in flight; 2 GiB holds about 13,000. Raise `resources`; see [Sizing](./sizing). Self-Hosted Base before 2026.11.14 needs about 1 GiB plus 1 MiB for each action queued or running. |
+| Tasks stay queued while the cluster has room for them | Self-Hosted Base runs at most 500 tasks at once. Raise `extraConfig.leaseworker.capacity`; see [Sizing](./sizing). |

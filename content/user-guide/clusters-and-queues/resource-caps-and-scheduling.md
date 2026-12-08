@@ -351,8 +351,8 @@ policies consider actions in the order they were queued.
 
 > [!NOTE] Use `greedy_capacity` for most queues
 > `greedy_capacity` keeps capacity in use and keeps reusable containers busy.
-> Choose `strict_fifo` for queues that run gang-style jobs or that need strict
-> first come, first served ordering.
+> Choose `strict_fifo` for queues that run gang-style jobs or that need
+> first come, first served ordering, which is best effort.
 >
 > A new queue is created as `strict_fifo` unless you pass
 > `--scheduling greedy_capacity`, or `scheduling="greedy_capacity"` in Python.
@@ -366,11 +366,11 @@ policies consider actions in the order they were queued.
 |---|---|---|
 | Setting | `greedy_capacity` | `strict_fifo` |
 | When the next action does not fit | Skips it and schedules the actions behind it that fit | Stops and waits for it |
-| Order | First come, first served among the actions that fit | First come, first served (on very deep queues or under a large backlog, ordering is best effort) |
+| Order | First come, first served among the actions that fit (best effort on very deep queues, under a large backlog, or when waiting actions outnumber the queue's free concurrency slots) | First come, first served (best effort on very deep queues, under a large backlog, or when waiting actions outnumber the queue's free concurrency slots) |
 | Idle capacity while work is waiting | No | Yes, while the head of the line is blocked |
 | Can a large action be starved? | Yes, while smaller actions keep fitting | Yes, while smaller actions from other queues on the same clusters keep taking the capacity it waits for |
 | Reusable containers (warm pools) | Actions for a running warm pool keep being scheduled | Actions for a running warm pool wait behind the blocked head |
-| Use it for | Most queues | Gang-style jobs and strict ordering |
+| Use it for | Most queues | Gang-style jobs and best-effort ordering |
 
 ### An example
 
@@ -409,10 +409,12 @@ so they fail after a set wait.
 Set with `--scheduling strict_fifo`.
 
 The queue schedules actions in arrival order. When the action at the head of
-the line does not fit, the queue schedules nothing behind it until it does. On
-a very deep queue, or when the scheduler has a large backlog of waiting actions,
-the order is best effort: the scheduler sorts each batch of waiting actions it
-reads, not the whole queue. As running work finishes, the scheduler sets freed
+the line does not fit, the queue schedules nothing behind it until it does. The
+order is best effort on a very deep queue, when the scheduler has a large backlog
+of waiting actions, and when the queue has fewer free run or action concurrency
+slots than waiting actions. In each case the scheduler sorts only some of the
+waiting actions, picked in no fixed order, so a later action can start while an
+older one waits. As running work finishes, the scheduler sets freed
 capacity aside for the head of the line. The hold isn't reliable. It can lapse
 when the scheduler has a large backlog of waiting actions, or when the queue is
 at its action concurrency cap. Smaller actions from other queues on the same
@@ -422,7 +424,7 @@ behind them for a long time.
 Use it for gang-style jobs. A distributed training job that needs 32 GPUs at
 once starts only when 32 are free together. Under greedy capacity, a steady
 stream of one-GPU actions in the same queue can take each GPU as it frees up,
-and the large job never starts. Also use it when work must start in the order it was submitted.
+and the large job never starts. Also use it when you want work to start roughly in the order it was submitted; the order is best effort in the cases above.
 
 Capacity sits idle while the head of the line waits, and every action behind it
 waits too, including the ones that would fit.

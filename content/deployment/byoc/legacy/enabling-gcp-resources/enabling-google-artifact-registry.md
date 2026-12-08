@@ -31,7 +31,8 @@ It is mediated by the a specific Google Service Account (GSA) which we will refe
 > * Name: `<ClusterPrefix>-flyteworker-<Suffix>`
 > * Email: `<ClusterPrefix>-flyteworker-<Suffix>@<DataPlaneProjectID>.iam.gserviceaccount.com`
 >
-> For `<ClusterPrefix>` and `<DataPlaneProjectID>`, see [Globally-scoped access](_index#globally-scoped-access).
+> `<ClusterPrefix>` is the first 12 characters of your data plane's cluster name with hyphens removed.
+> For `<DataPlaneProjectID>`, see [Globally-scoped access](_index#globally-scoped-access).
 
 To enable access to the GAR repository in the other account, do the following:
 

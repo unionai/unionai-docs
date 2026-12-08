@@ -144,9 +144,9 @@ n-grams. A rerun with the same settings skips it.
 
 ## Global deduplication and decontamination
 
-Deduplication has to see every shard at once. `global_dedup` reads only the hash columns,
-drops exact duplicates, and then treats two documents as near duplicates when they share any
-band key. Candidate pairs become edges of a graph, each connected component is one cluster,
+Deduplication has to see every shard at once. `global_dedup` reads the `id`, `url`, `exact`,
+`contam`, and band columns of every shard, drops exact duplicates, and then treats two
+documents as near duplicates when they share any band key. Candidate pairs become edges of a graph, each connected component is one cluster,
 and each cluster keeps its first document. Documents that survive both and overlap an eval set
 are removed last.
 
@@ -305,7 +305,9 @@ predictions out at a small cost in rank correlation.
 ## At real scale
 
 - **More data.** The shard task is the unit of work. Point `shard_specs` at more files and
-  raise the pool's `replicas`; the global step reads only the hash columns, so it stays small.
+  raise the pool's `replicas`; the global step loads every kept document's ID, URL, hashes, and
+  contamination flag together, and reads the text one shard at a time only to pull duplicate
+  examples for the report.
   Past a few hundred million documents, run deduplication as a distributed join instead.
 - **More labels, a stronger labeler.** FineWeb-Edu used 450,000 labels from a 70B model. Raise
   `n_labels` and `label_chunks`, and give `label_env` more replicas or GPUs; every chunk is

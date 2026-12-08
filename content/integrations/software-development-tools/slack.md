@@ -16,7 +16,7 @@ Receive [Slack](https://api.slack.com/apis/events-api) events, interactions, and
 pip install "flyteplugins-slack[app]"
 ```
 
-Requires Python 3.10 or later. The `app` extra adds `fastapi` and `uvicorn` for serving the receiver. The `notify` and `approval` modules need no extra.
+Requires Python 3.11 or later. The `app` extra adds `fastapi` and `uvicorn` for serving the receiver. The `notify` and `approval` modules need no extra.
 
 ## Credentials
 

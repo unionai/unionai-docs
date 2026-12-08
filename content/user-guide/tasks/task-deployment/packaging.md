@@ -65,7 +65,7 @@ Flyte includes modules that are:
 - ✅ **Within your project directory**
 - ❌ **NOT system-installed packages** (e.g., from site-packages)
 
-Modules imported only inside functions (lazily loaded) are bundled only when `ruff` 0.14.6 or later is on your `PATH`: Flyte then also adds every project module reachable through `ruff analyze graph` import edges. Without it, lazily loaded modules are left out.
+Modules imported only inside functions (lazily loaded) are bundled only when `ruff` 0.14.11 or later is on your `PATH`: Flyte then also adds every project module reachable through `ruff analyze graph` import edges. Without `ruff`, lazily loaded modules are left out.
 
 #### Example: Basic automatic bundling
 
@@ -99,7 +99,7 @@ flyte run app.py process_data --x 42
 
 Flyte automatically:
 
-1. Bundles `app.py` and `my_module.py`, plus `another_module.py` when `ruff` 0.14.6 or later is on your `PATH`
+1. Bundles `app.py` and `my_module.py`, plus `another_module.py` when `ruff` 0.14.11 or later is on your `PATH`
 2. Preserves the directory structure
 3. Uploads to blob storage
 4. Makes it available in the remote container
@@ -151,7 +151,7 @@ Control exactly what gets bundled by configuring the copy style.
 
 Four values are accepted:
 
-1. **`"loaded_modules"`** (default) - Bundle the Python modules from your project that the process has imported, plus, when `ruff` 0.14.6 or later is on your `PATH`, the project modules they import inside functions
+1. **`"loaded_modules"`** (default) - Bundle the Python modules from your project that the process has imported, plus, when `ruff` 0.14.11 or later is on your `PATH`, the project modules they import inside functions
 2. **`"all"`** - Bundle everything in the working directory
 3. **`"none"`** - Skip bundling entirely (requires code in container)
 4. **`"custom"`** - Used by the CLI to bundle a file list it has already worked out. `flyte.with_runcontext()` rejects it
@@ -315,7 +315,7 @@ project/
 # src/workflows/pipeline.py
 import pathlib
 import flyte
-from utils.helpers import process  # Relative import from project root
+from src.utils.helpers import process  # Import path from project root
 
 # Set root to project root (not src/)
 flyte.init_from_config(
@@ -329,7 +329,7 @@ def my_task():
     return process()
 ```
 
-**Root set to `project/` so imports like `from utils.helpers` work correctly.**
+**Root set to `project/` so imports like `from src.utils.helpers` work correctly.**
 
 ##### Use case 2: Shared utilities
 
@@ -970,7 +970,7 @@ if __name__ == "__main__":
 
 **Solutions:**
 
-1. **Check loaded modules** - Import modules at module level, or put `ruff` 0.14.6 or later on your `PATH`:
+1. **Check loaded modules** - Import modules at module level, or put `ruff` 0.14.11 or later on your `PATH`:
 
    ```python
    # ✅ Good - bundled automatically

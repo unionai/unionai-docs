@@ -90,7 +90,7 @@ Once the task environments and their dependencies are resolved, Flyte proceeds t
 This is the smart bundling approach. It starts from the Python modules that were imported during the task environment discovery phase.
 It examines the runtime module registry (`sys.modules`) and keeps only those modules that meet specific criteria:
 they must have source files located within your project directory (not in system locations like `site-packages`), and they must not be part of the Flyte SDK itself.
-When `ruff` 0.14.6 or later is on your `PATH`, Flyte also adds every project file reachable from those modules through `ruff analyze graph` import edges, including imports inside functions and under `if TYPE_CHECKING:` that never ran during discovery.
+When `ruff` 0.14.11 or later is on your `PATH`, Flyte also adds every project file reachable from those modules through `ruff analyze graph` import edges, including imports inside functions and under `if TYPE_CHECKING:` that never ran during discovery.
 If `ruff` is missing or older than 0.14.6, the bundle holds only the modules found in `sys.modules`.
 This selective approach results in smaller, faster-to-upload bundles that contain exactly the code needed to run your tasks, making it ideal for most development and production scenarios.
 

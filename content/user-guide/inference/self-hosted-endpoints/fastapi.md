@@ -39,6 +39,8 @@ To run on a GPU, add a `gpu` value to `resources` and pass `device=0` to `pipeli
 
 ## Call the endpoint
 
+{{< variant union >}}
+{{< markdown >}}
 With `requires_auth=True`, the default, callers authenticate with an API key:
 
 ```bash
@@ -47,6 +49,8 @@ curl -X POST "https://your-app-url/predict" \
   -H "Authorization: Bearer $FLYTE_API_KEY" \
   -d '{"text": "I love this"}'
 ```
+{{< /markdown >}}
+{{< /variant >}}
 
 FastAPI also generates interactive API docs at `/docs`. For app-managed authentication, see [Secret-based authentication](../../apps/build-apps/secret-based-authentication).
 
