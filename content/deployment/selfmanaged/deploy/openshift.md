@@ -22,7 +22,7 @@ On Red Hat OpenShift, you install the data plane with Helm, following [Deploy th
 Follow [Deploy the data plane](./_index), with two changes:
 
 1. In step 4, download `values.openshift.yaml` along with your provider's values file, from the same location.
-2. In step 5, pass `-f values.openshift.yaml` after `-f <VALUES_FILE>`. Helm applies values files in order, so the overlay must come after your provider's file.
+2. In step 5, pass `-f values.openshift.yaml` after `-f <VALUES_FILE>`. Helm applies values files in order, so the overlay must come after your provider's file. To change something the overlay sets, such as the settings in [Use existing SCCs](#use-existing-sccs) and [Volumes and SELinux](#volumes-and-selinux), put it in a values file of your own and pass that last.
 
 ## What the overlay changes
 
