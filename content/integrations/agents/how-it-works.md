@@ -80,7 +80,7 @@ This is the part that is hard to get any other way. A tool in a normal agent pro
 The tool's schema, name and description come from the task. The docstring becomes the description the model sees, so write it for the model.
 
 > [!NOTE] Docstrings are prompts
-> The first line of the docstring is what the model reads when deciding whether to call the tool. Vague docstrings produce vague tool selection.
+> The model reads the docstring, not only its first line, when deciding whether to call the tool. Vague docstrings produce vague tool selection.
 
 ### Passing tools
 
