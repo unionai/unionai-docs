@@ -32,7 +32,7 @@ All parameters are optional. Unset parameters inherit from the configuration fil
 | `domain` | `str` | *from config* | Domain to run in (e.g. `"development"`, `"production"`). |
 | `name` | `str` | *auto-generated* | Custom name for the run, visible in the UI. |
 | `version` | `str` | *from code bundle* | Version string for the ephemeral task deployment. |
-| `queue` | `str` | *from config* | Cluster queue to schedule tasks on. |
+| `queue` | `str` | *per-task setting* | Cluster queue to schedule the run on. Overrides the task's `queue`. |
 | `interruptible` | `bool` | *per-task setting* | Override the interruptible setting for all tasks in the run. `True` allows spot/preemptible instances; `False` forces non-interruptible instances. |
 
 {{< variant union >}}
