@@ -163,6 +163,10 @@ Group clusters into pools, register clusters, and create queues that route and r
 See what the compute behind your tasks, environments, and apps costs, from the whole organization down to a single action.
 {{< /link-card >}}
 
+{{< link-card target="plan-and-usage" icon="pie-chart" title="Plan and usage" >}}
+See your organization's plan, its limits, and how close your work has come to each limit.
+{{< /link-card >}}
+
 {{< /grid >}}
 
 {{< /variant >}}
