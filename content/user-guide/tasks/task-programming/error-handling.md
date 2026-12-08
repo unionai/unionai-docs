@@ -334,8 +334,9 @@ async def main(epochs: int = 3) -> str:
 ```
 
 On a Union backend, wrapping each launch in `@flyte.trace` with a stable run name makes the driver safe to retry.
-A step that returned replays its recorded result. Any other step launches again under the same name: one that was
-still waiting when the driver died, or one that raised an error. Union treats a run name that already exists as
+A step that returned replays its recorded result, and a step that raised a non-recoverable error raises it again.
+Any other step launches again under the same name: one that was still waiting when the driver died, or one that
+raised a recoverable error, which includes ordinary exceptions. Union treats a run name that already exists as
 that run and returns it, so the driver waits on it rather than starting a duplicate. For the full example, see
 [`run_of_runs.py`](https://github.com/flyteorg/flyte-sdk/blob/main/examples/advanced/run_of_runs.py).
 
