@@ -69,7 +69,7 @@ Search uses the `DynamicBatcher` so queries from all concurrent search-task invo
 
 ## Compare experiments
 
-The driver loads the dataset once, fans out across all configs with `asyncio.gather`, and emits an interactive Chart.js report in the Flyte UI. Later runs reuse the cached indexes. Within a single run, the experiments start concurrently, and `cache="auto"` doesn't serialize identical calls. So `colpali-top5` and `colpali-top10` each build the ColPali index.
+The driver loads the dataset once, fans out across all configs with `asyncio.gather`, and emits an interactive Chart.js report in the Flyte UI. Later runs reuse the cached indexes. Within a single run, the experiments start concurrently, and `cache="auto"` doesn't serialize identical calls. So when the ColPali index isn't cached yet, `colpali-top5` and `colpali-top10` can each build it.
 
 {{< code file="/unionai-examples/v2/tutorials/multimodal-retrieval-evaluation/retrieval_eval.py" fragment=compare_experiments lang=python >}}
 
