@@ -87,7 +87,7 @@ Leaving that shell suspends the sandbox, and the same command resumes it. See [K
 
 A committed disk, a published disk, or a snapshot can only start sessions of the runtime that made it. A disk committed by a gVisor session does not start a microVM session, and a microVM's disk does not start a gVisor session.
 
-If you use both runtimes, build your environment once for each. A session restored from a snapshot runs in the runtime that took the snapshot, whatever `runtime_class` the environment you restore it through has.
+If you use both runtimes, build your environment once for each. Restore a snapshot through an environment with the `runtime_class` that took it.
 
 ## Isolation trade-offs
 
