@@ -22,7 +22,7 @@ Fine-tune RT-DETRv2 on a COCO dataset with live training charts, mAP evaluation,
 {{< /link-card >}}
 
 {{< link-card target="multimodal-retrieval-evaluation" icon="images" title="Multimodal retrieval evaluation" >}}
-Benchmark ColPali, SigLIP, and OCR+BM25 visual document retrieval on ViDoRe with warm GPU containers, dynamic batching, and an interactive report.
+Benchmark ColPali, SigLIP, and OCR+BM25 visual document retrieval on ViDoRe with GPU tasks, dynamic batching, and an interactive report.
 {{< /link-card >}}
 
 {{< /grid >}}
