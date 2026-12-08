@@ -126,7 +126,7 @@ For a GRPO loop on Qwen3-8B with a two-node, eight-GPU trainer, overlapping cut 
 
 ## Make each step durable
 
-Checkpointing the driver protects the loop's position. To also protect the work inside an iteration, make each step a pure function of its inputs:
+Resuming the driver protects the loop's position. To also protect the work inside an iteration, make each step a pure function of its inputs:
 
 - Set `retries` on rollout, reward, and train tasks, so a transient failure reruns one task, not the iteration.
 - Seed each rollout from its prompt and iteration, for example with vLLM's `SamplingParams(seed=...)`, so a retried rollout produces the same result. Without a seed, sampling at a nonzero temperature gives a different result on every attempt, and caching the rollout isn't sound.
@@ -183,9 +183,9 @@ Create the first, empty version with `Volume.new()` in a task before the loop, a
 
 - [RL for LLMs with GRPO and LoRA](../../tutorials/reinforcement-learning/grpo-lora/_index): the loop on this page, including the multi-node, pipelined version.
 - [Train an analyst agent with SkyRL](../../tutorials/reinforcement-learning/agentic-rl-skyrl/_index): SkyRL's own loop, with every trial and judge call as a Flyte action that survives a trainer crash.
+- [Intra-task checkpoints](../tasks/task-programming/intra-task-checkpoints): the checkpoint store the driver uses.
 
 {{< /markdown >}}
 {{< /variant >}}
 
-- [Intra-task checkpoints](../tasks/task-programming/intra-task-checkpoints): the checkpoint store the driver uses.
 - [Grouping actions](../tasks/task-programming/grouping-actions): how `flyte.group` organizes the run's UI.
