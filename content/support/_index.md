@@ -58,7 +58,9 @@ The support portal at [support.union.ai](https://support.union.ai) lets you file
 
 ## Union Cloud console
 
-If you created your organization yourself by [signing up](../deployment/sign-up/_index) (a self-serve organization), click **Help** in the console's navigation sidebar, then choose **Contact support** or **Report a bug or send feedback**. For organizations that Union.ai set up for you, the console shows a **Documentation** link there instead and has no support option. If your sidebar has no **Help** item, use one of the other channels on this page.
+Click **Help** in the console's navigation sidebar. If you created your organization yourself by [signing up](../deployment/sign-up/_index) (a self-serve organization), choose **Contact support** or **Report a bug or send feedback** there. For organizations that Union.ai set up for you, **Help** has no way to contact support. Use one of the other channels on this page.
+
+**Help** also has a **System** section showing your control plane version and a **Release notes** link.
 
 ## Email
 
