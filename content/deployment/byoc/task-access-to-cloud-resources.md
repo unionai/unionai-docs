@@ -28,6 +28,7 @@ A policy you attach to the role grants only what the boundary also allows:
 - No access to services such as DynamoDB, SQS, or Athena, and no `sts:AssumeRole` into another IAM role.
 
 So a policy that grants access to an S3 bucket with another name, for example, has no effect.
+To give your tasks access to a resource outside these limits, contact Union.ai support.
 
 ## GCP
 
