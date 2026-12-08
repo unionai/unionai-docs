@@ -572,7 +572,7 @@ link reopens the same drawer.
 
 On a run's page, **All activity on this GPU** in an attempt's metrics opens
 that attempt's GPU in this drawer, including after the node is gone, for as
-long as the cluster keeps that GPU's metrics (about a week). The link appears
+long as the cluster keeps that GPU's metrics. The link appears
 only when the **GPUs** tab is turned on for your organization.
 
 ## Troubleshoot a cluster
