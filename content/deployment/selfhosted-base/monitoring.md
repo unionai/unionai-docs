@@ -16,7 +16,7 @@ Self-Hosted Base serves Prometheus metrics about itself: its API, its task sched
 | {{< download "/_static/public/selfhosted-base/prometheus-rules.yaml" "prometheus-rules.yaml" >}} | Eight alerts, listed in [Alerts](#alerts) |
 | {{< download "/_static/public/selfhosted-base/selfhosted-base-dashboard.json" "selfhosted-base-dashboard.json" >}} | A Grafana dashboard, **Union Self-Hosted Base — Health** |
 
-This is separate from [task metrics](./metrics), the CPU and memory charts on a task's **Metrics** tab.
+This page covers the health of the Self-Hosted Base platform itself. To follow your runs, tasks, and their resource use, use the observability built into Union.ai, such as a task's **Metrics** tab ([task metrics](./metrics)) and its logs.
 
 The examples on this page assume Self-Hosted Base is installed in the `union` namespace. If you used another namespace, replace `union` in the commands and in the files.
 
