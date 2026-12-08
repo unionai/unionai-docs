@@ -83,10 +83,12 @@ The container entrypoint runs that helper, then hands the exposed port to Stream
 
 ## Authentication
 
-The generic `AppEnvironment` uses Union's platform-level authentication. Leave `requires_auth=True` (the default) to require an authenticated caller, or set `requires_auth=False` for a public endpoint. Ollama has no built-in API-key argument of its own, so prefer platform auth over exposing a public endpoint. For app-managed authentication (verifying a Bearer token yourself with a Flyte secret), see [Secret-based authentication](../../apps/build-apps/secret-based-authentication).
+For app-managed authentication (verifying a Bearer token yourself with a Flyte secret), see [Secret-based authentication](../../apps/build-apps/secret-based-authentication).
 
 {{< variant union >}}
 {{< markdown >}}
+The generic `AppEnvironment` uses Union's platform-level authentication. Leave `requires_auth=True` (the default) to require an authenticated caller, or set `requires_auth=False` for a public endpoint. Ollama has no built-in API-key argument of its own, so prefer platform auth over exposing a public endpoint.
+
 ### Calling an authenticated app
 
 With `requires_auth=True` (the default), callers authenticate with a Union API key. Create one with the CLI command `flyte create api-key`, which comes from the `flyteplugins-union` package (see [Install the SDK](../../get-started/quickstart#install-the-sdk)):
@@ -137,7 +139,7 @@ Because the model is pulled at startup, a larger `scaledown_after` avoids re-pul
 1. **Right-size resources**: Match GPU memory and disk to the model. Small models run on CPU; drop the `gpu` field to save cost.
 2. **Bake big models into the image**: For faster, more reproducible cold starts, `ollama pull` the model in a build command instead of at startup.
 3. **Use scale-to-zero**: Set an appropriate `scaledown_after` to balance cost against cold-start latency.
-4. **Prefer platform auth**: Ollama has no native API-key auth, so rely on `requires_auth` rather than exposing a public endpoint.
+4. **Don't expose an unauthenticated endpoint**: Ollama has no native API-key auth. On Union.ai, keep `requires_auth=True`. On open-source Flyte, verify a Bearer token in the app with [Secret-based authentication](../../apps/build-apps/secret-based-authentication).
 5. **Pick the right runtime**: Use Ollama for lightweight or local-style serving; reach for [vLLM](./vllm) or [SGLang](./sglang) for high-throughput production inference.
 
 ## Troubleshooting
