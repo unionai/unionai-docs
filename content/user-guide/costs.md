@@ -35,18 +35,20 @@ Every figure on the page is an estimate of your cloud provider's list price for 
 There are two entry points in the sidebar:
 
 - **Costs**, under **Home**, shows the whole organization.
-- **Costs**, under **Project Home**, shows one project. The map and **Top 100 runs** show the domain named above the map. To switch domain, use the breadcrumb.
+- **Costs**, under **Project Home**, shows one project in one domain, the domain named above the map. Its summary tiles, map, cost-over-time chart, **Top 100 runs**, and run search all cover that domain only. To switch domain, use the breadcrumb.
 
 Use the range selector to choose the last **6h**, **24h**, **7d**, or **30d**.
 
-To see the Costs pages, you need the `view_flyte_executions` action. The built-in Admin, Contributor, and Viewer policies include it. See [User management](./user-management). With the action across the whole organization, the organization page shows every project.
+To see the Costs pages, you need the `view_flyte_executions` action. The built-in Admin, Contributor, and Viewer policies include it. See [User management](./user-management). A project's Costs page needs the action on that project and domain. With the action across the whole organization, the organization page shows every project.
 
-If the breadcrumb above the organization map starts at **Projects you can access** before you open a run, you have the action on only some projects and domains, and the organization page shows only those:
+With the action on only some projects and domains, the organization page shows only those. Its description reads "Compute cost of tasks, environments and apps in projects and domains you can access.", and the breadcrumb above the map starts at **Projects you can access**:
 
 - The totals, the map, and the cost-over-time chart cover only those projects and domains.
 - **Cost** is the cost of the task, environment, and app pods in those projects and domains. **Workloads**, **System**, and **Unallocated** are not shown.
 - The cost-over-time chart shows workloads only.
 - The **Cost by instance type** table is not shown.
+
+To find your projects and domains, the console checks each project and domain that had cost in the range or in the period before it. If there are more than 500 of them, or the check takes longer than 30 seconds, the page shows **Could not verify access**. If none of your projects and domains had cost in that time, the organization page refuses you as if you had no access.
 
 ## Summary tiles
 
@@ -63,7 +65,7 @@ The tiles at the top of the page all cover the same time range.
 | **GPU utilization** | GPU busy time as a share of the GPU time requested. Shown when work in the range requested GPUs. |
 | **GPU memory utilization** | GPU memory used as a share of the memory the pods could allocate, with the highest pod's peak. |
 
-With the action across the whole organization, **Workloads**, **System**, and **Unallocated** split **Cost** at the organization level, the list price of all your nodes in the range. Once you open a project, the tiles cover that project only: **Cost** is the cost of its pods, and **Workloads**, **System**, and **Unallocated** are no longer shown, since nodes don't belong to a project.
+With the action across the whole organization, **Workloads**, **System**, and **Unallocated** split **Cost** at the organization level, the list price of all your nodes in the range. Once you open a project, the tiles cover that project in the selected domain only: **Cost** is the cost of its pods, and **Workloads**, **System**, and **Unallocated** are no longer shown, since nodes don't belong to a project.
 
 The memory peak is measured against the memory a pod requested, not its limit. A pod that uses more memory than it requested, up to its limit, shows a peak above 100%. A peak of 1344% means that a pod used about 13 times the memory it requested.
 
@@ -102,7 +104,7 @@ A table under the map lists the same rows, with cost, unused cost, efficiency, C
 
 ## Cost over time
 
-The chart under the map shows how cost moved across the range, in one-hour bars, or four-hour bars for **30d**. At the organization level each bar is split into workloads, system pods, and unallocated capacity, or shows workloads only if you can see only some projects and domains. The chart is hidden once you drill into a task or a run. With a reusable environment open, it shows **Slot cost over time** instead, split into used and empty slots.
+The chart under the map shows how cost moved across the range, in one-hour bars, or four-hour bars for **30d**. At the organization level each bar is split into workloads, system pods, and unallocated capacity, or shows workloads only if you can see only some projects and domains. On a project's Costs page, the chart covers the selected domain. The chart is hidden once you drill into a task or a run. With a reusable environment open, it shows **Slot cost over time** instead, split into used and empty slots.
 
 Bars from the last two hours are drawn lighter, because their cost can still rise.
 
@@ -118,7 +120,7 @@ Use this table to see which node types carry your unallocated capacity, or to co
 
 ## A project's Costs page
 
-A project's Costs page has the same summary and map, starting at the project. Switch between **Map by task** and **Top 100 runs** to see either the map or a ranked list of the project's most expensive runs.
+A project's Costs page has the same summary and map, starting at the project in the selected domain. Switch between **Map by task** and **Top 100 runs** to see either the map or a ranked list of the most expensive runs in that project and domain.
 
 ![A project's Costs page, with the switch between Map by task and Top 100 runs](../_static/images/user-guide/costs/project-costs.png)
 
