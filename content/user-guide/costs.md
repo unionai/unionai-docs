@@ -133,7 +133,7 @@ The organization and project Costs pages have a search box next to **Data as of*
 - Paste a link to a run, or to a run's cost page, to open that run's cost page.
 - Enter a run ID to look it up in the last 120 days. If the run has cost in one project and domain, its cost page opens. The same run ID can exist in more than one project or domain. If it does, the search lists each one with its cost, so you can pick one.
 
-On a project's Costs page, a run ID is looked up only in that project.
+On a project's Costs page, a run ID is looked up only in that project and domain.
 
 ## Limitations
 
