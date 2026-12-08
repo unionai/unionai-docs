@@ -527,6 +527,54 @@ The cluster's pool must itself be live; undelete the pool first if it was
 deleted. Run `flyte update cluster <name> --activate` to reactivate cluster and
 queue together.
 
+## Monitor a cluster's GPUs
+
+> [!NOTE] Preview
+> The **GPUs** tab of a cluster's page in the console is a preview. It appears
+> only when Union.ai has turned it on for your organization, and only if you
+> have the `view_flyte_executions` action. Without either, the tab is hidden.
+> If your organization doesn't have the tab, ask the Union.ai team whether it's
+> available to you.
+
+The **GPUs** tab shows each NVIDIA GPU in the cluster, what holds it, and how
+busy it is, read live from the data plane. Totals at the top give the cluster's
+GPUs, how many are allocated, and their average utilization.
+
+Below the totals, a heatmap shows one cell per GPU, grouped by node pool. Each
+pool heading lists its node count and free capacity. Within a pool, gaps
+separate nodes; when a node has several whole GPUs, its cells are outlined as
+one group. The legend gives each cell's state:
+
+- **Free**: no pod holds the GPU.
+- **Allocated**: a pod holds the GPU. The shade shows its utilization, from 0
+  to 100%.
+- **Stopping / held**: no pod holds the GPU, but it takes no new work, because
+  its node is stopping or takes no new work, or the GPU is unhealthy.
+- **Missing metrics**: a pod holds the GPU, but there is no utilization
+  reading for it.
+- **Allocation unknown**: the node is starting or not ready, or its pods
+  couldn't be listed, so whether the GPU is in use is unknown.
+
+Nodes that don't report GPU capacity, such as a node scaling down, aren't
+counted as GPUs. A pool with such nodes has a **Show *n* nodes not reporting
+GPUs** toggle that adds them to the heatmap.
+
+Hover over a cell for its details, or select it to open the node in a drawer.
+From the drawer, open one GPU's metrics: utilization, memory, power,
+temperature, and PCIe charts over a time range you choose. These metrics come
+from the NVIDIA DCGM exporter, which the cluster's Prometheus scrapes. On a
+Self-Managed data plane, the `dataplane` chart installs the exporter only when
+`dcgm-exporter.enabled` is `true`, and its default is `false`. Pick an activity,
+the time a pod held the GPU, from the charts or the searchable activity menu
+to see its summary, with separate links to its action and its run where they
+are known. The page URL records the open node, GPU, and activity, so a copied
+link reopens the same drawer.
+
+On a run's page, **All activity on this GPU** in an attempt's metrics opens
+that attempt's GPU in this drawer, including after the node is gone, for as
+long as the cluster keeps that GPU's metrics (about a week). The link appears
+only when the **GPUs** tab is turned on for your organization.
+
 ## Troubleshoot a cluster
 
 Two commands show, from a cluster's data plane, how its
