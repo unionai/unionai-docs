@@ -51,7 +51,7 @@ In the tables below, ✓ means included and – means not included.
 | Concurrent actions | 10,000 | Custom |
 | Fanout (actions per run) | 200,000 | Custom |
 | Apps | ✓ | Custom |
-| Secrets, on Union-Managed data planes | 100 | 1,000 by default |
+| Secrets per organization on Union-Managed data planes, not counting those Union.ai provisions | 100 | 1,000 by default |
 | Named artifacts | Unlimited. Each version is billed as an action. | Unlimited. Each version is billed as an action. |
 | Tracked runs | Unlimited. Each finished action of a tracked run is billed at the action ladder's rates, counted on a separate ladder and invoice line. | Unlimited. Each finished action of a tracked run is billed at the action rate, on its own invoice line. |
 | Retention | 30 days, with 90-day trends. Runs that finished longer ago are hidden, not deleted. Stopped apps and inactive triggers last changed longer ago are hidden from lists. | Custom, contractual. Runs, stopped apps, and inactive triggers past it are hidden the same way. |
