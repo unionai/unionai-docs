@@ -96,9 +96,10 @@ for i in range(max_iterations):
 
 Groups provide hierarchical organization in the Flyte UI. Since critique and
 revise are traced functions (not separate tasks), groups help organize them.
-Each of these functions calls `call_llm`, which is also traced. It is recorded in
-the same group as the function that called it, not under it, so in the Union
-console it appears next to that function:
+`generate_initial_draft`, `critique_content`, and `revise_content` each call
+`call_llm`, which is also traced. It is recorded in the same group as the
+function that called it, not under it, so in the UI it appears next to that
+function:
 
 ```
 refine_report
