@@ -240,7 +240,7 @@ Container tasks support these types:
 - Primitives: `str`, `int`, `float`, `bool`
 - Temporal: `datetime.datetime`, `datetime.timedelta`
 - File system: `File`, `Dir`
-- Complex types: dataclasses and Pydantic models. In local execution, these don't work as outputs: Flyte passes the output file's text to the type's constructor, which raises `TypeError` (a dataclass with at most one required field gets the raw text as its first field instead).
+- Complex types: dataclasses and Pydantic models. In local execution, these don't work as outputs. Flyte passes the output file's text to the type's constructor as its only positional argument, which raises an error. The exception is a standard-library dataclass whose constructor accepts one positional argument: its first positional field holds the file's raw text.
 
 In remote execution, the copilot sidecar writes a dataclass or Pydantic input to its input file as MessagePack-encoded bytes.
 It fails on outputs of types other than those listed here, such as `list[int]` or `dict[str, int]`.
