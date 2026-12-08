@@ -12,6 +12,8 @@ This page walks you through creating the resources needed for a Union data plane
 
 > [!NOTE]
 > If you are installing at a cloud provider, use the cloud provider specific instructions. For a new deployment on AWS, GCP, or Azure, [set up from the Union.ai UI](../_index); for an existing Helm install, see [AWS](../aws/legacy), [GCP](../gcp/legacy), or [Azure](../azure/legacy). On OCI, see [OCI](./oci).
+>
+> Where the **Other** provider is turned on for your organization (early access), you can connect an on-premises cluster from the Union.ai UI instead of installing with Helm. See [Prepare other infrastructure](../other).
 
 ## Kubernetes cluster
 

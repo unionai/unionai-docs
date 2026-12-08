@@ -8,9 +8,9 @@ variants: -flyte +union
 
 # What Union.ai installs in your cluster
 
-Union.ai runs your tasks in your own cloud account. Your code, data, logs and container images stay there. Union.ai's control plane stores run metadata and pointers to your data, not the data itself.
+Union.ai runs your tasks in your own infrastructure: your cloud account or, with the **Other** provider, your own cluster and object store. Your code, data, logs and container images stay there. Union.ai's control plane stores run metadata and pointers to your data, not the data itself.
 
-To make this work, setup puts resources in two places: cloud resources you create when you [provision your cloud resources](./_index#set-up-from-the-unionai-ui), and services Union.ai installs in your Kubernetes cluster when you [connect your cluster](./connect-a-cluster). Union.ai's services run all the time, so your cloud bill includes a fixed amount even when no tasks run: on AWS, about **$400–450 per month** at on-demand prices. See [What it costs when nothing is running](#what-it-costs-when-nothing-is-running).
+To make this work, setup puts resources in two places: resources you create when you [provision your cloud resources](./_index#set-up-from-the-unionai-ui) (or, for the **Other** provider, [prepare other infrastructure](./other)), and services Union.ai installs in your Kubernetes cluster when you [connect your cluster](./connect-a-cluster). Union.ai's services run all the time, so your infrastructure cost includes a fixed amount even when no tasks run: on AWS, about **$400–450 per month** at on-demand prices. See [What it costs when nothing is running](#what-it-costs-when-nothing-is-running).
 
 ## Cloud resources you create
 

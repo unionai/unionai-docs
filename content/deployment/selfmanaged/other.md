@@ -38,7 +38,7 @@ The forms take only the values below. If your setup needs something they have no
 | Field | Value |
 |---|---|
 | **Object store** | The bucket, as `s3://<bucket-name>`. A key prefix after the bucket name is not supported. Union.ai keeps metadata and fast-registration uploads in this one bucket. |
-| **Object store endpoint** | The URL of the store's S3-compatible API, as the cluster reaches it, with its scheme: `https://` or `http://`. Plain `http://` is fine for a store inside the cluster, for example `http://minio.minio.svc.cluster.local:9000`. The data plane always sends path-style requests (`<endpoint>/<bucket>/<key>`), so the store must accept them. |
+| **Object store endpoint** | The URL of the store's S3-compatible API, as the cluster reaches it, with its scheme: `https://` or `http://`. `http://` is accepted, for example `http://minio.minio.svc.cluster.local:9000`, but then the data plane turns SSL off and task data and code bundles travel between the cluster and the store unencrypted. Use `https://` where the store serves it. The data plane always sends path-style requests (`<endpoint>/<bucket>/<key>`), so the store must accept them. |
 | **Image registry** | Optional. The registry host and repository that built images are pushed to and pulled from, without a scheme, for example `registry.internal:5000/union`. |
 
 **Register a cluster**, for a pool created with **Other**:
@@ -58,7 +58,7 @@ kubectl create secret generic 'storage-credentials' \
   --from-literal=secret_key=<your-secret-key>
 ```
 
-The form fills in the namespace and Secret name you entered. Replace `<your-access-key>` and `<your-secret-key>` with a key pair that can read and write the bucket. The key pair stays in your cluster. If your credentials live in a secret manager, deliver the Secret from there instead. See [Deliver the storage credentials](#deliver-the-storage-credentials).
+The form fills in the namespace and Secret name you entered. Replace `<your-access-key>` and `<your-secret-key>` with a key pair that can read and write the bucket. The key pair stays in your cluster, but not only in this Secret: the data plane writes it in plain text into the ConfigMaps of its services, and into the environment variables `FLYTE_AWS_ACCESS_KEY_ID` and `FLYTE_AWS_SECRET_ACCESS_KEY` of the pods that run your tasks. Anyone who can read ConfigMaps in the data plane's namespace, or inspect a task pod, can read the key pair. Use a key pair that gives access to this one bucket only. If your credentials live in a secret manager, deliver the Secret from there instead. See [Deliver the storage credentials](#deliver-the-storage-credentials).
 
 ## Find the object storage values
 
@@ -99,11 +99,13 @@ See [Cloudflare's S3 API guide for R2](https://developers.cloudflare.com/r2/get-
 
 ### Amazon S3 or another S3-compatible store
 
-For Amazon S3 used from outside AWS, the endpoint is the bucket's regional endpoint, `https://s3.<region>.amazonaws.com`, and the key pair belongs to an IAM user with read and write access to the bucket. For any other store, ask its administrator for the bucket name, the S3 API endpoint, and a key pair.
+For Amazon S3 used from outside AWS, the endpoint is the bucket's regional endpoint, `https://s3.<region>.amazonaws.com`, and the key pair belongs to an IAM user with read and write access to the bucket. The forms have no region field, and the data plane's storage configuration uses the region `us-east-1`. For a bucket in another region, ask your solutions team before you connect the cluster. For any other store, ask its administrator for the bucket name, the S3 API endpoint, and a key pair.
 
 ## Deliver the storage credentials
 
 The **Register a cluster** form gives a `kubectl create secret` command. If your organization keeps credentials in a secret manager, deliver the same Secret from there instead. What Union.ai reads is the same either way: a Secret with the name you enter in the form, in the data plane's namespace, with the keys `access_key_id` and `secret_key`.
+
+The data plane reads the Secret when its chart is rendered, at install and upgrade, not while it runs. If you change the Secret, for example when External Secrets Operator syncs a rotated key pair, the running services keep the old key pair until the data plane is next rendered. Before you rotate the key pair, ask your solutions team how to apply the new one, and keep the old one valid until it is applied and every task that started before then has finished.
 
 ### External Secrets Operator
 
