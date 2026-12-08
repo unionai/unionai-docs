@@ -126,7 +126,8 @@ Tip: --wait-for b83mjcidlo0nrrxxussyzygm0 avoids running it twice (call_tool).
 flyte fork <run-name> --wait-for <action> --abort-source main.py main --max_steps 4
 ```
 
-In Python, `fork()` takes the same options, and `fork_plan()` returns the plan as a `ForkPlan`
+In Python, `fork()` takes `abort_source`, `wait_for` and `wait_timeout`. In place of `--plan`, call
+`fork_plan()`, which returns the plan as a `ForkPlan`
 (`reused`, `in_flight`, `overridden`, `implied_reruns`):
 
 ```python
