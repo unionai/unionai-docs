@@ -179,8 +179,8 @@ Queues are created by your platform admin; see [Managing queues](../../clusters-
 
 ### Telling the timeout bounds apart
 
-Each bound in `flyte.Timeout` raises its own subclass of `flyte.errors.TaskTimeoutError`, so the parent can tell
-"never started" from "started but ran too long":
+Each bound in `flyte.Timeout` has its own subclass of `flyte.errors.TaskTimeoutError`. When the backend reports
+which bound fired, the parent can tell "never started" from "started but ran too long":
 
 | Exception | Bound that fired | Typical response |
 |---|---|---|
@@ -189,8 +189,16 @@ Each bound in `flyte.Timeout` raises its own subclass of `flyte.errors.TaskTimeo
 | `flyte.errors.DeadlineExceededError` | `deadline`: the total budget across all attempts ran out. | Usually give up, since the time budget is gone. |
 
 Existing `except flyte.errors.TaskTimeoutError` handlers catch all three. A backend that doesn't report which
-bound fired raises the base `flyte.errors.TaskTimeoutError`, so keep a handler for it if you need to support
-older deployments.
+bound fired raises the base `flyte.errors.TaskTimeoutError`.
+
+{{< variant flyte >}}
+{{< markdown >}}
+
+The open-source Flyte backend reports a `max_runtime` timeout this way, so keep a handler for the base class. It
+also doesn't enforce `max_queued_time`, so it never raises `flyte.errors.MaxQueuedTimeExceededError`.
+
+{{< /markdown >}}
+{{< /variant >}}
 
 ## Handling GPU hardware faults (Xid errors)
 
@@ -282,8 +290,8 @@ Like `requests.Response.raise_for_status`, it does nothing when the run succeede
 exception that awaiting the task as a sub-action would have raised, so everything on this page applies to runs
 too:
 
-- A run that timed out raises the matching `flyte.errors.TaskTimeoutError` subclass, such as
-  `flyte.errors.MaxQueuedTimeExceededError`.
+- A run that timed out raises `flyte.errors.TaskTimeoutError` or, when the backend reports which bound fired,
+  the matching subclass, such as `flyte.errors.MaxQueuedTimeExceededError`.
 - An aborted run raises `flyte.errors.ActionAbortedError`, including the abort reason.
 - A failed run raises the error converted from its error code: `flyte.errors.OOMError`, a
   `flyte.errors.GPUFaultError` subclass, or a `flyte.errors.RuntimeUserError` carrying your exception's class name
@@ -325,11 +333,22 @@ async def main(epochs: int = 3) -> str:
         return await train_a100(f"{prefix}-a100", epochs)
 ```
 
-Wrapping each launch in `@flyte.trace` with a stable run name makes the driver safe to retry. A finished step
-replays its recorded result or error. A step that was still waiting when the driver died launches again under
-the same name, and creating a run with an existing name returns that run, so the driver waits on it rather than
-starting a duplicate. For the full example, see
+On a Union backend, wrapping each launch in `@flyte.trace` with a stable run name makes the driver safe to retry.
+A step that returned replays its recorded result, and a step that raised a non-recoverable error raises it again.
+Any other step launches again under the same name: one that was still waiting when the driver died, or one that
+raised a recoverable error, which includes ordinary exceptions. Union treats a run name that already exists as
+that run and returns it, so the driver waits on it rather than starting a duplicate. For the full example, see
 [`run_of_runs.py`](https://github.com/flyteorg/flyte-sdk/blob/main/examples/advanced/run_of_runs.py).
+
+{{< variant flyte >}}
+{{< markdown >}}
+
+Depending on its version, the open-source Flyte backend can instead refuse a run name that already exists. The
+relaunched step then raises `flyte.errors.RuntimeUserError` with code `RunAlreadyExistsError` instead of waiting
+on the existing run.
+
+{{< /markdown >}}
+{{< /variant >}}
 
 {{< variant union >}}
 {{< markdown >}}
