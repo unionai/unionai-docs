@@ -15,7 +15,7 @@
       }
     ]
   },
-  "description": "Lean health overview for Union Self-Hosted: Base (onebox): pod health, API errors/latency, workflow & task execution, and resource headroom.",
+  "description": "Health overview for Union Self-Hosted Base: pod health, API errors and latency, workflow and task execution, and resource headroom.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -31,7 +31,7 @@
         "y": 0
       },
       "id": 100,
-      "title": "Status at a Glance",
+      "title": "Status at a glance",
       "type": "row"
     },
     {
@@ -143,7 +143,7 @@
           "refId": "A"
         }
       ],
-      "title": "Connected Workers",
+      "title": "Connected workers",
       "type": "stat"
     },
     {
@@ -239,7 +239,7 @@
           "refId": "A"
         }
       ],
-      "title": "Active Runs",
+      "title": "Active runs",
       "type": "stat"
     },
     {
@@ -292,7 +292,7 @@
           "refId": "A"
         }
       ],
-      "title": "Memory % of Limit",
+      "title": "Memory % of limit",
       "type": "stat"
     },
     {
@@ -357,7 +357,7 @@
         "y": 5
       },
       "id": 101,
-      "title": "API Health",
+      "title": "API health",
       "type": "row"
     },
     {
@@ -391,7 +391,7 @@
           "refId": "A"
         }
       ],
-      "title": "RPC Rate by Status Code",
+      "title": "RPC rate by status code",
       "type": "timeseries"
     },
     {
@@ -425,7 +425,7 @@
           "refId": "A"
         }
       ],
-      "title": "Top Failing RPCs (Non-OK)",
+      "title": "Top failing RPCs (non-OK)",
       "type": "timeseries"
     },
     {
@@ -469,7 +469,7 @@
           "refId": "C"
         }
       ],
-      "title": "RPC Latency (p50 / p95 / p99)",
+      "title": "RPC latency (p50 / p95 / p99)",
       "type": "timeseries"
     },
     {
@@ -481,7 +481,7 @@
         "y": 13
       },
       "id": 102,
-      "title": "Workflow & Task Execution",
+      "title": "Workflow and task execution",
       "type": "row"
     },
     {
@@ -515,7 +515,7 @@
           "refId": "A"
         }
       ],
-      "title": "Task Leases by State",
+      "title": "Task leases by state",
       "type": "timeseries"
     },
     {
@@ -549,7 +549,7 @@
           "refId": "A"
         }
       ],
-      "title": "Action Completions by Terminal Phase",
+      "title": "Action completions by terminal phase",
       "type": "timeseries"
     },
     {
@@ -588,7 +588,7 @@
           "refId": "B"
         }
       ],
-      "title": "Task Pods & Retries",
+      "title": "Task pods and retries",
       "type": "timeseries"
     },
     {
@@ -600,7 +600,7 @@
         "y": 21
       },
       "id": 103,
-      "title": "Resources & Database",
+      "title": "Resources and database",
       "type": "row"
     },
     {
@@ -639,7 +639,7 @@
           "refId": "B"
         }
       ],
-      "title": "Pod Memory vs Limit",
+      "title": "Pod memory vs limit",
       "type": "timeseries"
     },
     {
@@ -678,7 +678,7 @@
           "refId": "B"
         }
       ],
-      "title": "Pod CPU Usage vs Request",
+      "title": "Pod CPU usage vs request",
       "type": "timeseries"
     },
     {
@@ -690,7 +690,24 @@
         "defaults": {
           "unit": "s"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ops"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 7,
@@ -717,7 +734,7 @@
           "refId": "B"
         }
       ],
-      "title": "Database Call Latency (p95) & Errors",
+      "title": "Database call latency (p95) and errors",
       "type": "timeseries"
     }
   ],

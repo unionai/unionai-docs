@@ -128,10 +128,15 @@ Each alert's description says what to check first.
 
 ## Import the dashboard
 
-1. Port-forward Grafana and get the `admin` password:
+1. Port-forward Grafana:
 
    ```bash
    kubectl -n monitoring port-forward svc/kube-prometheus-stack-grafana 3000:80
+   ```
+
+   In another terminal, get the `admin` password:
+
+   ```bash
    kubectl -n monitoring get secret -l app.kubernetes.io/component=admin-secret \
      -o jsonpath='{.items[0].data.admin-password}' | base64 --decode
    ```
