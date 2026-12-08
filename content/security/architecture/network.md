@@ -12,9 +12,9 @@ The network architecture reinforces the [two-plane separation](./two-plane-separ
 
 ## Outbound-only model
 
-All orchestration and customer-data connections between the data plane and Union.ai are initiated by the data plane. Under the default tier, the customer's network requires only standard outbound HTTPS access to Cloudflare edge nodes. No inbound firewall rules, port forwarding, or VPN configuration are needed at the customer's external perimeter. In Union-Managed deployments, Union.ai also connects to the cluster's Kubernetes API to manage the cluster. That connection uses the public API endpoint unless a private endpoint is configured. See [Private connectivity (Union-Managed)](./private-connectivity).
+All orchestration and customer-data connections between the data plane and Union.ai are initiated by the data plane. Under the default tier, the customer's network needs outbound access to two destinations: the Union.ai control plane at your tenant endpoint on TCP 443, and the Cloudflare edge network on TCP 7844 for the Direct-to-Data-Plane tunnel. See [Egress requirements](#egress-requirements). No inbound firewall rules, port forwarding, or VPN configuration are needed at the customer's external perimeter. In Union-Managed deployments, Union.ai also connects to the cluster's Kubernetes API to manage the cluster. That connection uses the public API endpoint unless a private endpoint is configured. See [Private connectivity (Union-Managed)](./private-connectivity).
 
-At the external perimeter, this model eliminates the inbound attack surface for orchestration and customer-data traffic. These paths add no externally-listening services on the customer's network for an attacker to discover through port scanning or exploit through service vulnerabilities. For these paths, the customer's external network perimeter remains unaffected by the Union.ai integration, and firewall management at the perimeter is simplified to a single rule: permit outbound HTTPS, which most enterprise networks already allow.
+At the external perimeter, this model eliminates the inbound attack surface for orchestration and customer-data traffic. These paths add no externally-listening services on the customer's network for an attacker to discover through port scanning or exploit through service vulnerabilities. For these paths, the customer's external network perimeter remains unaffected by the Union.ai integration, and firewall management at the perimeter is limited to permitting those two outbound destinations.
 
 The trust model is customer-initiated: the data plane decides when and whether to connect, and the customer can sever either channel at any time by blocking outbound traffic or shutting down the data plane operator.
 
@@ -82,7 +82,7 @@ dig <tenant>.hosted.unionai.cloud
 
 Allowlist the addresses returned, and refresh the allowlist periodically. Where your egress policy supports it, prefer an FQDN- or DNS-based rule over static IPs so that load-balancer changes are picked up automatically.
 
-**Before your tenant is provisioned** — or wherever you must stage egress rules ahead of time — allowlist the current production regional control plane load balancers below, or resolve their DNS names for the latest addresses. Your tenant endpoint resolves to the load balancer in its region, so the addresses returned by `dig` match the corresponding row.
+**Before your tenant is provisioned** — or wherever you must stage egress rules ahead of time — allowlist the current production regional control plane load balancers below, or resolve their DNS names for the latest addresses. Your tenant endpoint resolves to a load balancer in its region, so the addresses returned by `dig` appear in the corresponding row.
 
 | Region | Control plane load balancer (DNS) | Current IP addresses |
 |---|---|---|
@@ -93,12 +93,7 @@ Allowlist the addresses returned, and refresh the allowlist periodically. Where 
 
 These addresses are current as of July 2026 and can change; where possible allowlist by DNS (re-resolving the names above) rather than pinning the IPs, and re-verify with your Union account team. 
 
-We are currently transition from ingress-nginx to envoy-gateway so please allowlist both control plane load balancers.
-
-### VPN alternative to the tunnel
-
-> [!NOTE]
-> A forthcoming VPN-based option will let the data plane connect without the Cloudflare Tunnel, making the `cloudflared` egress on TCP 7844 optional. This is not yet available: under the default tier today, the Direct-to-Data-Plane tunnel requires outbound TCP 7844 to the Cloudflare edge. Enterprise customers who need to eliminate the third-party tunnel path now can use the [Sovereign Data Plane](./sovereign-data-plane) tier, which replaces it with a customer-managed internal load balancer reachable only from the corporate VPN.
+Each region has two control plane load balancers, both listed in its row. Allowlist both, whichever approach you use: if you allowlist the addresses `dig` returns for your tenant endpoint, also allowlist both load balancers in your region's row.
 
 ## Client (CLI, SDK, and UI) network requirements
 

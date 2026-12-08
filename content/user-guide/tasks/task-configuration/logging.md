@@ -17,7 +17,7 @@ Splitting the two lets you turn up Flyte's internal logging for debugging withou
 
 ## Set the logging level with environment variables
 
-The quickest way to set the level is via environment variables. They apply to both local and remote runs.
+The quickest way to set the level is via environment variables. When you launch a remote run, Flyte sends the effective framework and user log levels with it, so `LOG_LEVEL` and `USER_LOG_LEVEL` apply in the remote task too. `LOG_FORMAT` carries over only when you launch with the `flyte` CLI, which reads it as its `--log-format` option. A run launched with `flyte.with_runcontext()` uses that function's `log_format` argument, which defaults to `console`. `DISABLE_RICH_LOGGING` and `FLYTE_RESET_ROOT_LOGGER`, set in your shell, affect only the local process.
 
 | Variable | Controls | Default |
 |----------|----------|---------|
@@ -133,11 +133,12 @@ import flyte
 env = flyte.TaskEnvironment(
     name="my_env",
     env_vars={
-        "LOG_FORMAT": "json",
         "FLYTE_RESET_ROOT_LOGGER": "1",
     },
 )
 ```
+
+Runs you launch with the `flyte` CLI or `flyte.with_runcontext()` set `LOG_FORMAT` themselves, defaulting to `console`, and that value overrides one in `env_vars`. For JSON output from those runs, launch with `log_format="json"` in `flyte.with_runcontext()` or with `flyte --log-format json run`. The root handler uses the same format.
 
 ## Related
 

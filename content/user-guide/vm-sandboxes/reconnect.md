@@ -144,7 +144,7 @@ flyte delete sandbox my-agent
 flyte delete sandbox agent-1 agent-2 --yes --reason "experiment finished"
 ```
 
-A deleted sandbox is gone for good. Its run is aborted if one is running, the disks its runs kept are dropped, and it can't be connected to or resumed again. Its name is free for a new sandbox. The command asks for confirmation unless you pass `--yes`.
+A deleted sandbox is gone for good. Its run is aborted if one is running, the disks its runs kept are dropped, and it can't be connected to or resumed again. Its name isn't freed: a new sandbox needs another name. The command asks for confirmation unless you pass `--yes`.
 
 ## Find a sandbox without creating one
 

@@ -122,7 +122,7 @@ When you rerun a workflow, Flyte serves cached results for unchanged tasks that 
 
 When something fails, Flyte doesn't make you start over. Failed workflows can resume from where they left off:
 
-- **Completed tasks are preserved**: successful outputs remain cached
+- **Completed tasks are preserved**: tasks with caching enabled keep their successful outputs cached
 - **Retry from failure point**: no need to re-execute what already succeeded
 - **Fine-grained checkpoints**: the `@flyte.trace` decorator creates checkpoints within tasks
 
@@ -143,7 +143,7 @@ Consider a data pipeline that processes thousands of files, trains a model, and 
 
 - If file processing fails on item 847, you fix the issue and resume from item 847
 - If training succeeds, but deployment fails, you redeploy without retraining
-- If you rerun next week with the same data, cached results skip redundant computation
+- If you rerun next week with the same data, tasks with caching enabled skip redundant computation
 - If you need to audit what happened, every step is recorded
 
 Flyte gives you the flexibility of Python scripts with the reliability of a production system.

@@ -38,7 +38,7 @@ Everything else is the same. You open sessions, run commands, and move files wit
 
 Use `"gvisor"` when:
 
-- You want to start now, on the nodes you already have.
+- You want to use the nodes you already have.
 - The code needs a Python and shell environment: run scripts, install packages, run tests.
 - You do not want to operate a separate node pool for sandboxes.
 
@@ -87,7 +87,7 @@ Leaving that shell suspends the sandbox, and the same command resumes it. See [K
 
 A committed disk, a published disk, or a snapshot can only start sessions of the runtime that made it. A disk committed by a gVisor session does not start a microVM session, and a microVM's disk does not start a gVisor session.
 
-If you use both runtimes, build your environment once for each. A session restored from a snapshot runs in the runtime that took the snapshot, whatever `runtime_class` the environment you restore it through has.
+If you use both runtimes, build your environment once for each. Restore a snapshot through an environment with the `runtime_class` that took it.
 
 ## Isolation trade-offs
 

@@ -10,7 +10,7 @@ variants: -flyte +union
 
 ## Built-in roles
 
-Union.ai provides three user-assignable roles with progressively broader permissions.
+Union.ai provides three built-in roles for your users, with progressively broader permissions.
 
 | Role | Capabilities |
 |---|---|
@@ -18,7 +18,7 @@ Union.ai provides three user-assignable roles with progressively broader permiss
 | Contributor | Create/abort runs, deploy tasks, manage secrets within assigned projects |
 | Viewer | Read-only: runs, actions, logs, reports |
 
-Additional internal system roles exist for platform operations but are not user-visible or user-assignable.
+Every organization also has a `support` role, with Contributor permissions plus access to support endpoints, intended only for support use. It appears in role listings such as `flyte get role`. Other internal system roles exist for platform operations and are hidden from role listings.
 
 ## Custom policies
 

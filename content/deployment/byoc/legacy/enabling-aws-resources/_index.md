@@ -83,16 +83,15 @@ Within that cluster, the Kubernetes pods allocated to run your task code are org
   For example, code in the `development` domain of project `foo` runs in the namespace `foo-development` while code in the `staging` domain of project `bar` runs in the namespace `bar-staging`, and so forth.
 * By default, all project-domain namespaces are bound to a common IAM role which we will refer to as `<UserFlyteRole>`.
   Its actual name differs from organization to organization. **The actual name will have the form `<YourOrgPrefix>-userflyterole`**.
-* The role `<UserFlyteRole>` has an attached policy called `userflyterole`.
+* The role `<UserFlyteRole>` has an attached policy whose name has the same form, `<YourOrgPrefix>-userflyterole`.
   This policy contains all the permissions granted to your task code when your data plane was set up.
   If you requested permissions for resources specific to your organization at set up time, they will have been added here.
 
-> [!NOTE] `<UserFlyteRole>` vs `userflyterole`
+> [!NOTE] `<UserFlyteRole>` vs its policy
 > The entity that we refer to here as `<UserFlyteRole>` is an IAM role.
 > As mentioned the actual name of this role in your system will be of the form `<YourOrgPrefix>-userflyterole.`
 >
-> By default, this role has an attached IAM policy called `userflyterole`.
-> This is the literal name used in all AWS-based data planes.
+> By default, this role has an attached IAM policy whose name has the same form, `<YourOrgPrefix>-userflyterole`.
 >
 > **Be aware of the difference and don't get these two things confused!**
 
@@ -118,7 +117,7 @@ You can then choose whether to enable **global access** or **project-domain-scop
 * [**To enable project-domain-scoped access**](#setting-up-project-domain-scoped-access) to your resource:
   * Create your own custom role (let's refer to it `<CustomRole>`)
   * Attach `<CustomPolicy>` to `<CustomRole>`.
-  * Also, attach the policy called `userflyterole` to `<CustomRole>` (this will ensure that `<CustomRole>` has all the default permissions needed to allow tasks to run).
+  * Also, attach the `<YourOrgPrefix>-userflyterole` policy to `<CustomRole>` (this will ensure that `<CustomRole>` has all the default permissions needed to allow tasks to run).
   * Attach `<CustomRole>` to the desired project-domain namespace.
 
 ![Diagram of the AWS IAM roles and policies used for project-domain-scoped access in Union](../../../../_static/images/user-guide/integrations/enabling-aws-resources/union-roles.png)
@@ -175,7 +174,7 @@ To set up project-domain-scoped access, you do this:
 In AWS:
 
 * Create the IAM role, `<CustomRole>`.
-* Add the `userflyterole` policy to `<CustomRole>`.
+* Add the `<YourOrgPrefix>-userflyterole` policy to `<CustomRole>` (search the policies for `userflyterole` to find it).
 * Add `<CustomPolicy>` to `<CustomRole>`.
 
 In Union.ai:
@@ -189,7 +188,7 @@ In Union.ai:
 3. Choose the **Web identity** role type.
 4. In the **Identity provider** dropdown select `oidc.eks.<Suffix>.`Record this name.
 5. Choose `sts.amazonaws.com` as the **Audience** and select **Next**.
-6. On the **Add permissions** page, search for the `userflyterole` policy and check the box beside it and select **Next**.
+6. On the **Add permissions** page, search for `userflyterole`, check the box beside the `<YourOrgPrefix>-userflyterole` policy, and select **Next**.
 7. Enter a name and description for this role.
 8. Under **Step 1: Select trusted entities**, click edit and _replace_ the `Condition` block with the following, where `oidc.eks.<Suffix>` is the value from step 4, and `<Project>`, and `<Domain>` are the Union.ai project and domain pairs you want to set custom permissions for. Repeat for each project-domain pair.
 

@@ -515,7 +515,7 @@ works:
    the workloads where the `sbatch` glue was worst. Nothing expensive is at risk while you settle
    the image and data-access questions.
 2. **Move single-node training next.** By this point the image is validated and the data is coming
-   in as arguments, so what you pick up is reproducible environments, spot with automatic fallback,
+   in as arguments, so what you pick up is reproducible environments, spot capacity,
    checkpoint recovery, and run metadata.
 3. **Move multi-node training last.** It is the most performance-sensitive workload in the stack,
    and by the time you get to it, everything underneath it has already been exercised.

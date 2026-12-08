@@ -31,14 +31,14 @@ How the rules apply:
 
 - **Enforced outside the VM.** The microVM has no network device. Its traffic leaves only through an agent on the node, which applies the policy to every TCP and UDP flow. Code with root in the VM cannot change it.
 - **Domain allowlists use the sandbox's own DNS.** Names not on the list do not resolve, and a TLS connection's server name must be one of the allowed domains.
-- **Your cluster is closed unless you open it.** Private ranges (your cluster's pods, services, and nodes) are refused in every mode unless `cidrs` names them.
+- **Your cluster is closed unless you open it.** Private ranges (your cluster's pods, services, and nodes) are refused in every mode. A sandbox reaches a private range only if `cidrs` names it and Union.ai has made that range reachable from your cluster's microVM nodes. No range is reachable by default.
 - **The cloud metadata server is always unreachable.** Link-local addresses, including `169.254.169.254`, are refused in every mode, even with `Network.internet()`. Code in a sandbox cannot read the node's cloud credentials.
 - **TLS is end to end.** The agent checks the server name a connection asks for, but does not terminate TLS.
 - **Nothing connects in from the network.** A sandbox is reached only through its session API, which takes the session's token. Servers in the sandbox are reached through `sb.port_url()`. Inside your cluster, that URL carries the token. See [Port URLs](#port-urls).
 
 A network is either open or an allowlist. Setting both raises a `ValueError`.
 
-To reach an internal service, such as a package mirror in your VPC, allow its range explicitly:
+An internal service, such as a package mirror in your VPC, is reachable only if Union.ai has made its range reachable from your microVM nodes. Where it has, allow the range explicitly:
 
 ```python
 sandbox.Network.allow("pypi.internal.example.com", cidrs=("10.20.0.0/24",))

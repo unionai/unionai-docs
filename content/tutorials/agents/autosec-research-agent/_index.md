@@ -11,7 +11,7 @@ variants: +flyte +union
 > [!NOTE]
 > Code available [on GitHub](https://github.com/unionai/unionai-examples/tree/main/v2/tutorials/autosec_research_agent).
 
-This tutorial demonstrates an autonomous security-research agent on Flyte. The pipeline fans out across bundled C source files (each with a planted memory-corruption bug), runs static analysis, uses a `flyte.ai.agents.Agent` to hypothesize vulnerabilities, builds proof-of-concept payloads, and validates exploits inside an on-device [unionai-sandbox](../../../user-guide/agents/sandboxing/_index) user-namespace session.
+This tutorial demonstrates an autonomous security-research agent on Flyte. The pipeline fans out across bundled C source files (five with a planted memory-corruption bug, three deliberately secure), runs static analysis, and uses a `flyte.ai.agents.Agent` to hypothesize vulnerabilities. For each target it judges vulnerable, it builds a proof-of-concept payload and validates the exploit inside an on-device [unionai-sandbox](../../../user-guide/agents/sandboxing/_index) user-namespace session.
 
 Flyte provides:
 
@@ -44,7 +44,7 @@ The Python packages are declared at the top of the file using the `uv` script st
 
 ## Run the security pipeline
 
-Each target flows through four stages: static scan, LLM hypothesis, PoC construction, and sandbox validation. The `run_autosec_agent` driver task analyzes all bundled targets in parallel and streams a findings report.
+Each target goes through a static scan and an LLM hypothesis. A target the hypothesis judges vulnerable then goes on to PoC construction and sandbox validation. The rest are reported as secure. The `run_autosec_agent` driver task analyzes all bundled targets in parallel and streams a findings report.
 
 {{< code file="/unionai-examples/v2/tutorials/autosec_research_agent/main.py" fragment=pipeline lang=python >}}
 

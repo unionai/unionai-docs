@@ -49,7 +49,7 @@ molecule in the pool has a gap near 3 eV, and fewer than 1 molecule in 100 has a
 
 The oracle is real compute, not a table lookup. For each molecule it embeds 8 3D conformers with
 RDKit, relaxes them with a force field, optimizes the best 3 with GFN2-xTB, and reads the
-orbital energies of the lowest-energy structure. That takes a few seconds per molecule and can
+orbital energies of the lowest-energy structure. That takes about 10 seconds per molecule and can
 fail in several ways, which is what makes it a fair stand-in for a lab.
 
 ```mermaid
@@ -79,7 +79,7 @@ flowchart LR
 | Keep the surrogate's imports and data warm between rounds | A one-replica reusable environment for `propose` |
 | Let a scientist approve each batch | `flyte.new_condition`, with a timeout that auto-approves |
 | Resume a crashed loop from the last finished round | Each round is a cached task whose output is the whole loop state |
-| See the loop's progress while it runs | A live report, with tabs for the surrogate, the batches, and the oracle |
+| See the loop's progress while it runs | A live report refreshed after every round, and tabs for the surrogate, the batches, and the oracle when the loop ends |
 | Keep the result | `flyte.artifacts` with a dataset card |
 
 ## Getting started
@@ -173,9 +173,9 @@ down, skipping molecules too similar to one already picked.
 
 {{< code file="/unionai-examples/v2/tutorials/closed_loop_discovery/surrogate.py" fragment=select lang=python >}}
 
-`propose` retrains the ensemble on every successful measurement so far and scores the whole
-pool. It also predicts the random control batch, which gives an unbiased, prospective test of
-the model every round.
+`propose` retrains the ensemble on every successful measurement of the seed library and the
+model's own batches so far, and scores the whole pool. It also predicts the random control
+batch, which gives an unbiased, prospective test of the model every round.
 
 {{< code file="/unionai-examples/v2/tutorials/closed_loop_discovery/discovery.py" fragment=propose lang=python >}}
 

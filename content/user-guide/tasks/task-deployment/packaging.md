@@ -63,8 +63,9 @@ Flyte includes modules that are:
 - ✅ **Loaded when environment is parsed** (imported at module level)
 - ✅ **Part of your codebase** (not system packages)
 - ✅ **Within your project directory**
-- ❌ **NOT lazily loaded** (imported inside functions)
 - ❌ **NOT system-installed packages** (e.g., from site-packages)
+
+Modules imported only inside functions (lazily loaded) are bundled only when `ruff` 0.14.11 or later is on your `PATH`: Flyte then also adds every project module reachable through `ruff analyze graph` import edges. Without `ruff`, lazily loaded modules are left out.
 
 #### Example: Basic automatic bundling
 
@@ -80,8 +81,8 @@ env = flyte.TaskEnvironment(
 
 @env.task
 def process_data(x: int) -> int:
-    # This import won't be bundled (lazy load)
-    from another_module import util  # ❌ Not bundled automatically
+    # Lazy load: bundled only when ruff is on PATH
+    from another_module import util
     return helper.transform(x)
 
 if __name__ == "__main__":
@@ -98,7 +99,7 @@ flyte run app.py process_data --x 42
 
 Flyte automatically:
 
-1. Bundles `app.py` and `my_module.py`
+1. Bundles `app.py` and `my_module.py`, plus `another_module.py` when `ruff` 0.14.11 or later is on your `PATH`
 2. Preserves the directory structure
 3. Uploads to blob storage
 4. Makes it available in the remote container
@@ -125,7 +126,11 @@ from tasks.data_tasks import load_data    # ✅ Bundled
 from tasks.ml_tasks import train_model    # ✅ Bundled
 # utils modules imported in tasks are also bundled
 
-@flyte.task
+# If load_data and train_model are tasks in their own TaskEnvironment,
+# list those environments in depends_on=[...] so flyte.run deploys them too
+env = flyte.TaskEnvironment(name="pipeline")
+
+@env.task
 def pipeline(dataset: str) -> float:
     data = load_data(dataset)
     accuracy = train_model(data)
@@ -146,7 +151,7 @@ Control exactly what gets bundled by configuring the copy style.
 
 Four values are accepted:
 
-1. **`"loaded_modules"`** (default) - Bundle only the Python modules from your project that the process has imported
+1. **`"loaded_modules"`** (default) - Bundle the Python modules from your project that the process has imported, plus, when `ruff` 0.14.11 or later is on your `PATH`, the project modules they import inside functions
 2. **`"all"`** - Bundle everything in the working directory
 3. **`"none"`** - Skip bundling entirely (requires code in container)
 4. **`"custom"`** - Used by the CLI to bundle a file list it has already worked out. `flyte.with_runcontext()` rejects it
@@ -186,8 +191,10 @@ flyte run --copy-style=all app.py my_task --input-data sample.csv
 
 Skip code bundling (see [Container-based deployment](#container-based-deployment)):
 
+`copy_style="none"` requires an explicit `version`:
+
 ```python
-run = flyte.with_runcontext(copy_style="none").run(my_task, x=10)
+run = flyte.with_runcontext(copy_style="none", version="v1.0.0").run(my_task, x=10)
 ```
 
 ### Including additional files with `include`
@@ -258,7 +265,7 @@ Good fits:
 >
 > For larger assets, prefer one of these instead:
 >
-> 1. **Store in object storage (most recommended)**: keep the file in S3, GCS, or Azure Blob and read it with `flyte.io.File("s3://...")` or the cloud SDK of your choice. The file is fetched only when needed, cached independently of the code bundle, and can be updated without redeploying.
+> 1. **Store in object storage (most recommended)**: keep the file in S3, GCS, or Azure Blob and read it with `flyte.io.File(path="s3://...")` or the cloud SDK of your choice. The file is fetched only when needed, cached independently of the code bundle, and can be updated without redeploying.
 > 2. **Bake into the container image**: use [`Image.with_source_file()` or `Image.with_source_folder()`](#image-source-copying-methods) when the asset is stable and tied to a specific image version. The file is downloaded once when the image is pulled, not on every run.
 
 ### Controlling the root directory
@@ -308,19 +315,21 @@ project/
 # src/workflows/pipeline.py
 import pathlib
 import flyte
-from utils.helpers import process  # Relative import from project root
+from src.utils.helpers import process  # Import path from project root
 
 # Set root to project root (not src/)
 flyte.init_from_config(
     root_dir=pathlib.Path(__file__).parent.parent.parent
 )
 
-@flyte.task
+env = flyte.TaskEnvironment(name="pipeline")
+
+@env.task
 def my_task():
     return process()
 ```
 
-**Root set to `project/` so imports like `from utils.helpers` work correctly.**
+**Root set to `project/` so imports like `from src.utils.helpers` work correctly.**
 
 ##### Use case 2: Shared utilities
 
@@ -477,12 +486,9 @@ async def process(n: int) -> int:
     import os
     print(f"Running in {os.getenv('ENV')} environment")
     return n * 2
-
-if __name__ == "__main__":
-    flyte.init_from_config()
-    run = flyte.run(process, n=5)
-    print(run.url)
 ```
+
+Run it with `flyte run environment_picker.py process --n 5`. `create_env()` calls `flyte.current_domain()` when the module is imported, so running the file with `python` fails with `InitializationError`: Flyte isn't initialized yet at that point.
 
 **Why this works:**
 
@@ -535,16 +541,16 @@ Three key steps:
 
 #### 1. Set `copy_style="none"`
 
-Disable runtime code bundling:
+Disable runtime code bundling, and set an explicit version, which `copy_style="none"` requires:
 
 ```python
-flyte.with_runcontext(copy_style="none").run(my_task, n=10)
+flyte.with_runcontext(copy_style="none", version="v1.0.0").run(my_task, n=10)
 ```
 
 Or via CLI:
 
 ```bash
-flyte run --copy-style=none app.py my_task --n 10
+flyte run --copy-style=none --version v1.0.0 app.py my_task --n 10
 ```
 
 #### 2. Copy code into image
@@ -783,6 +789,7 @@ Or via CLI:
 ```bash
 flyte run \
   --copy-style=none \
+  --version v1.2.3 \
   --image my-app-image=myregistry.com/my-app:v1.2.3 \
   app.py process --x 10
 ```
@@ -963,20 +970,20 @@ if __name__ == "__main__":
 
 **Solutions:**
 
-1. **Check loaded modules** - Ensure modules are imported at module level:
+1. **Check loaded modules** - Import modules at module level, or put `ruff` 0.14.11 or later on your `PATH`:
 
    ```python
    # ✅ Good - bundled automatically
    from mymodule import helper
 
-   @flyte.task
+   @env.task
    def my_task():
        return helper.process()
    ```
 
    ```python
-   # ❌ Bad - not bundled (lazy load)
-   @flyte.task
+   # ❌ Bad without ruff - not bundled (lazy load)
+   @env.task
    def my_task():
        from mymodule import helper
        return helper.process()
@@ -1037,11 +1044,12 @@ if __name__ == "__main__":
 3. **Store data in remote storage** instead of bundling:
 
    ```python
-   @flyte.task
+   @env.task
    def my_task():
        # Read from S3/GCS instead of local files
        import flyte.io
-       data = flyte.io.File("s3://bucket/data.csv").open().read()
+       with flyte.io.File(path="s3://bucket/data.csv").open_sync() as fh:
+           data = fh.read()
    ```
 
 ### Container build failures
