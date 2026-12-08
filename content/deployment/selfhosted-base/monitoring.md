@@ -52,7 +52,7 @@ curl -s localhost:10254/metrics | grep '^leasor:workers_connected'
 leasor:workers_connected 1
 ```
 
-The Deployment has your Helm release's name, followed by `-selfhosted-base` if the release has any other name. `kubectl -n union get deploy` lists it.
+The Deployment is named after your Helm release: the release name itself if it contains `selfhosted-base`, otherwise `<release>-selfhosted-base`. `kubectl -n union get deploy` lists it.
 
 Then apply the PodMonitor:
 
@@ -142,7 +142,7 @@ Each alert's description says what to check first.
    ```
 
 2. Open `http://localhost:3000`, then **Dashboards → New → Import**.
-3. Upload {{< download "/_static/public/selfhosted-base/selfhosted-base-dashboard.json" "selfhosted-base-dashboard.json" >}} and select your Prometheus data source.
+3. Upload {{< download "/_static/public/selfhosted-base/selfhosted-base-dashboard.json" "selfhosted-base-dashboard.json" >}} and click **Import**. If your Prometheus isn't Grafana's default data source, select it in the dashboard's **Datasource** list.
 4. If you installed Self-Hosted Base in another namespace, set the dashboard's **Namespace** field to it.
 
 The dashboard has four rows:
@@ -175,4 +175,4 @@ Self-Hosted Base doesn't monitor your PostgreSQL database or your bucket. Use yo
 | `SelfHostedBaseRestarting` fires right after you install with `bundled.enabled: true` | Self-Hosted Base starts before the bundled PostgreSQL accepts connections, and restarts until it does. The alert clears within 15 minutes. |
 | `SelfHostedBaseDown` fires, but the pod is running | Prometheus isn't scraping it. Check that the PodMonitor's `release` label matches your Prometheus's `podMonitorSelector` (`kubectl get prometheus -A -o yaml \| grep -A2 podMonitorSelector`), and that its namespaces match your install. |
 | The rules don't appear in Prometheus | The PrometheusRule's `release` label doesn't match your Prometheus's `ruleSelector`. |
-| **Actions finishing by phase**, retries, and the database panels show **No data** | These series appear after the first task runs. |
+| **Action completions by terminal phase**, the retries series in **Task pods and retries**, and **Database call latency (p95) and errors** show **No data** | These series appear after the first task runs. |
