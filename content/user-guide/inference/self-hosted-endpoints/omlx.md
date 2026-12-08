@@ -22,11 +22,11 @@ On the Mac:
 
 The app looks for oMLX in this order:
 
-1. An `omlx` command on the app's `PATH`, which holds only the `bin` directory of the environment the app runs in. That environment has `image`'s pip packages.
+1. An `omlx` command on the app's `PATH`: the `bin` directory of the environment the app runs in, then `/usr/bin`, `/bin`, `/usr/sbin`, and `/sbin`. That environment has `image`'s pip packages.
 2. `/opt/homebrew/bin/omlx`, then `/usr/local/bin/omlx`.
 3. The `omlx.cli` module, imported from the app's environment.
 
-An oMLX installed with pip into another Python environment is found only if its `omlx` command is in `/opt/homebrew/bin` or `/usr/local/bin`. If none of these finds oMLX, the server exits with code 127 and prints that oMLX is not installed, with the install commands.
+An oMLX installed with pip into another Python environment is found only if its `omlx` command is in `/usr/bin`, `/bin`, `/usr/sbin`, `/sbin`, `/opt/homebrew/bin`, or `/usr/local/bin`. If none of these finds oMLX, the server exits with code 127 and prints that oMLX is not installed, with the install commands.
 
 ## Basic oMLX endpoint
 

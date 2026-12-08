@@ -147,7 +147,7 @@ new_checkpoints = await sb.volumes["/ckpt"].commit()  # an ROBlockVolume
 
 A snapshot, a suspend, and a fork save the disk and every volume together, so the sandbox continues with a consistent set. These saved copies belong to the snapshot or the fork. They are not versions of your volumes: to get an `ROBlockVolume` you can pass on, call `commit()` on the mount.
 
-When you continue from a snapshot, `volumes=` may only repeat paths the sandbox already mounts, each in the same mode. Anything else raises `SandboxUsageError`.
+When you continue from a snapshot, leave out `volumes=` or name exactly the paths the sandbox mounts, each in the same mode. If the session resumes in place, through the `SandboxEnvironment` that suspended it, a path the sandbox doesn't mount or a different mode raises `SandboxUsageError`. If the snapshot is restored on a new session, any other set of paths and modes fails the start with `SandboxSessionError`, including a set that leaves out one of the sandbox's paths.
 
 With `env.connect`, `volumes=` applies only when the call creates the sandbox, and `create=False` takes none. See [Keep a sandbox and come back to it](./reconnect).
 

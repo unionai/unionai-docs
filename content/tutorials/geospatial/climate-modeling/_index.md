@@ -75,7 +75,7 @@ Here’s what each environment is responsible for:
 - **`dask_env`**: Provides a distributed Dask cluster for preprocessing. A scheduler and multiple workers handle data fusion and transformation in parallel.
 - **`cpu_env`**: Handles data ingestion and orchestration. This environment also includes the secrets required to access the ERA5 API.
 
-The `depends_on` setting on `cpu_env` ensures that Flyte builds the GPU and Dask images first. Once those environments are ready, the orchestration task can launch the specialized simulation and preprocessing tasks.
+The `depends_on` setting on `cpu_env` means that deploying `cpu_env` also deploys the GPU and Dask environments, so the orchestration task can launch the specialized simulation and preprocessing tasks.
 
 ### Data ingestion: multiple sources in parallel
 

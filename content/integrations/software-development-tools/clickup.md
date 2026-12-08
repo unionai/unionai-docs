@@ -16,7 +16,7 @@ Receive [ClickUp](https://developer.clickup.com/docs/webhooks) webhooks in Flyte
 pip install "flyteplugins-clickup[app]"
 ```
 
-Requires `flyteplugins-clickup` 2.10.7 or later and Python 3.10 or later. Earlier releases read the wrong signature header and reject every delivery. The `app` extra adds `fastapi` and `uvicorn` for serving the receiver.
+Requires `flyteplugins-clickup` 2.10.7 or later and Python 3.11 or later. Earlier releases read the wrong signature header and reject every delivery. The `app` extra adds `fastapi` and `uvicorn` for serving the receiver.
 
 ## The receiver
 

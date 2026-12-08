@@ -234,7 +234,7 @@ If a dataset you know exists appears to have no Parquet conversion, check your t
 
 The pipeline below sources IMDB from the Hub, tokenizes on CPU, fine-tunes DistilBERT on GPU, and scores held-out reviews by streaming them. Every dataset crossing a task boundary does so as a `datasets` object; no task writes a data file by hand.
 
-The environments split by hardware, with one `cache_root` shared across the project:
+The environments split by hardware, and every Hub reference uses the same `cache_root`:
 
 {{< code file="/unionai-examples/v2/integrations/flyte-plugins/huggingface/imdb_sentiment.py" fragment="env" lang="python" >}}
 
@@ -260,7 +260,7 @@ The driver builds both references up front and fans the CPU work out across them
 
 {{< code file="/unionai-examples/v2/integrations/flyte-plugins/huggingface/imdb_sentiment.py" fragment="main" lang="python" >}}
 
-The first run downloads both splits into `cache_root`. Every run after that starts from Parquet already in storage, including runs from a colleague's laptop once `HF_CACHE_ROOT` points you both at the same bucket. Later runs still list the repo on the Hub to check the cache; they just don't download the shards again.
+The first run downloads both splits into `cache_root`. A later run reuses them only if it can reach that cache. A local run on the same machine can. A remote run can too, if its `main` task sees an `HF_CACHE_ROOT` naming object storage the tasks can read and write. With `HF_CACHE_ROOT` unset in the task container, `CACHE_ROOT` is a directory on the pod's local disk, so every remote run downloads IMDB again. Runs that hit the cache still list the repo on the Hub to check it; they don't download the shards again.
 
 When you adapt this, keep one detail from `main`: evaluation scores the _shuffled_ subsample, not the head of the raw test split. IMDB's test split is ordered by label, 12,500 negatives followed by 12,500 positives, so streaming the first N rows would score a model against negatives only and report an accuracy that means nothing. Sorted splits are common enough on the Hub that you should check before taking a prefix of one.
 
@@ -270,7 +270,7 @@ It runs locally with no setup, because `CACHE_ROOT` falls back to a local direct
 flyte run --local imdb_sentiment.py main --train_rows 200 --eval_rows 100
 ```
 
-Same code path either way. Only where the cache lives changes, so set `HF_CACHE_ROOT` to a bucket when you want the download shared.
+Same code path either way; only where the cache lives changes. `CACHE_ROOT` is read when the module is imported, which on a remote run happens in the task container. `flyte.run` doesn't pass your shell's environment to the tasks, so to share the download remotely, pass `HF_CACHE_ROOT` to them as well, for example with `env_vars` in `flyte.with_runcontext()`.
 
 ## Running the examples
 
@@ -278,7 +278,7 @@ Both files are self-contained scripts. `hf_datasets.py` composes the individual 
 
 {{< code file="/unionai-examples/v2/integrations/flyte-plugins/huggingface/hf_datasets.py" fragment="main" lang="python" >}}
 
-Run either against a cluster with `python hf_datasets.py`, or against local disk with `flyte run --local hf_datasets.py main`. Both cache to a local directory unless `HF_CACHE_ROOT` names object storage, so neither needs setup to try.
+Run either against a cluster with `python hf_datasets.py`, or against local disk with `flyte run --local hf_datasets.py main`. Both cache to a local directory unless the tasks see an `HF_CACHE_ROOT` that names object storage, so neither needs setup to try.
 
 ## Common use cases
 

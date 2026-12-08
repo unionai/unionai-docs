@@ -109,7 +109,7 @@ Because the connector runs in-process, you can set breakpoints in `create` and `
 
 ## Step 4: Deploy the connector
 
-`ConnectorEnvironment` builds and deploys the connector as a long-running service. The `include` parameter lists the Python packages or modules to copy into the connector image.
+`ConnectorEnvironment` builds and deploys the connector as a long-running service. The `include` parameter lists the Python packages or modules that hold your connector. At deploy time, Flyte adds them to the code bundle it uploads, not to the image, and the connector process imports each one as a module. With `include=["my_connector"]`, that imports only `my_connector/__init__.py`, so that file must import `my_connector.connector` for the connector to register.
 
 ```python
 # app.py

@@ -84,9 +84,13 @@ Shard a model for tensor parallelism:
 
 {{< code file="/unionai-examples/v2/user-guide/serve-and-deploy-apps/prefetch_examples.py" fragment=vllm-sharding lang=python >}}
 
-Currently, the `flyte.prefetch.hf_model` function only supports sharding models
-using the `vllm` engine. Once sharded, these models can be loaded with other
-frameworks such as `transformers`, `torch`, or `sglang`.
+`flyte.prefetch.hf_model` shards models only with the `vllm` engine. The sharded
+model is saved in vLLM's per-rank sharded-state format:
+`model-rank-{rank}-part-{part}.safetensors` files, in place of the original
+weight files. The vLLM plugin's streaming loader reads them when the app sets
+`model_path`, keeps `stream_model=True` (the default), and runs with a
+tensor-parallel size above 1. With a draft model configured, the plugin doesn't
+stream, so it can't load a sharded model.
 
 ### Using shard config via CLI
 

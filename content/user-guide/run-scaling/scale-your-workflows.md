@@ -239,8 +239,7 @@ A run has a bounded number of actions:
 - **Action limit**: By default, a run is limited to 200,000 actions. Actions past that limit can
   fail with an error that names the limit. To raise it for your organization, contact the Union.ai team.
 - **Tracking limit**: The UI tracks up to 200,000 actions per run. If your organization's limit is
-  higher, actions past that point still run, but the UI doesn't show them and displays a truncation
-  notice. Fetching a specific action directly (`flyte get action <run-name> <action-name>`) still
+  higher, actions past that point still run, but the UI doesn't show them. Fetching a specific action directly (`flyte get action <run-name> <action-name>`) still
   returns correct data, because it reads from the run database rather than the tracked view.
 
 See [Action limits](./life-of-a-run#action-limits).
@@ -423,7 +422,7 @@ async def process_dataset(items: list[dict]) -> list[dict]:
 
 **Issues**:
 
-- 1M tasks created (exceeds UI limit)
+- 1M tasks created{{< variant union >}} (exceeds UI limit){{< /variant >}}
 - Task overhead >> task runtime (100ms task, seconds of overhead)
 - High load on Queue Service and object storage
 
@@ -458,7 +457,7 @@ async def process_dataset(items: list[dict]) -> list[dict]:
 
 **Improvements**:
 
-- 1000 tasks instead of 1M (within limits)
+- 1000 tasks instead of 1M{{< variant union >}} (within limits){{< /variant >}}
 - Batch runtime ~100 seconds (100ms × 1000 items)
 - Reusable containers eliminate startup overhead
 - Concurrency enables high throughput (200 concurrent tasks max)

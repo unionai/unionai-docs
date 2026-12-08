@@ -24,7 +24,7 @@ A Self-Managed data plane has three pieces that move together:
 |---|---|---|
 | **The `dataplane` chart** | The Union components that run in your cluster (operator, leaseworker, proxy, image builder, app-serving gateway, monitoring). | `helm upgrade` to a new chart version. |
 | **The CRDs** | Kubernetes schema definitions the chart's components require (`FlyteWorkflow`, Knative Serving, Prometheus Operator). | Applied by you, separately from the chart, from the same release tag. Helm does not update CRDs on `helm upgrade`. |
-| **Your values file** | The configuration you pass to the chart. | Edited by you when a release renames, removes, or adds a key. Helm does not validate values against the chart, so keys the chart no longer reads are ignored. |
+| **Your values file** | The configuration you pass to the chart. | Edited by you when a release renames, removes, or adds a key. From chart 2026.11.2, Helm checks your values against the chart's schema. The schema types only some keys, mostly under `config`, and rejects a wrong type for those. It accepts unknown keys, so keys the `dataplane` chart itself no longer reads are ignored. Keys under a subchart's alias, such as `monitoring` or `fluentbit`, are checked against that subchart's own schema, if it has one. |
 
 The chart and the CRDs are released together under one calendar version (for example
 `2026.9.7`). Always pin both to the same version.

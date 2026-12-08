@@ -240,7 +240,7 @@ sequenceDiagram
 ### Action limits
 
 - **Action limit**: By default, a run is limited to 200,000 actions. Actions past that limit can fail with an error that names the limit.
-- **Tracking limit**: The UI tracks up to 200,000 actions per run. If your organization's limit is higher, actions past that point still run, but the UI doesn't show them and displays a truncation notice instead.
+- **Tracking limit**: The UI tracks up to 200,000 actions per run. If your organization's limit is higher, actions past that point still run, but the UI doesn't show them.
 - **Higher limits**: Contact the Union.ai team to raise the limit for your organization.
 {{< /markdown >}}
 {{< /variant >}}

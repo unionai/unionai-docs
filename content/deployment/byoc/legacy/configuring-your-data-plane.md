@@ -206,9 +206,9 @@ Values provided by you are in single quotes (').
 
 ## After deployment
 
-Once Union.ai has configured and deployed your cluster(s), you will be able to see your data plane setup in **Usage > Compute**.
+Once Union.ai has configured and deployed your cluster(s), you can see your data plane setup in **Settings → Clusters**.
 
 ## Adjusting your configuration
 
 To make changes to your cluster configuration, go to the [Union.ai Support Portal](https://support.union.ai).
-This portal also accessible from **Usage > Compute** through the **Adjust Configuration** button.
+You can also request changes from **Settings → Clusters** through the **Adjust configuration** button, which opens a node group configuration form.
