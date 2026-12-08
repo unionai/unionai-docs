@@ -39,7 +39,7 @@ There are two ways to run a Flyte MCP server, suited to different stages:
 | Mode | When to use |
 |------|-------------|
 | **Local (stdio)** | One user on one machine. The client launches the server as a subprocess, using your local Flyte config and your existing login. Nothing is deployed, and no data leaves your machine. |
-| **Remote (HTTP)** | A whole team, or a client that cannot launch a subprocess (a browser-based assistant, for example). The server runs as a deployed app with a stable, authenticated URL. |
+| **Remote (HTTP)** | A whole team, or a client that cannot launch a subprocess (a browser-based assistant, for example). The server runs as a deployed app with a stable URL. |
 
 Prefer stdio unless you need one of the two things only HTTP gives you: a single shared server that nobody has to install, or a URL for a client that has no local process.
 
@@ -412,7 +412,17 @@ OpenCode spawns the `uvx` command for you:
 2. **Always allowlist mutating tools**: If `run_task` or app/trigger management is enabled on a shared server, set the corresponding allowlist so an agent can't touch arbitrary resources. No allowlist applies to `abort_run`, `abort_action`, `create_secret`, `update_secret`, `generate_secret`, `delete_secret`, or `signal_condition`, and each belongs to a group (`run`, `action`, `secret`, `condition`). To keep one from the server's agent, pass an explicit `tools=[...]` list that leaves it out, instead of `tool_groups`.
 3. **Prefer `tools` over `tool_groups` for read-only servers**: An explicit allowlist of read tools is the clearest way to guarantee an agent can't change anything.
 4. **Write specific `instructions`**: Describe what the server does and any constraints (e.g. "only allowlisted tasks can be run"). This guides tool selection and reduces wasted calls.
+
+{{< variant union >}}
+{{< markdown >}}
 5. **Keep auth on**: Leave `requires_auth=True` so only authenticated clients can reach a deployed server. The exception is a server with `protected_resource_metadata` set, which needs `requires_auth=False` and requires a bearer token itself.
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+5. **Authenticate at the ingress**: In open-source Flyte, `requires_auth=True` doesn't authenticate callers of a deployed server. Put ingress authentication in front of it that validates bearer tokens and passes the `Authorization` header on to the app. The browser login in [Enable app serving](../../../oss-deployment/app-serving) doesn't do this.
+{{< /markdown >}}
+{{< /variant >}}
 
 ## MCP tools reference
 
