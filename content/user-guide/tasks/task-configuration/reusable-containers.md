@@ -61,8 +61,17 @@ When you configure a `TaskEnvironment` with a `ReusePolicy`, the system does the
 > It does not need to be installed in your local development environment.
 >
 > Pin `unionai-reuse>=0.2.0`, as the examples on this page do. Each release declares the range of
-> `flyte` versions it supports, but some early releases declare none, so an unpinned
-> `unionai-reuse` can resolve to one of them, and it fails with a recent `flyte`.
+> `flyte` versions it supports (0.2.0 through 0.2.2 accept `flyte>=2.10.5,<2.15.0`), but some early
+> releases declare none. What the resolver does depends on how `flyte` gets into the image:
+>
+> - Where `flyte` 2.15 or later is required next to `unionai-reuse`, for example in a requirements file, an
+>   unpinned `unionai-reuse` resolves to one of the early releases, such as 0.1.7, and it fails with
+>   a recent `flyte`. With the `>=0.2.0` pin, the resolver reports that no solution exists instead.
+> - Where `with_pip_packages` adds `unionai-reuse` on top of a base image that already has `flyte`
+>   2.15 or later, as in the example below, the `uv pip install` that adds it replaces the image's
+>   `flyte` with an older release that `unionai-reuse` accepts, with or without the pin. The default base
+>   image carries the `flyte` version you have installed locally, so with `flyte` 2.15.1 installed,
+>   the image gets 2.14.1.
 
 Enable container reuse by adding a `ReusePolicy` to your `TaskEnvironment`:
 
