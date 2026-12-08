@@ -58,7 +58,7 @@ kubectl create secret generic 'storage-credentials' \
   --from-literal=secret_key=<your-secret-key>
 ```
 
-The form fills in the namespace and Secret name you entered. Replace `<your-access-key>` and `<your-secret-key>` with a key pair that can read and write the bucket. The key pair stays in your cluster, but not only in this Secret: the current data plane release writes it in plain text into the ConfigMaps of its services, and into the environment variables `FLYTE_AWS_ACCESS_KEY_ID` and `FLYTE_AWS_SECRET_ACCESS_KEY` of the pods that run your tasks. Anyone who can read ConfigMaps in the data plane's namespace, or inspect a task pod, can read the key pair. Use a key pair that gives access to this one bucket only. If your credentials live in a secret manager, deliver the Secret from there instead. See [Deliver the storage credentials](#deliver-the-storage-credentials).
+The form fills in the namespace and Secret name you entered. Replace `<your-access-key>` and `<your-secret-key>` with a key pair that can read and write the bucket. The key pair stays in your cluster, but not only in this Secret: the data plane writes it in plain text into the ConfigMaps of its services, and into the environment variables `FLYTE_AWS_ACCESS_KEY_ID` and `FLYTE_AWS_SECRET_ACCESS_KEY` of the pods that run your tasks. Anyone who can read ConfigMaps in the data plane's namespace, or inspect a task pod, can read the key pair. Use a key pair that gives access to this one bucket only. If your credentials live in a secret manager, deliver the Secret from there instead. See [Deliver the storage credentials](#deliver-the-storage-credentials).
 
 ## Find the object storage values
 
@@ -99,7 +99,7 @@ See [Cloudflare's S3 API guide for R2](https://developers.cloudflare.com/r2/get-
 
 ### Amazon S3 or another S3-compatible store
 
-For Amazon S3 used from outside AWS, the endpoint is the bucket's regional endpoint, `https://s3.<region>.amazonaws.com`, and the key pair belongs to an IAM user with read and write access to the bucket. The forms have no region field, and the data plane's storage configuration uses the region `us-east-1`. Whether a bucket in another region works with that setting isn't confirmed, so for a bucket in another region, ask your solutions team before you connect the cluster. For any other store, ask its administrator for the bucket name, the S3 API endpoint, and a key pair.
+For Amazon S3 used from outside AWS, the endpoint is the bucket's regional endpoint, `https://s3.<region>.amazonaws.com`, and the key pair belongs to an IAM user with read and write access to the bucket. The forms have no region field, and the data plane's storage configuration uses the region `us-east-1`. For a bucket in another region, ask your solutions team before you connect the cluster. For any other store, ask its administrator for the bucket name, the S3 API endpoint, and a key pair.
 
 ## Deliver the storage credentials
 
