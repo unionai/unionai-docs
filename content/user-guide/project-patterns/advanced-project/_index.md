@@ -25,7 +25,7 @@ A batch report generator that:
 
 | Feature | Description |
 |---------|-------------|
-| `ReusePolicy` | Keep containers warm for high-throughput batch processing |
+| `ReusePolicy` | Keep containers warm for high-throughput batch processing (Union backend only) |
 | `@flyte.trace` | Checkpoint LLM calls for recovery and observability |
 | `RetryStrategy` | Handle transient API failures gracefully |
 | `flyte.group` | Organize parallel batches and iterations in the UI |
@@ -61,7 +61,8 @@ flowchart TD
     B2 --> C["Output: List of Dirs"]
 ```
 
-Each `refine_report` task runs in a reusable container (`llm_env`) and performs
+Each `refine_report` task runs in `llm_env`, which uses a reusable container on a
+Union backend, and performs
 multiple LLM calls through traced functions:
 
 ```mermaid
@@ -98,7 +99,7 @@ flyte create secret openai-api-key
 
 ## Key takeaways
 
-1. **Reusable environments for batch processing**: `ReusePolicy` keeps containers warm,
+1. **Reusable environments for batch processing**: On a Union backend, `ReusePolicy` keeps containers warm,
    enabling efficient processing of multiple topics without cold start overhead. With
    5 topics × ~7 LLM calls each, the reusable pool handles ~35 calls efficiently.
 

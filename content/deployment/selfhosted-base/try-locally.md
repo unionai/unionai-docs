@@ -15,7 +15,7 @@ Nothing is authenticated and everything runs on one machine, so use it to try th
 ## Prerequisites
 
 - Docker, with at least 4 CPUs and 8 GB of memory available to it. Docker Desktop and OrbStack work; Apple's `container` runtime and socktainer don't.
-- Python 3.10 or later.
+- Python 3.11 or later.
 - Ports `30080`, `30566`, and `36443` free on your machine.
 
 ## Start Union.ai
@@ -55,7 +55,7 @@ Union.ai on your machine starts read-only: you can look around, but not run anyt
 2. Sign in to Union.ai, or sign up. You land on your organization's **License Keys** page with this install filled in. Issue the key.
 3. Back in the UI, select **Add key** and paste it.
 
-See [License key](./_index#license-key) for trial and contract keys, and the limits a key carries.
+See [License key](./license-key) for trial and contract keys, and the limits a key carries.
 
 ## Run a workflow
 
@@ -133,7 +133,7 @@ kubectl -n onebox patch serviceaccount default -p '{"imagePullSecrets": [{"name"
 ## Stop, resume, and delete
 
 ```shell
-flyte stop onebox                     # pause it; flyte start Self-Hosted Base resumes where it left off
+flyte stop onebox                     # pause it; flyte start onebox resumes where it left off
 flyte stop onebox --delete            # remove the container; runs and data stay in a Docker volume
 flyte stop onebox --delete --volume   # remove everything
 ```
@@ -154,7 +154,7 @@ It pulls the image and, if it's newer than the one running, replaces the contain
 |---|---|
 | Sign-in, users, and roles | [Authentication](./authentication) and [Authorization](./authorization), on a cluster |
 | Your own PostgreSQL and object store | [Amazon EKS](./eks), [Google GKE](./gke), or [any Kubernetes cluster](./kubernetes) |
-| Sizing for real workloads | A cluster install, sized as in [Sizing](./_index#sizing) |
+| Sizing for real workloads | A cluster install, sized as in [Sizing](./sizing) |
 | Durable task logs, metrics, and image builds | [Task logs](./logs), [Task metrics](./metrics), and [Image builder](./image-builder), on a cluster. The add-ons above keep them inside the container only. |
 
 ## Troubleshooting

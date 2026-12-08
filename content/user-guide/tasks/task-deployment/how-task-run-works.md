@@ -220,7 +220,7 @@ If you are running your Flyte code on a Union backend, the UI provides an intera
 
 1. **Navigate to tasks**: Go to your project → domain → Tasks section
 2. **Select task**: Choose the task environment and specific task
-3. **Launch execution**: Click "Launch" to open the execution form
+3. **Launch execution**: Click **Run** to open the execution form
 4. **Provide inputs**: Fill in task parameters through the web interface
 5. **Monitor progress**: Watch real-time execution progress and logs
 
@@ -260,8 +260,8 @@ Flyte v2 uses "fast registration" to enable rapid development cycles:
 At task execution time, the fast registration process follows these steps:
 
 1. **Container starts** with the base image containing runtime environment and dependencies
-2. **Code bundle download**: The Flyte agent downloads your Python code bundle from storage
-3. **Code extraction**: The code bundle is extracted and mounted into the running container
+2. **Code bundle download**: The task's runtime entrypoint in the container downloads your Python code bundle from storage
+3. **Code extraction**: The entrypoint extracts the code bundle into a directory in the container and adds that directory to `sys.path`
 4. **Task execution**: Your task function executes with the injected code
 
 ### Ephemeral preparation logic

@@ -65,9 +65,11 @@ Benchmarks that measure the cost of validating training data with pandera, and t
 Train, benchmark, serve, and continually retrain draft models that make an LLM generate faster without changing its outputs.
 {{< /link-card >}}
 
+{{< variant union >}}
 {{< link-card target="reinforcement-learning" icon="trophy" title="Reinforcement Learning" >}}
-Reinforcement learning for LLMs, agents, robots, and games: GRPO, durable agentic RL, harness evals and trace audits, LoRA ablation screens, humanoid locomotion, model-written rewards, and self-play.
+Reinforcement learning for LLMs, agents, robots, and games: GRPO, agentic RL with SkyRL and sandboxes, harness evals and trace audits, grader red-teaming, LoRA ablation screens, humanoid locomotion, model-written rewards, and self-play.
 {{< /link-card >}}
+{{< /variant >}}
 
 {{< variant union >}}
 {{< link-card target="data-processing" icon="stack" title="Data Processing" >}}

@@ -51,7 +51,7 @@ You can further partition your deployment so that each Flyte domain-project pair
 
 In addition, clusters are grouped into cluster pools. Each cluster pool will have its own metadata bucket. You can group your clusters into pools based on your own criteria, for example, by the type of workloads that will run on them, or by region (Enterprise plan).
 
-See [Multi-cluster](../multi-cluster) for more information.
+Tell the Union.ai team which domains or domain-project pairs each cluster serves, and how to group the clusters into pools.
 
 ## Account ID
 
@@ -206,9 +206,9 @@ Values provided by you are in single quotes (').
 
 ## After deployment
 
-Once Union.ai has configured and deployed your cluster(s), you will be able to see your data plane setup in **Usage > Compute**.
+Once Union.ai has configured and deployed your cluster(s), you can see your data plane setup in **Settings → Clusters**.
 
 ## Adjusting your configuration
 
 To make changes to your cluster configuration, go to the [Union.ai Support Portal](https://support.union.ai).
-This portal also accessible from **Usage > Compute** through the **Adjust Configuration** button.
+You can also request changes from **Settings → Clusters** through the **Adjust configuration** button, which opens a node group configuration form.

@@ -14,13 +14,8 @@ The training loop runs every iteration of RL: sample prompts, generate rollouts,
 
 Each part of the loop gets its own environment. The trainer needs a GPU only while it updates the policy, and the driver is a small CPU task:
 
-{{< variant union >}}
 {{< code file="/unionai-examples/v2/tutorials/rl_grpo_lora/rl_grpo_lora.py" fragment="train_env" lang=python >}}
 {{< code file="/unionai-examples/v2/tutorials/rl_grpo_lora/rl_grpo_lora.py" fragment="driver_env" lang=python >}}
-{{< /variant >}}
-{{< variant flyte >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable_oss.py" fragment="envs" lang=python >}}
-{{< /variant >}}
 
 `depends_on` lists every environment the driver calls, so deploying the driver deploys the whole loop. For the rollout and reward environments, see [Inference rollouts](./inference-rollouts) and [Reward setup](./reward-setup).
 
@@ -39,23 +34,38 @@ Each part of the loop uses one construct:
 - **The update.** `train_step` takes the rollouts and rewards and returns the next adapter as a `flyte.io.Dir`, which the next iteration's rollouts receive.
 - **One node per iteration in the UI.** `flyte.group(f"iter-{it}")` collects an iteration's rollout, reward, and train actions, so you can open iteration 12 and see exactly which completions it trained on.
 - **A live report.** `report=True` and `flyte.report.replace.aio` publish reward, accuracy, and loss after every iteration.
-- **Resuming.** The driver saves the iteration number, the adapter's path, and the report history to `flyte.ctx().checkpoint` after every iteration. If a later attempt of the driver starts, it loads that state and continues from the next iteration instead of from the start. Set `retries` on the driver task so that a failed or preempted driver gets another attempt. The checkpoint belongs to the task's attempts within one run, so a new run starts from iteration 0.
+- **Resuming.** The driver saves the iteration number, the adapter's path, and the report history to `flyte.ctx().checkpoint` after every iteration. If a later attempt of the driver starts, it loads that state and continues from the next iteration instead of from the start. Set `retries` on the driver task so that a failed driver gets another attempt. A preempted driver gets one even without `retries`, but each relaunch counts against them, so leave room for preemptions as well as failures in your code. The checkpoint belongs to the task's attempts within one run, so a new run starts from iteration 0.
 
 {{< /markdown >}}
 {{< /variant >}}
 {{< variant flyte >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable_oss.py" fragment="driver" lang=python >}}
 {{< markdown >}}
 
-Each part of the loop uses one construct:
+```python
+@driver_env.task(retries=2)
+async def train(steps: int, weights: flyte.io.Dir) -> flyte.io.Dir:
+    for step in range(steps):
+        with flyte.group(f"step-{step}"):
+            rollouts = [asyncio.create_task(rollout(p, weights)) for p in sample_prompts(step)]
+            rewards = []
+            for done in asyncio.as_completed(rollouts):
+                try:
+                    rewards.append(await score(await done))
+                except Exception as e:  # its retries are spent: skip this rollout
+                    print(f"rollout failed, skipping: {e}")
+            rewards.sort(key=lambda r: r.rollout_id)  # the same order on every attempt
+            weights = await train_step(step, weights, rewards)
+    return weights
+```
 
-- **Fan-out.** `asyncio.create_task` launches every episode at once, and each one carries the current weights as an input.
-- **Overlapping reward with generation.** `asyncio.as_completed` hands each trajectory to `verify_and_judge` the moment it finishes. An episode that still fails after its retries is skipped, not fatal to the step.
-- **Stable inputs.** The rewards are sorted by trial ID before training, because `as_completed` returns them in a different order on each attempt. Sorted inputs hash the same way, so a replayed step can be reused.
-- **The update.** `train_step` is a pure task: it takes the weights and rewards and returns the next weights, which are the step's checkpoint.
-- **One node per step in the UI.** `flyte.group(f"step-{step}")` collects a step's episodes, judging, and update.
-- **A live report.** `report=True` and `tab.log` publish the reward and weights version after every step.
-- **Resuming.** If the driver fails and is retried, the actions it already completed are reused, so it reaches the step where it stopped without rerunning episodes. `flyte.durable.now()` records the start time once and returns the same value on a retry.
+`rollout`, `score`, and `train_step` are tasks in their own environments. Each part of the loop uses one construct:
+
+- **Fan-out.** `asyncio.create_task` launches every rollout at once, and each one carries the current weights as an input.
+- **Overlapping reward with generation.** `asyncio.as_completed` hands each rollout to `score` the moment it finishes. A rollout that still fails after its retries is skipped, and the step goes on.
+- **Stable inputs.** The rewards are sorted before training, because `as_completed` returns them in a different order on each attempt. Sorted inputs hash the same way, so a replayed step can be reused.
+- **The update.** `train_step` takes the weights and rewards and returns the next weights as a `flyte.io.Dir`, which is the step's checkpoint.
+- **One node per step in the UI.** `flyte.group(f"step-{step}")` collects a step's rollouts, scoring, and update.
+- **Resuming.** If the driver fails and is retried, the actions it already completed are reused, so it reaches the step where it stopped without running rollouts again.
 
 {{< /markdown >}}
 {{< /variant >}}
@@ -116,7 +126,7 @@ For a GRPO loop on Qwen3-8B with a two-node, eight-GPU trainer, overlapping cut 
 
 ## Make each step durable
 
-Checkpointing the driver protects the loop's position. To also protect the work inside an iteration, make each step a pure function of its inputs:
+Resuming the driver protects the loop's position. To also protect the work inside an iteration, make each step a pure function of its inputs:
 
 - Set `retries` on rollout, reward, and train tasks, so a transient failure reruns one task, not the iteration.
 - Seed each rollout from its prompt and iteration, for example with vLLM's `SamplingParams(seed=...)`, so a retried rollout produces the same result. Without a seed, sampling at a nonzero temperature gives a different result on every attempt, and caching the rollout isn't sound.
@@ -172,10 +182,10 @@ Create the first, empty version with `Volume.new()` in a task before the loop, a
 {{< markdown >}}
 
 - [RL for LLMs with GRPO and LoRA](../../tutorials/reinforcement-learning/grpo-lora/_index): the loop on this page, including the multi-node, pipelined version.
+- [Train an analyst agent with SkyRL](../../tutorials/reinforcement-learning/agentic-rl-skyrl/_index): SkyRL's own loop, with every trial and judge call as a Flyte action that survives a trainer crash.
+- [Intra-task checkpoints](../tasks/task-programming/intra-task-checkpoints): the checkpoint store the driver uses.
 
 {{< /markdown >}}
 {{< /variant >}}
 
-- [Durable agentic RL with SkyRL and Harbor](../../tutorials/reinforcement-learning/agentic-rl-skyrl/_index): an agentic loop with sandboxed episodes and a judge.
-- [Intra-task checkpoints](../tasks/task-programming/intra-task-checkpoints): the checkpoint store the driver uses.
 - [Grouping actions](../tasks/task-programming/grouping-actions): how `flyte.group` organizes the run's UI.

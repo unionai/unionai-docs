@@ -12,11 +12,11 @@ The longer a training job runs, the more likely something under it fails: a spot
 
 | Failure | What to use | What happens |
 |---|---|---|
-| The task's pod is preempted or its node shuts down | `flyte.Checkpoint` | The platform reschedules the task without using its `retries`, and the next attempt loads the last checkpoint |
+| The task's pod is preempted or its node shuts down | `flyte.Checkpoint` | The platform reschedules the task even without `retries`, and the next attempt loads the last checkpoint. On a Union backend, each relaunch counts against `retries` |
 | The task's code fails | `retries` with `flyte.Checkpoint` | The next attempt loads the last checkpoint and continues from there |
 | A node in a multi-node job fails, or the job is preempted after it starts | `ClusterFailurePolicy` | The whole group restarts in place and resumes from the checkpoint |
 | The container runs out of memory | `flyte.errors.OOMError` with `override` | The driver retries the task with more memory |
-| The GPU type you asked for isn't available | `max_queued_time` with `override` | The driver moves on to the next GPU type |
+| The GPU type you asked for isn't available | `max_queued_time` with `override` (Union backend only) | The driver moves on to the next GPU type |
 | A later stage fails | Recovery or caching | A new run reuses the stages that already succeeded |
 
 ## Resume from a checkpoint after a retry
@@ -29,7 +29,18 @@ Save the optimizer state and the step or epoch along with the weights, so the re
 
 ## Use spot capacity
 
-Spot and preemptible GPUs cost a fraction of on-demand ones. With checkpoints in place, a preemption costs only the work since the last save. Set `interruptible=True`. The platform reschedules a preempted task on its own retry budget, so set `retries` only for failures in your own code:
+Spot and preemptible GPUs cost a fraction of on-demand ones. With checkpoints in place, a preemption costs only the work since the last save. Set `interruptible=True`. A preemption is a system failure, so the platform reschedules a preempted task even when it sets no `retries`.
+
+{{< variant union >}}
+{{< markdown >}}
+Each relaunch still counts against the task's `retries`, so every preemption leaves one fewer retry for a failure in your code. Set `retries` with room for preemptions as well as code failures:
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+The open-source Flyte backend relaunches a preempted task within the same attempt, so preemptions don't use the task's `retries`. By default it allows three system failures per attempt, and a fourth fails the task. Set `retries` for failures in your own code:
+{{< /markdown >}}
+{{< /variant >}}
 
 ```python
 import flyte
@@ -41,7 +52,7 @@ train_env = flyte.TaskEnvironment(
 )
 
 
-@train_env.task(retries=2)  # for failures in the training code; preemptions don't use these
+@train_env.task(retries=2)  # for failures in the training code; on Union, preemptions also count against these
 async def train(epochs: int) -> flyte.io.Dir: ...
 ```
 
@@ -99,7 +110,9 @@ Running out of GPU memory is different: the framework raises its own exception, 
 
 ## Handle GPU hardware faults
 
-When the platform attributes a failure to a GPU fault, such as a GPU that fell off the bus or an uncorrectable ECC error, the driver receives `flyte.errors.GPUFaultSystemError`. The platform has already retried the task on other hardware by then, so move it to a different GPU type or queue instead of retrying in place. `flyte.errors.GPUFaultUserError` means your code caused the fault, so fix the code rather than retrying. See [Handling GPU hardware faults](../tasks/task-programming/error-handling#handling-gpu-hardware-faults-xid-errors).
+These errors need the open-source Flyte backend v2.0.45 or later. Each GPU node also needs a health daemon that records Xid faults as Kubernetes Warning Events, with reason `GPUXidError` or `GPUSXidError`, on the task's pod. Flyte doesn't ship this daemon, and without one the platform doesn't raise these errors.
+
+When the platform attributes a failure to a GPU fault, such as a GPU that fell off the bus or an uncorrectable ECC error, the driver receives `flyte.errors.GPUFaultSystemError`. By then the platform has already retried the task as a system failure, and those retries can land on the same faulty node. Move the task to a different GPU type or queue instead of retrying in place. `flyte.errors.GPUFaultUserError` means your code caused the fault, so fix the code rather than retrying. See [Handling GPU hardware faults](../tasks/task-programming/error-handling#handling-gpu-hardware-faults-xid-errors).
 
 {{< /markdown >}}
 {{< /variant >}}
@@ -107,6 +120,15 @@ When the platform attributes a failure to a GPU fault, such as a GPU that fell o
 ## Fall back to another GPU type
 
 A job that asks for scarce GPUs can wait in the queue for a long time. Set `timeout=flyte.Timeout(max_queued_time=...)` on the training task to bound the wait. When it expires, the driver catches `flyte.errors.MaxQueuedTimeExceededError` and calls the task again with `override(resources=...)` for the next GPU type on its list. See [Falling back when GPU capacity isn't available](../tasks/task-programming/error-handling#falling-back-when-gpu-capacity-isnt-available) for the full example.
+
+{{< variant flyte >}}
+{{< markdown >}}
+> [!NOTE]
+> The open-source Flyte backend doesn't enforce `max_queued_time`. On it, a queued task is never
+> failed for exceeding `max_queued_time`, so `MaxQueuedTimeExceededError` is not raised and this
+> fallback never runs. It applies only on a Union backend.
+{{< /markdown >}}
+{{< /variant >}}
 
 ## Reuse finished stages
 

@@ -99,7 +99,7 @@ cd v2/tutorials/compliance_monitoring_agent
 uv run --script main.py
 ```
 
-To test locally without Flyte secrets:
+The script calls `flyte.init_from_config()` and then `flyte.run()` without a mode. It runs on your cluster whenever it finds a Flyte config with an endpoint. Without one, it runs locally and reads the API keys from your environment instead of Flyte secrets:
 
 ```
 export YOU_API_KEY=<YOUR_YOU_API_KEY>

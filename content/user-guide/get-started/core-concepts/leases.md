@@ -15,7 +15,7 @@ It does this with **leases**.
 You normally never have to think about leases. But occasionally you'll see a message like:
 
 ```
-lease expired for action a0 ...
+lease expired (worker=<id>, attempt=<n>)
 ```
 
 This page explains what that means, why it happens, and why, most of the time, it's the system protecting you rather than something going wrong.
@@ -27,7 +27,7 @@ A lease is a time-bound grant of work. {{< key product_name >}} hands a unit of 
 Think of it like **renting an apartment**:
 
 - The landlord (the {{< key product_name >}} control plane) owns the property (your work) and hands a tenant (a cluster worker) the keys under a lease.
-- The tenant doesn't pay rent once a year; they pay on a regular schedule. In {{< key product_name >}}, the worker sends a **heartbeat** every few seconds: *"still working on it."*
+- The tenant doesn't pay rent once a year; they pay on a regular schedule. In {{< key product_name >}}, the worker sends a **heartbeat** about once a minute: *"still working on it."*
 - As long as the rent keeps coming in, the tenant keeps the apartment. As long as the heartbeats keep coming in, the worker keeps the work.
 
 This heartbeat is the whole point. It's how {{< key product_name >}} knows (continuously, not just at the start) that your work is alive and progressing.

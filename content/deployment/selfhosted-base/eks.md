@@ -36,7 +36,7 @@ CREATE DATABASE union OWNER union;
 
 Self-Hosted Base connects with TLS (`database.sslMode: require`), which RDS supports by default.
 
-For thousands of tasks at once, give the instance a `max_connections` of at least 300. RDS sets `max_connections` from the instance's memory, so a small instance can allow fewer; raise it in the instance's parameter group. See [Sizing](./_index#sizing).
+For thousands of tasks at once, give the instance a `max_connections` of at least 300. RDS sets `max_connections` from the instance's memory, so a small instance can allow fewer; raise it in the instance's parameter group. See [Sizing](./sizing).
 
 ## Create the bucket
 
@@ -163,5 +163,5 @@ Anyone who can reach port `80` can use Self-Hosted Base until you put an authent
 | The Self-Hosted Base pod restarts with `connection refused` or a timeout to the database | The RDS security group doesn't allow the nodes. Allow port `5432` from the nodes' security group. |
 | `AccessDenied` from S3 in Self-Hosted Base's logs | The `selfhosted-base` service account can't assume the role. Check the annotation, and that the trust policy names `system:serviceaccount:<namespace>:selfhosted-base`. |
 | Tasks fail reading their inputs with `AccessDenied` | The namespace's `default` service account isn't annotated, or the trust policy doesn't name it. |
-| The Self-Hosted Base pod restarts with `OOMKilled` | Its memory limit is too small for the actions in flight; 2 GiB holds about 13,000. Raise `resources`; see [Sizing](./_index#sizing). Self-Hosted Base before 2026.11.14 needs about 1 GiB plus 1 MiB for each action queued or running. |
-| Tasks stay queued while the cluster has room for them | Self-Hosted Base runs at most 500 tasks at once. Raise `extraConfig.leaseworker.capacity`; see [Sizing](./_index#sizing). |
+| The Self-Hosted Base pod restarts with `OOMKilled` | Its memory limit is too small for the actions in flight; 2 GiB holds about 13,000. Raise `resources`; see [Sizing](./sizing). Self-Hosted Base before 2026.11.14 needs about 1 GiB plus 1 MiB for each action queued or running. |
+| Tasks stay queued while the cluster has room for them | Self-Hosted Base runs at most 500 tasks at once. Raise `extraConfig.leaseworker.capacity`; see [Sizing](./sizing). |

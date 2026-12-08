@@ -18,7 +18,7 @@ Jira Cloud doesn't sign its webhooks. This plugin authenticates deliveries with 
 pip install "flyteplugins-jira[app]"
 ```
 
-Requires Python 3.10 or later. The `app` extra adds `fastapi` and `uvicorn` for serving the receiver.
+Requires Python 3.11 or later. The `app` extra adds `fastapi` and `uvicorn` for serving the receiver.
 
 ## Authentication
 

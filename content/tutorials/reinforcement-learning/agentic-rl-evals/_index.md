@@ -160,5 +160,5 @@ A false completion is a trajectory where the agent declares the task done and th
 
 ## Related
 
-- [Durable agentic RL with SkyRL and Harbor](../agentic-rl-skyrl/_index) builds the training side: durable trials, a memoized judge, and exactly-once training steps.
+- [Train an analyst agent with SkyRL](../agentic-rl-skyrl/_index) builds the training side: SkyRL with a Sandbox VM per trial, and trials, judge calls, and re-scoring that survive crashes.
 - [Can a LoRA screen pick the right RL ablation?](../lora-ablation-screen/_index) compares LoRA and full-weight rankings of RL loss aggregations.

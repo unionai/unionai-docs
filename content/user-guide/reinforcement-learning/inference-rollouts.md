@@ -88,10 +88,18 @@ async def generate_batch(
 
 The base model loads once per batch, and every prompt in the batch shares it. [Prefetching models](../inference/prefetching-models) cuts the load time further by reading the base model from your object store instead of Hugging Face.
 
-To keep an engine loaded across iterations, serve the policy as a [vLLM app](../inference/self-hosted-endpoints/vllm) and send rollout requests to it. The app keeps the base model in GPU memory, scales its replicas, and serves the OpenAI-compatible API that agent frameworks expect. To move a new adapter into the running app, start vLLM with `--enable-lora` and `VLLM_ALLOW_RUNTIME_LORA_UPDATING=True`, then load each adapter version by name through its `/v1/load_lora_adapter` endpoint.
+To keep an engine loaded across iterations, serve the policy as an app. See [Serve the policy to agentic environments](#serve-the-policy-to-agentic-environments).
 
 {{< /markdown >}}
 {{< /variant >}}
+
+## Serve the policy to agentic environments
+
+In agentic RL, the environment drives the episode: an agent harness in a sandbox, a browser, or a simulator calls the policy turn by turn over an OpenAI-compatible API. Serve the policy as a [vLLM app](../inference/self-hosted-endpoints/vllm), and point every episode at its URL. The app keeps the base model in GPU memory and scales its replicas with the number of episodes in flight.
+
+Start vLLM with `--enable-lora`, and set `VLLM_ALLOW_RUNTIME_LORA_UPDATING=True` in the app's environment. After each training step, the driver posts the new adapter to the app's `/v1/load_lora_adapter` endpoint under a versioned name, such as `policy-v12`, and passes that name to the episodes it launches next. Each episode requests that name as its `model`, so it samples from the policy version it was launched with, and the version is recorded with the trajectory. The base weights never reload, and an episode still running on `policy-v11` finishes on it. Unload an adapter version through `/v1/unload_lora_adapter` once no episode uses it. Each replica loads adapters separately, so post every load and unload to every replica, or run the app with one replica. vLLM reads `lora_path` itself, so write the adapter where the app can read it, such as a mounted volume or a path the app downloads first.
+
+The app runs outside the training loop's tasks, so the trainer and the episodes never have to share a node, and episodes from several runs can share one pool of GPUs.
 
 ## Move weights from the trainer to the generators
 
@@ -129,7 +137,7 @@ A volume has one writer while it is mounted, so in a multi-node trainer only one
 
 ## Keep rollouts on-policy
 
-Training on rollouts from an older policy biases the update. Record which policy version produced each rollout, so the trainer can detect stale samples or correct for them. Pass the version number into the rollout task and return it with each rollout. To compute importance ratios, also store the token IDs and sampling log-probabilities the engine returns: set `SamplingParams(logprobs=0)`, which returns only the sampled token's log-probability, and keep it with the completion. Sample at `temperature=1.0` with `top_p=1.0`: vLLM reports log-probabilities after its sampling adjustments, so they equal the policy's own only at those settings. See [Overlap generation with training](./training-loop#overlap-generation-with-training) for the loss that uses them.
+Training on rollouts from an older policy biases the update. Record which policy version produced each rollout, so the trainer can detect stale samples or correct for them. Pass the version number into the rollout task and return it with each rollout. To compute importance ratios, also store the token IDs and sampling log-probabilities the engine returns: set `SamplingParams(logprobs=0)`, which returns only the sampled token's log-probability, and keep it with the completion. Sample at `temperature=1.0` with `top_p=1.0`: by default, vLLM reports log-probabilities from before temperature and top-k/top-p are applied, so they match the distribution the tokens were sampled from only at those settings. See [Overlap generation with training](./training-loop#overlap-generation-with-training) for the loss that uses them.
 
 ## Related
 
@@ -137,11 +145,11 @@ Training on rollouts from an older policy biases the update. Record which policy
 {{< markdown >}}
 
 - [RL for LLMs with GRPO and LoRA](../../tutorials/reinforcement-learning/grpo-lora/_index): the rollout pool on this page, with the full loop around it.
+- [Train an analyst agent with SkyRL](../../tutorials/reinforcement-learning/agentic-rl-skyrl/_index): rollouts that are multi-turn agent trajectories, each in its own Sandbox VM.
 
 {{< /markdown >}}
 {{< /variant >}}
 
-- [Durable agentic RL with SkyRL and Harbor](../../tutorials/reinforcement-learning/agentic-rl-skyrl/_index): rollouts that are multi-turn agent trajectories.
 - [Training environment](./training-environment): where the policy's actions run.
 - [Training loop](./training-loop): how the driver fans out rollouts and overlaps them with training.
 - [Batch inference](../inference/batch-inference): the same engine patterns for scoring a dataset.

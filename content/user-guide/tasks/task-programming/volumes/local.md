@@ -19,6 +19,9 @@ behave differently over NFS - each is called out where it comes up.
 This is the workflow for building a dataset by hand, inspecting one in place
 with ordinary tools, or carrying one onto a plane.
 
+The volume commands on this page come from the `flyteplugins-union` package:
+see [Install the SDK](../../../get-started/quickstart#install-the-sdk).
+
 ## Create a volume
 
 ```bash
@@ -38,8 +41,11 @@ would be given - so a volume you create from a laptop lands exactly where a
 volume created inside a task lands. It prints the bucket it chose and the
 locator of the new (empty) version.
 
-Pass `--bucket s3://my-bucket/volumes` to choose explicitly; with an explicit
-bucket the command contacts no control plane at all. `--size 64G` makes a
+Pass `--bucket s3://my-bucket/volumes` to choose explicitly; the command then
+skips the bucket lookup and doesn't contact the control plane. In
+`flyteplugins-union` 0.26.3, that means `--artifact` doesn't register the
+version when combined with `--bucket`: the command logs a warning and prints
+only the locator. `--size 64G` makes a
 [block volume](./block-volumes) instead, which is much faster for workloads
 with many small files - but only on Linux: macOS has neither an ext4 driver nor
 a loop device to attach the image to, so `--size` is refused there.
@@ -49,7 +55,8 @@ a loop device to attach the image to, so `--size` is refused there.
 > different access domain. If `create` fails with *"Access denied reading the
 > bucket"*, your local credentials cannot reach that bucket even though they
 > are valid - use a profile or role that can (`AWS_PROFILE=...`), or pass
-> `--bucket` to use one you already have access to.
+> `--bucket` to use one you already have access to (in `flyteplugins-union`
+> 0.26.3, `--artifact` then doesn't register the volume; see above).
 
 ## Mount it
 

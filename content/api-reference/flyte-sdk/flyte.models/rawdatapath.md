@@ -2,7 +2,7 @@
 title: RawDataPath
 description: "A class representing the raw data path for a task."
 icon: braces
-version: 2.15.0
+version: 2.15.1
 variants: +flyte +union
 layout: py_api
 ---

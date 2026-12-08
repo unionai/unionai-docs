@@ -16,7 +16,7 @@ Run [Google ADK](https://github.com/google/adk-python) (Agent Development Kit) a
 pip install flyteplugins-agents-google
 ```
 
-Requires Python 3.10 or later and `google-adk` 2.0 or later.
+Requires Python 3.11 or later and `google-adk` 2.0 or later.
 
 ## Quick start
 
