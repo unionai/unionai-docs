@@ -192,6 +192,29 @@ configuration:
 Task pods run in `configuration.kubernetes.namespace`, which defaults to the release
 namespace. If you point it elsewhere, the service account must exist there.
 
+To run each project-domain in its own namespace, set
+`configuration.namespaceMapping` (chart v2.0.59 or later):
+
+- `template`: the namespace name, built from the placeholders `"{{ project }}"`,
+  `"{{ domain }}"`, and `"{{ org }}"`, for example `"{{ project }}-{{ domain }}"`. A run's root
+  action is created in the mapped namespace and its child actions follow it. The default,
+  `""`, runs everything in `configuration.kubernetes.namespace`. A run in a project-domain
+  whose name renders to an invalid namespace name is rejected.
+- `createNamespaces`: defaults to `true`, which creates a mapped namespace the first time a
+  run needs it. Set it to `false` if you provision namespaces yourself; runs mapped to a
+  namespace that doesn't exist then fail.
+
+A namespace Flyte creates is empty. Create the task service account, with its IAM
+binding, and any image pull secrets, quotas, and RBAC in each mapped namespace yourself.
+The Kubernetes secret manager can inject a secret as an environment variable only into pods
+in its own namespace. In a mapped namespace, a task that requests a secret as an environment
+variable (the `flyte.Secret` default) fails unless you mount it as a file
+(`mount="/etc/flyte/secrets"`), use another secret manager, or set
+`configuration.inline.webhook.embeddedSecretManagerConfig.envVarsFromValues: true`, which
+writes the secret's value into the pod spec.
+Don't change `template` while runs are active: their actions are looked up only in the
+namespace the current template renders and in `configuration.kubernetes.namespace`.
+
 ## 5. Expose Flyte with an ingress
 
 By default the chart only creates `ClusterIP` Services. To reach Flyte from outside
