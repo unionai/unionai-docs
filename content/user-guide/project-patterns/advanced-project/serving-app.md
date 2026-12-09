@@ -44,17 +44,22 @@ Parameter(
 )
 ```
 
-This configuration:
+This configuration tells {{< key product_name >}} to:
 
-1. **Finds the latest successful run** of `report_batch_pipeline` in the `driver` environment when you deploy the app
-2. **Downloads the output** to local storage (`download=True`)
-3. **Sets an environment variable** with the path (`REPORTS_PATH`)
+1. **Find the latest successful run** of `report_batch_pipeline` in the `driver` environment when you deploy the app
+2. **Download the output** to local storage (`download=True`)
+3. **Set an environment variable** with the path (`REPORTS_PATH`)
 
-The app can then scan this directory for all generated reports.
+> [!WARNING] Deploying this example fails
+> A `RunOutput` must resolve to a single string, `File`, or `Dir`. `report_batch_pipeline`
+> returns `list[Dir]`, so with the example as written, `flyte.serve` fails with
+> a `flyte.errors.DeploymentError` whose message ends
+> `Materialized value must be a string, file, directory or app endpoint, found <class 'list'>`,
+> even after a successful pipeline run. The app never gets a directory of reports.
 
 ## The Streamlit application
 
-The app loads and displays all generated reports from the batch pipeline:
+The app is written to list and display every report directory under `REPORTS_PATH`:
 
 {{< code file="/unionai-examples/v2/user-guide/advanced-project/app.py" lang="python" fragment="load-reports" >}}
 
@@ -89,10 +94,11 @@ uv run serve.py
 
 The deployment process:
 
-1. Builds a container image with the app code
-2. Deploys the app to {{< key product_name >}}
-3. Connects to the latest pipeline output
-4. Returns the app URL
+1. Builds the container image from the `Image` spec: a Debian base with Python 3.12, the `flyte` package, and Streamlit, but no app code
+2. Packages the app code (`app.py`, listed in `include`) into a separate code bundle and uploads it
+3. Resolves `RunOutput` to the latest pipeline output (with this example, deployment fails at this step; see the warning above)
+4. Deploys the app to {{< key product_name >}}
+5. Returns the app URL
 
 ## Workflow: Generate then view
 
@@ -110,10 +116,11 @@ The typical workflow is:
    uv run serve.py
    ```
 
-3. **Access the app** at the provided URL and browse all generated reports
+3. **Access the app** at the provided URL and browse all generated reports (with the example as written, step 2 fails; see the warning above)
 
 Each deployment picks up the latest successful pipeline run, so after you generate a new
-batch, deploy the app again to see the most recent results.
+batch, deploy the app again to see the most recent results. With the example as written,
+every deployment fails at that run's output; see the warning above.
 
 ## Pick up new runs with RunOutput
 
@@ -160,7 +167,7 @@ advanced-project/
    uv run serve.py
    ```
 
-4. **Open the app URL** and view your generated report
+4. **Open the app URL** and view your generated report (with the example as written, step 3 fails; see the warning above)
 
 ## Summary
 
