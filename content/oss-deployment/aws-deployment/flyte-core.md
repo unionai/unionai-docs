@@ -192,8 +192,8 @@ configuration:
 Task pods run in `configuration.kubernetes.namespace`, which defaults to the release
 namespace. If you point it elsewhere, the service account must exist there.
 
-To run each project-domain in its own namespace, as Flyte 1.x could, set
-`configuration.namespaceMapping`:
+To run each project-domain in its own namespace, set
+`configuration.namespaceMapping` (chart v2.0.59 or later):
 
 - `template`: the namespace name, built from the placeholders `{{ project }}`,
   `{{ domain }}`, and `{{ org }}`, for example `"{{ project }}-{{ domain }}"`. A run's root
@@ -206,9 +206,10 @@ To run each project-domain in its own namespace, as Flyte 1.x could, set
 
 A namespace Flyte creates is empty. Create the task service account, with its IAM
 binding, and any image pull secrets, quotas, and RBAC in each mapped namespace yourself.
-Secrets from the Kubernetes secret manager are injected only into pods in its own
-namespace. Tasks in a mapped namespace that request secrets fail unless you use another
-secret manager or set
+The Kubernetes secret manager can inject a secret as an environment variable only into pods
+in its own namespace. In a mapped namespace, a task that requests a secret as an environment
+variable (the `flyte.Secret` default) fails unless you mount it as a file
+(`mount="/etc/flyte/secrets"`), use another secret manager, or set
 `configuration.inline.webhook.embeddedSecretManagerConfig.envVarsFromValues: true`, which
 writes the secret's value into the pod spec.
 Don't change `template` while runs are active: their actions are looked up only in the
