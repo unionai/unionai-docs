@@ -124,8 +124,7 @@ A job that asks for scarce GPUs can wait in the queue for a long time. Set `time
 {{< variant flyte >}}
 {{< markdown >}}
 > [!NOTE]
-> Open-source Flyte enforces `max_queued_time` from the release that includes
-> [flyteorg/flyte#8114](https://github.com/flyteorg/flyte/pull/8114); earlier releases never fail a queued task for exceeding it. On the open-source backend, a task that exceeds it fails with the
+> Open-source Flyte enforces `max_queued_time` from v2.0.59; earlier releases never fail a queued task for exceeding it. On the open-source backend, a task that exceeds it fails with the
 > base `flyte.errors.TaskTimeoutError`, not `MaxQueuedTimeExceededError`, so a driver that catches
 > `MaxQueuedTimeExceededError` never runs this fallback. It applies only on a Union backend.
 {{< /markdown >}}

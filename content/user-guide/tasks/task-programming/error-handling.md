@@ -98,8 +98,7 @@ different accelerator instead of waiting forever:
 {{< variant flyte >}}
 {{< markdown >}}
 > [!NOTE]
-> Open-source Flyte enforces `max_queued_time` from the release that includes
-> [flyteorg/flyte#8114](https://github.com/flyteorg/flyte/pull/8114); earlier releases never fail a queued task for exceeding it. On the open-source backend, a task that exceeds it fails with the
+> Open-source Flyte enforces `max_queued_time` from v2.0.59; earlier releases never fail a queued task for exceeding it. On the open-source backend, a task that exceeds it fails with the
 > base `flyte.errors.TaskTimeoutError`, so `MaxQueuedTimeExceededError` is never raised and the
 > `except flyte.errors.MaxQueuedTimeExceededError` branches on this page never run. The other
 > branches of the combined example under "Handling GPU hardware faults", such as the fallback after
@@ -196,7 +195,7 @@ bound fired raises the base `flyte.errors.TaskTimeoutError`.
 {{< markdown >}}
 
 The open-source Flyte backend reports a `max_runtime` timeout this way, so keep a handler for the base class. It
-reports a `max_queued_time` timeout (enforced from the release that includes [flyteorg/flyte#8114](https://github.com/flyteorg/flyte/pull/8114)) the same way, so it never raises
+reports a `max_queued_time` timeout (enforced from v2.0.59) the same way, so it never raises
 `flyte.errors.MaxQueuedTimeExceededError`.
 
 {{< /markdown >}}

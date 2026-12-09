@@ -67,7 +67,7 @@ In short:
 {{< variant flyte >}}
 {{< markdown >}}
 > [!NOTE]
-> Open-source Flyte enforces `max_queued_time` from the release that includes [flyteorg/flyte#8114](https://github.com/flyteorg/flyte/pull/8114). Earlier releases accept the setting, but an
+> Open-source Flyte enforces `max_queued_time` from v2.0.59. Earlier releases accept the setting, but an
 > attempt can wait to run for any length of time. On the open-source backend, the bound stops once the attempt
 > reaches Initializing, so it covers only Queued and Waiting for resources. The open-source backend reports a queued
 > timeout as the base `flyte.errors.TaskTimeoutError`, not as `flyte.errors.MaxQueuedTimeExceededError` (see below).
@@ -191,7 +191,7 @@ stalling indefinitely. It is per-attempt and resets on each retry.
 {{< variant flyte >}}
 {{< markdown >}}
 > [!NOTE]
-> Open-source Flyte enforces this bound from the release that includes [flyteorg/flyte#8114](https://github.com/flyteorg/flyte/pull/8114); earlier releases never fail an attempt for exceeding
+> Open-source Flyte enforces this bound from v2.0.59; earlier releases never fail an attempt for exceeding
 > `max_queued_time`. On the open-source backend, the bound stops once the attempt reaches Initializing. When the
 > bound fires on the open-source backend, the parent task receives the base
 > `flyte.errors.TaskTimeoutError`, not `flyte.errors.MaxQueuedTimeExceededError`, so a handler for
