@@ -65,7 +65,7 @@ The tiles at the top of the page all cover the same time range.
 | **GPU utilization** | GPU busy time as a share of the GPU time requested. Shown when work in the range requested GPUs. |
 | **GPU memory utilization** | GPU memory used as a share of the memory the pods could allocate, with the highest pod's peak. |
 
-With the action across the whole organization, **Workloads**, **System**, and **Unallocated** split **Cost** at the organization level, the list price of all your nodes in the range. Once you open a project, the tiles cover that project in the selected domain only: **Cost** is the cost of its pods, and **Workloads**, **System**, and **Unallocated** are no longer shown, since nodes don't belong to a project.
+With the action across the whole organization, **Workloads**, **System**, and **Unallocated** split **Cost** at the organization level, the list price of all your nodes in the range. Once you open a project, the tiles cover only that project. From the organization page's map, they add up all its domains. On the project's own Costs page, they cover the selected domain only. **Cost** is the cost of its pods, and **Workloads**, **System**, and **Unallocated** are no longer shown, since nodes don't belong to a project.
 
 The memory peak is measured against the memory a pod requested, not its limit. A pod that uses more memory than it requested, up to its limit, shows a peak above 100%. A peak of 1344% means that a pod used about 13 times the memory it requested.
 
