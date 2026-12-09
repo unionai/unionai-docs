@@ -88,7 +88,7 @@ For complete parameter documentation, including accepted types, defaults, capaci
 
 ## Understanding parameter relationships
 
-The four `ReusePolicy` parameters work together to control different aspects of container management:
+The `ReusePolicy` parameters `replicas`, `concurrency`, `scaledown_ttl`, and `idle_ttl` work together to control different aspects of container management:
 
 ```python
 reuse_policy = flyte.ReusePolicy(
@@ -145,7 +145,7 @@ Next, we set up the reusable task environment. Note that, currently, the image u
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/reusable-containers/reuse_concurrency.py" fragment="env" lang="python" >}}
 {{< markdown >}}
 
-Now, we define the `reuse_concurrency` task (the main driver task of the workflow) and the `noop` task that will be executed multiple times reusing the same containers:
+Now, we define the `main` task (the main driver task of the workflow) and the `noop` task that will be executed multiple times reusing the same containers:
 
 {{< /markdown >}}
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/reusable-containers/reuse_concurrency.py" fragment="tasks" lang="python" >}}
