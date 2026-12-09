@@ -13,8 +13,9 @@ Persistent logging is enabled by default. The data plane deploys [FluentBit](htt
 From data plane chart version 2026.8.0, by default (`commonServiceAccount.enabled: true`), FluentBit runs under `union-system`, the Kubernetes service account that Union.ai's data plane components share. Earlier charts use a dedicated `fluentbit-system` service account. The cloud identity bound to the service account must have write access to the storage bucket so FluentBit can push logs. The sections below describe how to grant that access on each cloud provider.
 
 > [!NOTE]
-> **Azure works differently.** On AKS, persisted logs come from Azure Log Analytics and
-> the chart ships with FluentBit disabled. See [Azure](#azure) below.
+> **Azure and GCP work differently.** On AKS, persisted logs come from Azure Log Analytics and
+> the chart ships with FluentBit disabled. See [Azure](#azure) below. On GKE, the chart also ships with
+> FluentBit disabled, and persisted logs come from Cloud Logging. See [GCP](#gcp-workload-identity) below.
 
 ## AWS (IRSA)
 
@@ -89,7 +90,7 @@ Attach the IAM policy from step 1 to the role.
 
 ### 3. Configure the Helm values
 
-FluentBit needs no annotation of its own. The chart's `values.aws.yaml` annotates `union-system` with the role in `global.BACKEND_IAM_ROLE_ARN` through `additionalServiceAccountAnnotations`, and the chart doesn't apply `fluentbit.serviceAccount.annotations` while `commonServiceAccount.enabled` is `true`.
+FluentBit needs no annotation of its own. `union-system` already carries the system role: Union.ai sets it from the System IAM Role ARN when you register the cluster in the Union.ai UI, and the chart's `values.aws.yaml` sets it from `global.BACKEND_IAM_ROLE_ARN` if you set chart values yourself. The chart doesn't apply `fluentbit.serviceAccount.annotations` while `commonServiceAccount.enabled` is `true`.
 
 ## Azure
 
@@ -191,7 +192,7 @@ fluentbit:
 
 ## GCP (Workload Identity)
 
-On GKE, use [GKE Workload Identity](https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity) to grant the `union-system` service account access to GCS.
+On GKE, the chart's `values.gcp.yaml` sets `fluentbit.enabled: false`. GKE's managed Cloud Logging already collects container logs, and the data plane reads persisted logs back from Cloud Logging, with the `roles/logging.viewer` role that the [GCP setup](../gcp/_index) grants the system service account. Follow the steps below only if you turn FluentBit back on, for example on a cluster without GKE managed Cloud Logging. Also set `config.proxy.persistedLogs.sourceType` back to `ObjectStore`, the chart's default, or the data plane keeps reading Cloud Logging. The steps use [GKE Workload Identity](https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity) to grant the `union-system` service account access to GCS.
 
 ### GCP prerequisites
 
