@@ -143,7 +143,7 @@ The open-source Flyte backend retries a system failure within the same attempt, 
 
 {{< variant union >}}
 {{< markdown >}}
-The platform does eventually give up, but only after many retries: a persistent infrastructure problem can churn for a while before the run is terminated. If you spot a task repeatedly failing on the same infrastructure error, abort it manually rather than waiting for the system to give up on its own. You don't configure the system retry budget from Python; it's a platform-level concern.
+By default, the platform gives up after 5 attempts that end in a system failure. It waits 2, 4, 8, and 16 seconds before the four system retries. A persistent infrastructure problem fails the action after those 30 seconds of backoff plus the time each attempt takes to fail. That time can be minutes: a lost node, for example, is detected only after its heartbeats stop. If each attempt takes that long to fail on the same infrastructure error, abort the task manually rather than waiting for the platform to give up. You don't configure the system retry budget from Python; it's a platform-level concern.
 {{< /markdown >}}
 {{< /variant >}}
 {{< variant flyte >}}
