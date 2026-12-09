@@ -64,6 +64,10 @@ instead of re-executing.
 
 {{< code file="/unionai-examples/v2/user-guide/advanced-project/generate.py" lang="python" fragment="traced-llm-call" >}}
 
+While `MOCK_MODE` is `True`, as it is in the example as shipped, `call_llm` returns canned
+responses instead of calling OpenAI, so the pipeline runs without an API key. Each canned
+report is titled with its topic.
+
 ### Benefits of tracing
 
 1. **Cost savings**: Failed tasks don't re-run expensive API calls that already succeeded
