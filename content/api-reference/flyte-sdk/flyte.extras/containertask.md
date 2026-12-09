@@ -2,7 +2,7 @@
 title: ContainerTask
 description: "This is an intermediate class that represents Flyte Tasks that run a container at execution time."
 icon: braces
-version: 2.15.1
+version: 2.16.1
 variants: +flyte +union
 layout: py_api
 ---

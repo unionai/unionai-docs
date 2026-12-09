@@ -1,0 +1,314 @@
+---
+title: AutoPlaceTaskTemplate
+description: "A Python task whose cluster is chosen at call time."
+icon: braces
+version: 2.16.1
+variants: +flyte +union
+layout: py_api
+---
+
+# AutoPlaceTaskTemplate
+
+**Package:** `flyteplugins.autoplace`
+
+A Python task whose cluster is chosen at call time.
+
+Called from a parent task, it asks every queue in `cluster_queues` for capacity at once, takes the
+first cluster that reserves it, releases every other queue, and submits itself to the winner's queue
+with a pod template that consumes the reserved machines. The winner is released when the task
+finishes. Called outside a task context it is an ordinary task (local runs are untouched).
+`override(queue=...)` pins a cluster and skips the search.
+
+Serialization is unchanged: the backend sees a plain task with a queue and a pod template.
+
+
+## Parameters
+
+```python
+class AutoPlaceTaskTemplate(
+    name: str,
+    interface: NativeInterface,
+    short_name: str = '',
+    task_type: str = 'python',
+    task_type_version: int = 0,
+    image: Union[str, Image, Literal['auto']] | None = 'auto',
+    resources: Optional[Resources] = None,
+    cache: CacheRequest = 'disable',
+    interruptible: bool = False,
+    retries: Union[int, RetryStrategy] = 0,
+    reusable: Union[ReusePolicy, None] = None,
+    docs: Optional[Documentation] = None,
+    env_vars: Optional[Dict[str, str]] = None,
+    secrets: Optional[SecretRequest] = None,
+    service_account: Optional[str] = None,
+    timeout: Optional[TimeoutType] = None,
+    pod_template: Optional[Union[str, PodTemplate]] = None,
+    report: bool = False,
+    queue: Optional[str] = None,
+    debuggable: bool = True,
+    entrypoint: bool = False,
+    produces_artifacts: bool = False,
+    parent_env: Optional[weakref.ReferenceType[TaskEnvironment]] = None,
+    parent_env_name: Optional[str] = None,
+    max_inline_io_bytes: int = 10485760,
+    triggers: Tuple[Trigger, ...] = <factory>,
+    links: Tuple[Link, ...] = <factory>,
+    task_resolver: Optional[Any] = None,
+    func: F,
+    plugin_config: Optional[Any] = None,
+    placed: bool = False,
+)
+```
+| Parameter | Type | Description |
+|-|-|-|
+| `name` | `str` | |
+| `interface` | `NativeInterface` | |
+| `short_name` | `str` | |
+| `task_type` | `str` | |
+| `task_type_version` | `int` | |
+| `image` | `Union[str, Image, Literal['auto']] \| None` | |
+| `resources` | `Optional[Resources]` | |
+| `cache` | `CacheRequest` | |
+| `interruptible` | `bool` | |
+| `retries` | `Union[int, RetryStrategy]` | |
+| `reusable` | `Union[ReusePolicy, None]` | |
+| `docs` | `Optional[Documentation]` | |
+| `env_vars` | `Optional[Dict[str, str]]` | |
+| `secrets` | `Optional[SecretRequest]` | |
+| `service_account` | `Optional[str]` | |
+| `timeout` | `Optional[TimeoutType]` | |
+| `pod_template` | `Optional[Union[str, PodTemplate]]` | |
+| `report` | `bool` | |
+| `queue` | `Optional[str]` | |
+| `debuggable` | `bool` | |
+| `entrypoint` | `bool` | |
+| `produces_artifacts` | `bool` | |
+| `parent_env` | `Optional[weakref.ReferenceType[TaskEnvironment]]` | |
+| `parent_env_name` | `Optional[str]` | |
+| `max_inline_io_bytes` | `int` | |
+| `triggers` | `Tuple[Trigger, ...]` | |
+| `links` | `Tuple[Link, ...]` | |
+| `task_resolver` | `Optional[Any]` | |
+| `func` | `F` | |
+| `plugin_config` | `Optional[Any]` | |
+| `placed` | `bool` | |
+
+## Properties
+
+| Property | Type | Description |
+|-|-|-|
+| `autoplace` | `Optional[AutoPlaceSettings]` |  |
+| `json_schema` | `Dict[str, Any]` | JSON schema for the task inputs, following the Flyte standard.  Delegates to NativeInterface.json_schema, which uses the type engine to produce a LiteralType per input and converts to JSON schema. |
+| `native_interface` | `NativeInterface` |  |
+| `source_file` | `Optional[str]` | Returns the source file of the function, if available. This is useful for debugging and tracing. |
+
+## Methods
+
+| Method | Description |
+|-|-|
+| [`aio()`](#aio) | The aio function allows executing "sync" tasks, in an async context. |
+| [`config()`](#config) | Returns additional configuration for the task. |
+| [`container_args()`](#container_args) | Returns the container args for the task. |
+| [`custom_config()`](#custom_config) | Returns additional configuration for the task. |
+| [`data_loading_config()`](#data_loading_config) | This configuration allows executing raw containers in Flyte using the Flyte CoPilot system Flyte CoPilot, eliminates the needs of sdk inside the container. |
+| [`execute()`](#execute) | This is the execute method that will be called when the task is invoked. |
+| [`forward()`](#forward) | Think of this as a local execute method for your task. |
+| [`override()`](#override) | Override various parameters of the task template. |
+| [`post()`](#post) | This is the postexecute function that will be called after the task is executed. |
+| [`pre()`](#pre) | This is the preexecute function that will be called before the task is executed. |
+| [`sql()`](#sql) | Returns the SQL for the task. |
+
+
+### aio()
+
+```python
+def aio(
+    *args: Any,
+    **kwargs: Any,
+) -> Any
+```
+The aio function allows executing "sync" tasks, in an async context. This helps with migrating v1 defined sync
+tasks to be used within an asyncio parent task.
+This function will also re-raise exceptions from the underlying task.
+
+```python
+@env.task
+def my_legacy_task(x: int) -> int:
+    return x
+
+@env.task
+async def my_new_parent_task(n: int) -> List[int]:
+    collect = []
+    for x in range(n):
+        collect.append(my_legacy_task.aio(x))
+    return asyncio.gather(*collect)
+```
+
+
+| Parameter | Type | Description |
+|-|-|-|
+| `*args` | `Any` | |
+| `**kwargs` | `Any` | |
+
+### config()
+
+```python
+def config(
+    sctx: SerializationContext,
+) -> Dict[str, str]
+```
+Returns additional configuration for the task. This is a set of key-value pairs that can be used to
+configure the task execution environment at runtime. This is usually used by plugins.
+
+
+| Parameter | Type | Description |
+|-|-|-|
+| `sctx` | `SerializationContext` | |
+
+### container_args()
+
+```python
+def container_args(
+    serialize_context: SerializationContext,
+) -> List[str]
+```
+Returns the container args for the task. This is a set of key-value pairs that can be used to
+configure the task execution environment at runtime. This is usually used by plugins.
+
+
+| Parameter | Type | Description |
+|-|-|-|
+| `serialize_context` | `SerializationContext` | |
+
+### custom_config()
+
+```python
+def custom_config(
+    sctx: SerializationContext,
+) -> Dict[str, str]
+```
+Returns additional configuration for the task. This is a set of key-value pairs that can be used to
+configure the task execution environment at runtime. This is usually used by plugins.
+
+
+| Parameter | Type | Description |
+|-|-|-|
+| `sctx` | `SerializationContext` | |
+
+### data_loading_config()
+
+```python
+def data_loading_config(
+    sctx: SerializationContext,
+) -> Optional[DataLoadingConfig]
+```
+This configuration allows executing raw containers in Flyte using the Flyte CoPilot system
+Flyte CoPilot, eliminates the needs of sdk inside the container. Any inputs required by the users container
+are side-loaded in the input_path
+Any outputs generated by the user container - within output_path are automatically uploaded
+
+
+| Parameter | Type | Description |
+|-|-|-|
+| `sctx` | `SerializationContext` | |
+
+### execute()
+
+```python
+def execute(
+    *args: P.args,
+    **kwargs: P.kwargs,
+) -> R
+```
+This is the execute method that will be called when the task is invoked. It will call the actual function.
+# TODO We may need to keep this as the bare func execute, and need a pre and post execute some other func.
+
+
+| Parameter | Type | Description |
+|-|-|-|
+| `*args` | `P.args` | |
+| `**kwargs` | `P.kwargs` | |
+
+### forward()
+
+```python
+def forward(
+    *args: P.args,
+    **kwargs: P.kwargs,
+) -> Coroutine[Any, Any, R] | R
+```
+Think of this as a local execute method for your task. This function will be invoked by the __call__ method
+when not in a Flyte task execution context.  See the implementation below for an example.
+
+
+
+| Parameter | Type | Description |
+|-|-|-|
+| `*args` | `P.args` | |
+| `**kwargs` | `P.kwargs` | |
+
+### override()
+
+```python
+def override(
+    **kwargs: Any,
+) -> AutoPlaceTaskTemplate
+```
+Override various parameters of the task template. This allows for dynamic configuration of the task
+when it is called, such as changing the image, resources, cache policy, etc.
+
+
+
+| Parameter | Type | Description |
+|-|-|-|
+| `**kwargs` | `Any` | Additional keyword arguments for further overrides. Some fields like name, image, docs, and interface cannot be overridden. |
+
+**Returns:** A new TaskTemplate instance with the overridden parameters.
+
+### post()
+
+```python
+def post(
+    return_vals: Any,
+) -> Any
+```
+This is the postexecute function that will be
+called after the task is executed
+
+
+| Parameter | Type | Description |
+|-|-|-|
+| `return_vals` | `Any` | |
+
+### pre()
+
+```python
+def pre(
+    *args,
+    **kwargs,
+) -> Dict[str, Any]
+```
+This is the preexecute function that will be
+called before the task is executed
+
+
+| Parameter | Type | Description |
+|-|-|-|
+| `*args` |  | |
+| `**kwargs` |  | |
+
+### sql()
+
+```python
+def sql(
+    sctx: SerializationContext,
+) -> Optional[str]
+```
+Returns the SQL for the task. This is a set of key-value pairs that can be used to
+configure the task execution environment at runtime. This is usually used by plugins.
+
+
+| Parameter | Type | Description |
+|-|-|-|
+| `sctx` | `SerializationContext` | |
+

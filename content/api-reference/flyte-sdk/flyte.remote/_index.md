@@ -2,7 +2,7 @@
 title: flyte.remote
 description: "Remote Entities that are accessible from the Union Server once deployed or created."
 icon: box-seam
-version: 2.15.1
+version: 2.16.1
 variants: +flyte +union
 layout: py_api
 ---
