@@ -158,8 +158,8 @@ Task pods run in `flyte-core-components.actions.kubernetes.namespace`. To run ea
 project-domain in its own namespace, set
 `configuration.namespaceMapping` (chart v2.0.59 or later):
 
-- `template`: the namespace name, built from the placeholders `{{ project }}`,
-  `{{ domain }}`, and `{{ org }}`, for example `"{{ project }}-{{ domain }}"`. A run's root
+- `template`: the namespace name, built from the placeholders `"{{ project }}"`,
+  `"{{ domain }}"`, and `"{{ org }}"`, for example `"{{ project }}-{{ domain }}"`. A run's root
   action is created in the mapped namespace and its child actions follow it. The default,
   `""`, runs everything in `flyte-core-components.actions.kubernetes.namespace`. A run in a
   project-domain whose name renders to an invalid namespace name is rejected.

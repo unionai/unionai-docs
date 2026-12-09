@@ -195,8 +195,8 @@ namespace. If you point it elsewhere, the service account must exist there.
 To run each project-domain in its own namespace, set
 `configuration.namespaceMapping` (chart v2.0.59 or later):
 
-- `template`: the namespace name, built from the placeholders `{{ project }}`,
-  `{{ domain }}`, and `{{ org }}`, for example `"{{ project }}-{{ domain }}"`. A run's root
+- `template`: the namespace name, built from the placeholders `"{{ project }}"`,
+  `"{{ domain }}"`, and `"{{ org }}"`, for example `"{{ project }}-{{ domain }}"`. A run's root
   action is created in the mapped namespace and its child actions follow it. The default,
   `""`, runs everything in `configuration.kubernetes.namespace`. A run in a project-domain
   whose name renders to an invalid namespace name is rejected.
