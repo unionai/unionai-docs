@@ -1,7 +1,7 @@
 ---
 title: Reinforcement learning
 icon: trophy
-description: "Reinforcement learning for LLMs, agents, robots, and games: GRPO, agentic RL with SkyRL and sandboxes, harness evals and trace audits, grader red-teaming, LoRA ablation screens, humanoid locomotion, model-written rewards, and self-play."
+description: "Reinforcement learning for LLMs, agents, robots, and games: GRPO, agentic RL with SkyRL and sandboxes, harness evals and trace audits, grader red-teaming, LoRA ablation screens, rubric rewards on legal agents, humanoid locomotion, model-written rewards, and self-play."
 weight: 10
 variants: -flyte +union
 sidebar_expanded: true
@@ -28,6 +28,7 @@ different shapes of it.
 | [Red-team your RL grader](./grader-red-team/_index) | Coding-agent submissions, from an honest fix to six known exploits | A grader that trusts the workspace pays for edited tests, exit-early tricks, and objects that equal anything | A cached cell per (task, policy, grader), so a new grader re-grades stored submissions and a new exploit runs only its own cells |
 | [Can a LoRA screen pick the right RL ablation?](./lora-ablation-screen/_index) | Qwen3-0.6B trained with GRPO, as LoRA adapters and at full weight | Full-weight ablations are expensive, and a cheap screen is only useful if it ranks arms the same way | One durable action per arm on its own GPU, and a cached screen that runs only new arms |
 | [Concurrent RL runs on a shared base model](./multi-lora-rl/_index) | One LoRA adapter per skill on a shared LLM | Several runs at once, each needing GPUs, a review, and an endpoint | Shared warm GPU replicas, autoscaling, checkpoints, a review per run, and an autoscaling app per approved model |
+| [Rubric rewards and checkpoints on Harvey's LAB](./legal-agent-rl/_index) | US open-weight legal agents (gpt-oss, Nemotron) on Harvey's Legal Agent Benchmark | An LLM judge grades long rubrics, nodes come from a GPU market and get taken back, and picking a checkpoint is an eval matrix | LAB's harness in a pod, traced rollouts and grades that survive a reclaimed node, re-weighting rewards over cached verdicts, and cached checkpoint cells |
 
 {{< /markdown >}}
 {{< /variant >}}
@@ -85,6 +86,12 @@ Train the same GRPO loss-aggregation arms as LoRA adapters and at full weight, o
 {{< variant union >}}
 {{< link-card target="multi-lora-rl" icon="layers" title="Concurrent RL runs on a shared base model" >}}
 End-to-end RL for several skills at once: concurrent GRPO runs share warm GPUs and one copy of the base model, checkpoint every iteration, autoscale, pause for a review, and serve each approved model.
+{{< /link-card >}}
+{{< /variant >}}
+
+{{< variant union >}}
+{{< link-card target="legal-agent-rl" icon="briefcase" title="Rubric rewards and checkpoints on Harvey's LAB" >}}
+Run Harvey's Legal Agent Benchmark through Flyte on US open-weight models, audit what a rubric reward pays for and how noisy its judge is, test whether padding buys rubric points, and pick a checkpoint with a cached eval matrix and a pairwise tournament.
 {{< /link-card >}}
 {{< /variant >}}
 
