@@ -8,7 +8,7 @@ variants: -flyte +union
 
 # Automatic lineage tracking
 
-Every artifact version carries its history with it. Union records who produced it and which triggers and apps depend on it, without any configuration on your part. The result is a graph you can walk in either direction: from a deployed model back to the run and dataset that produced it, or from a dataset forward to the triggers and apps that consume it.
+Every artifact version carries its history with it. Union records who produced it and which triggers and apps depend on it, without any configuration on your part. The result is a graph you can walk in either direction: from a deployed model back to the run that produced it, or from a dataset forward to the triggers and apps that consume it.
 
 ## What gets recorded
 
@@ -31,7 +31,7 @@ The neighboring tabs break out the same relationships as lists: **Versions** sho
 
 The graph doesn't draw the parent edges between artifact versions, such as the edge a [Volume](../tasks/task-programming/volumes/versions#versions-and-parents) records to its previous published version.
 
-Before deleting or reworking a dataset, you can see which triggers watch it and which apps pin its versions. When a served model misbehaves, you can walk back to the training run and the exact dataset version it consumed.
+Before deleting or reworking a dataset, you can see which triggers watch it and which apps pin its versions. When a served model misbehaves, you can walk back to the training run that produced it.
 
 You can query the same relationships in code:
 
