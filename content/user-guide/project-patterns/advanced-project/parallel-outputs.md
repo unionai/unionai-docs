@@ -123,7 +123,11 @@ The batch pipeline processes multiple topics in parallel:
 
 1. **Fan out refine_all**: Process all topics in parallel using `asyncio.gather`
 2. **Fan out format_all**: Format all reports in parallel
-3. **Return list of Dirs**: Each directory contains one report's outputs
+3. **Collect into one Dir**: Download each report's directory into a subdirectory named for
+   its topic, and return the parent as a single `Dir`
+
+The pipeline returns one `Dir` rather than `list[Dir]` so that the [serving app](./serving-app)
+can read it: an app's `RunOutput` parameter resolves to a single string, file, or directory.
 
 {{< variant union >}}
 {{< markdown >}}
@@ -156,7 +160,7 @@ The pipeline will:
 
 1. Process all topics in parallel (each with iterative refinement)
 2. Format all reports in parallel
-3. Return a list of directories, each containing a report's outputs
+3. Return one directory with a subdirectory per topic, each holding that report's outputs
 
 ## Cost optimization tips
 

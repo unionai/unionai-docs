@@ -50,16 +50,13 @@ This configuration tells {{< key product_name >}} to:
 2. **Download the output** to local storage (`download=True`)
 3. **Set an environment variable** with the path (`REPORTS_PATH`)
 
-> [!WARNING] Deploying this example fails
-> A `RunOutput` must resolve to a single string, `File`, or `Dir`. `report_batch_pipeline`
-> returns `list[Dir]`, so with the example as written, `flyte.serve` fails with
-> a `flyte.errors.DeploymentError` whose message ends
-> `Materialized value must be a string, file, directory or app endpoint, found <class 'list'>`,
-> even after a successful pipeline run. The app never gets a directory of reports.
+A `RunOutput` resolves to a single value: a string, a `File`, a `Dir`, or an app endpoint.
+That's why `report_batch_pipeline` returns one `Dir` holding a subdirectory per report,
+rather than a list of directories.
 
 ## The Streamlit application
 
-The app is written to list and display every report directory under `REPORTS_PATH`:
+The app walks the directory at `REPORTS_PATH` and loads every subdirectory that contains a `report.md`:
 
 {{< code file="/unionai-examples/v2/user-guide/advanced-project/app.py" lang="python" fragment="load-reports" >}}
 
@@ -96,7 +93,7 @@ The deployment process:
 
 1. Builds the container image from the `Image` spec: a Debian base with Python 3.12, the `flyte` package, and Streamlit, but no app code
 2. Packages the app code (`app.py`, listed in `include`) into a separate code bundle and uploads it
-3. Resolves `RunOutput` to the latest pipeline output (with this example, deployment fails at this step; see the warning above)
+3. Resolves `RunOutput` to the output of the latest successful pipeline run
 4. Deploys the app to {{< key product_name >}}
 5. Returns the app URL
 
@@ -116,11 +113,10 @@ The typical workflow is:
    uv run serve.py
    ```
 
-3. **Access the app** at the provided URL and browse all generated reports (with the example as written, step 2 fails; see the warning above)
+3. **Access the app** at the provided URL and browse all generated reports
 
 Each deployment picks up the latest successful pipeline run, so after you generate a new
-batch, deploy the app again to see the most recent results. With the example as written,
-every deployment fails at that run's output; see the warning above.
+batch, deploy the app again to see the most recent results.
 
 ## Pick up new runs with RunOutput
 
@@ -148,7 +144,8 @@ advanced-project/
 
 ## Running the complete example
 
-1. **Set up the secret**:
+1. **Choose mock or live mode**. As shipped, the example runs in mock mode, with canned LLM
+   responses. To call OpenAI instead, set `MOCK_MODE = False` in `generate.py` and create the secret:
 
    ```bash
    flyte create secret openai-api-key
@@ -167,7 +164,7 @@ advanced-project/
    uv run serve.py
    ```
 
-4. **Open the app URL** and view your generated report (with the example as written, step 3 fails; see the warning above)
+4. **Open the app URL** and pick a report from the sidebar to view it
 
 ## Summary
 

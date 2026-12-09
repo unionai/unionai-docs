@@ -58,7 +58,7 @@ flowchart TD
     end
     B1 --> B2
 
-    B2 --> C["Output: List of Dirs"]
+    B2 --> C["Output: one Dir,<br/>a subdirectory per report"]
 ```
 
 Each `refine_report` task runs in `llm_env`, which uses a reusable container on a
@@ -82,9 +82,11 @@ flowchart TD
 ## Prerequisites
 
 - A {{< key product_name >}} account with an active project
-- An OpenAI API key stored as a secret named `openai-api-key`
+- For real LLM calls, an OpenAI API key stored as a secret named `openai-api-key`
 
-To create the secret:
+As shipped, the example runs in mock mode: `MOCK_MODE = True` at the top of `generate.py`
+makes `call_llm` return canned responses, so you can run the pipeline and the app without an
+API key. To call OpenAI instead, set `MOCK_MODE = False` and create the secret:
 
 ```bash
 flyte create secret openai-api-key
