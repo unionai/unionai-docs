@@ -154,6 +154,35 @@ configuration:
       defaultK8sServiceAccount: flyte   # IAM-annotated SA tasks run as
 ```
 
+Task pods run in `flyte-core-components.actions.kubernetes.namespace`. To run each
+project-domain in its own namespace, as Flyte 1.x could, set
+`configuration.namespaceMapping`:
+
+- `template`: the namespace name, built from the placeholders `{{ project }}`,
+  `{{ domain }}`, and `{{ org }}`, for example `"{{ project }}-{{ domain }}"`. A run's root
+  action is created in the mapped namespace and its child actions follow it. The default,
+  `""`, runs everything in `flyte-core-components.actions.kubernetes.namespace`. A run in a
+  project-domain whose name renders to an invalid namespace name is rejected.
+- `createNamespaces`: defaults to `true`, which creates a mapped namespace the first time a
+  run needs it. Set it to `false` if you provision namespaces yourself; runs mapped to a
+  namespace that doesn't exist then fail.
+
+A namespace Flyte creates is empty. Create the task service account, with its IAM
+binding, and any image pull secrets, quotas, and RBAC in each mapped namespace yourself.
+Secrets from the Kubernetes secret manager are injected only into pods in its own
+namespace. Tasks in a mapped namespace that request secrets fail unless you use another
+secret manager or set
+`configuration.inline.webhook.embeddedSecretManagerConfig.envVarsFromValues: true`, which
+writes the secret's value into the pod spec.
+Don't change `template` while runs are active: their actions are looked up only in the
+namespace the current template renders and in the default one.
+
+> [!WARNING] Static storage keys and mapped namespaces
+> The chart creates co-pilot's storage Secret only in the default task-pod namespace. With
+> `authType: accesskey`, raw-container tasks that have inputs or outputs stay in `Init`
+> in a mapped namespace, with a `FailedMount` event for
+> `<fullname>-copilot-storage-config-secret`, until you copy that Secret into the namespace.
+
 ## 5. Expose Flyte with an ingress
 
 By default the chart only creates `ClusterIP` Services. To reach Flyte from outside
