@@ -91,7 +91,7 @@ End-to-end RL for several skills at once: concurrent GRPO runs share warm GPUs a
 
 {{< variant union >}}
 {{< link-card target="legal-agent-rl" icon="briefcase" title="Rubric rewards and checkpoints on Harvey's LAB" >}}
-Run Harvey's Legal Agent Benchmark on US open-weight models, measure what a rubric reward pays for and how noisy its judge is, and pick a checkpoint from a cached eval matrix.
+Run Harvey's Legal Agent Benchmark through Flyte on US open-weight models, audit what a rubric reward pays for and how noisy its judge is, test whether padding buys rubric points, and pick a checkpoint with a cached eval matrix and a pairwise tournament.
 {{< /link-card >}}
 {{< /variant >}}
 
