@@ -54,7 +54,7 @@ The figures were measured on an idle AWS cluster connected in October 2026, with
 
 ## Permissions
 
-A data plane connected from the Union.ai UI runs in single-namespace mode once it is on chart 2026.11.4 or later. Grants that can be namespaced are Roles in the release namespace. The one exception, when Prometheus is enabled (the default) and the release namespace isn't `default`, is a Role in the `default` namespace that lets Prometheus discover the API server endpoints. The chart also creates ClusterRoles for a fixed list of cluster-scoped reads, such as nodes and metrics. Your tasks run only in the namespace you registered. [Kubernetes access controls](./kubernetes-rbac) lists the roles and what each can reach.
+A data plane connected from the Union.ai UI runs in single-namespace mode once it is on chart 2026.11.4 or later. Grants that can be namespaced are Roles in the release namespace. There are two exceptions. When Prometheus is enabled (the default) and the release namespace isn't `default`, a Role in the `default` namespace lets Prometheus discover the API server endpoints. On AWS, where the data plane installs Metrics Server, Metrics Server adds a RoleBinding in `kube-system` to Kubernetes' built-in `extension-apiserver-authentication-reader` Role. The chart also creates ClusterRoles for a fixed list of cluster-scoped reads, such as nodes and metrics. Your tasks run only in the namespace you registered. [Kubernetes access controls](./kubernetes-rbac) lists the roles and what each can reach.
 
 Two services run privileged pods: the image builder, which runs BuildKit in rootful mode, and the volume mount broker.
 
