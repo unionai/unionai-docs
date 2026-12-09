@@ -12,9 +12,9 @@ The network architecture reinforces the [two-plane separation](./two-plane-separ
 
 ## Outbound-only model
 
-All network connections between the data plane and Union.ai are initiated by the data plane. Under the default tier, the customer's network requires only standard outbound HTTPS access to Cloudflare edge nodes. No inbound firewall rules, port forwarding, or VPN configuration are needed at the customer's external perimeter.
+All orchestration and customer-data connections between the data plane and Union.ai are initiated by the data plane. Under the default tier, the customer's network needs outbound access to two destinations: the Union.ai control plane at your tenant endpoint on TCP 443, and the Cloudflare edge network on TCP 7844 for the Direct-to-Data-Plane tunnel. See [Egress requirements](#egress-requirements). No inbound firewall rules, port forwarding, or VPN configuration are needed at the customer's external perimeter. In Union-Managed deployments, Union.ai also connects to the cluster's Kubernetes API to manage the cluster. That connection uses the public API endpoint unless a private endpoint is configured. See [Private connectivity (Union-Managed)](./private-connectivity).
 
-At the external perimeter, this model eliminates the inbound attack surface entirely. There are no externally-listening services on the customer's network for an attacker to discover through port scanning or exploit through service vulnerabilities. The customer's external network perimeter remains unaffected by the Union.ai integration. Firewall management at the perimeter is simplified to a single rule: permit outbound HTTPS, which most enterprise networks already allow.
+At the external perimeter, this model eliminates the inbound attack surface for orchestration and customer-data traffic. These paths add no externally-listening services on the customer's network for an attacker to discover through port scanning or exploit through service vulnerabilities. For these paths, the customer's external network perimeter remains unaffected by the Union.ai integration, and firewall management at the perimeter is limited to permitting those two outbound destinations.
 
 The trust model is customer-initiated: the data plane decides when and whether to connect, and the customer can sever either channel at any time by blocking outbound traffic or shutting down the data plane operator.
 
@@ -53,13 +53,13 @@ All communication paths in the system use encryption. No unencrypted communicati
 | Client to Object Store | HTTPS (presigned URL) | TLS 1.2+ (cloud provider enforced) |
 | Fluent Bit to Log Aggregator | Cloud provider SDK | TLS (cloud-native) |
 | Task Pods to Object Store | Cloud provider SDK | TLS (cloud-native) |
-| Union.ai to Customer Kubernetes API (BYOC only) | PrivateLink / PSC | TLS (private connectivity) |
+| Union.ai to Customer Kubernetes API (Union-Managed only) | Public Kubernetes API endpoint by default; PrivateLink (EKS) or PSC (GKE) when a private endpoint is configured | TLS |
 
-For details on the BYOC private management connection, see [Private connectivity (BYOC)](./private-connectivity). For the concrete outbound ports and endpoints the data plane connects to, see [Egress requirements](#egress-requirements) below.
+For details on the Union-Managed management connection, see [Private connectivity (Union-Managed)](./private-connectivity). For the concrete outbound ports and endpoints the data plane connects to, see [Egress requirements](#egress-requirements) below.
 
 ## Egress requirements
 
-Because every connection is [outbound-only](#outbound-only-model), configuring network access for the data plane is a matter of permitting a small set of outbound destinations -- there are no inbound firewall rules, port forwarding, or listening services to open. This section makes that model concrete: the specific destinations, ports, and protocols the data plane initiates connections to.
+The orchestration channel and the Direct-to-Data-Plane tunnel are [outbound-only](#outbound-only-model), so configuring network access for them is a matter of permitting a small set of outbound destinations -- there are no inbound firewall rules, port forwarding, or listening services to open for them. This section makes that model concrete: the specific destinations, ports, and protocols the data plane initiates connections to. In Union-Managed deployments, Union.ai's management connection to the cluster's Kubernetes API is separate: it reaches the API endpoint, which is public by default. See [Private connectivity (Union-Managed)](./private-connectivity).
 
 | Source (data plane) | Destination | Port / protocol | Purpose |
 |---|---|---|---|
@@ -82,7 +82,7 @@ dig <tenant>.hosted.unionai.cloud
 
 Allowlist the addresses returned, and refresh the allowlist periodically. Where your egress policy supports it, prefer an FQDN- or DNS-based rule over static IPs so that load-balancer changes are picked up automatically.
 
-**Before your tenant is provisioned** — or wherever you must stage egress rules ahead of time — allowlist the current production regional control plane load balancers below, or resolve their DNS names for the latest addresses. Your tenant endpoint resolves to the load balancer in its region, so the addresses returned by `dig` match the corresponding row.
+**Before your tenant is provisioned** — or wherever you must stage egress rules ahead of time — allowlist the current production regional control plane load balancers below, or resolve their DNS names for the latest addresses. Your tenant endpoint resolves to a load balancer in its region, so the addresses returned by `dig` appear in the corresponding row.
 
 | Region | Control plane load balancer (DNS) | Current IP addresses |
 |---|---|---|
@@ -93,12 +93,27 @@ Allowlist the addresses returned, and refresh the allowlist periodically. Where 
 
 These addresses are current as of July 2026 and can change; where possible allowlist by DNS (re-resolving the names above) rather than pinning the IPs, and re-verify with your Union account team. 
 
-We are currently transition from ingress-nginx to envoy-gateway so please allowlist both control plane load balancers.
+Each region has two control plane load balancers, both listed in its row. Allowlist both, whichever approach you use: if you allowlist the addresses `dig` returns for your tenant endpoint, also allowlist both load balancers in your region's row.
 
-### VPN alternative to the tunnel
+## Client (CLI, SDK, and UI) network requirements
 
-> [!NOTE]
-> A forthcoming VPN-based option will let the data plane connect without the Cloudflare Tunnel, making the `cloudflared` egress on TCP 7844 optional. This is not yet available: under the default tier today, the Direct-to-Data-Plane tunnel requires outbound TCP 7844 to the Cloudflare edge. Enterprise customers who need to eliminate the third-party tunnel path now can use the [Sovereign Data Plane](./sovereign-data-plane) tier, which replaces it with a customer-managed internal load balancer reachable only from the corporate VPN.
+The `flyte` CLI, the `flyte` SDK, and the browser running the Union.ai UI connect to the destinations below to sign in, register and deploy tasks, upload code and inputs, build images, and read logs and outputs. Every destination in the table is outbound HTTPS on TCP 443, except an internal load balancer under the Sovereign Data Plane, which uses the port it listens on. Use this table for a firewall or proxy exemption request.
+
+| Destination | Port / protocol | Purpose |
+|---|---|---|
+| Your tenant endpoint (`<tenant>.hosted.unionai.cloud`), the endpoint in your `flyte` configuration | TCP 443, HTTPS. The CLI and SDK make Connect RPC calls and negotiate HTTP/2. | Control plane API: sign-in discovery, task registration and deployment, runs, and routing of data-plane requests. The UI is served from the same host. To allowlist by IP address, see [Resolving control plane IP addresses](#resolving-control-plane-ip-addresses). |
+| Your Direct-to-Data-Plane tunnel domain (`<tenant>-<tenant>-tunnel.unionai.cloud`). In [multi-cluster deployments](#per-cluster-routing), each cluster has its own tunnel domain: allow each one. Under the [Sovereign Data Plane](./sovereign-data-plane) tier, the hostname of your internal load balancer instead. | TCP 443, HTTPS (for an internal load balancer, the port it listens on), same transport as the tenant endpoint | Customer-data requests to the data plane `dataproxy`: issuing signed upload and download URLs, uploading task inputs, reading logs and structured outputs. |
+| Your data plane's object store: Amazon S3, Google Cloud Storage, or Azure Blob Storage, at the hostnames in the signed URLs the data plane issues, including regional and bucket-specific hostnames | TCP 443, HTTPS | Uploading code bundles, files, directories, and image build contexts, and downloading outputs, directly through [signed URLs](#direct-to-data-plane-tunnel). |
+| The identity provider your tenant uses for sign-in, at the authorization, token, and device-authorization endpoints listed at `https://<tenant>.hosted.unionai.cloud/.well-known/oauth-authorization-server` | TCP 443, HTTPS | Browser sign-in, device-code sign-in, API key token exchange, and token refresh. The CLI and SDK read these endpoints from your tenant at sign-in. |
+
+If a TLS-inspecting proxy, such as Zscaler or Netskope, sits on this path, exempt the tenant endpoint and the tunnel domain from inspection.
+
+Container registries depend on the image builder:
+
+- With the remote builder (`builder: remote` in your `flyte` configuration), the image is built in your data plane. The client uploads the build context through a signed URL and reaches no container registry.
+- With the local builder, the default when no builder is configured, Docker on your machine pulls base images and pushes the built image. Allow the registries your images pull from, including `ghcr.io` for the default base images and the `uv` image, the package indexes your images install from, and the registry you push to.
+
+The CLI and SDK also send crash reports, and counts of runs, deploys, and their outcomes, to Sentry at `o4507249423810560.ingest.us.sentry.io`. They don't need this destination to work. Set `DO_NOT_TRACK=1` to turn this telemetry off.
 
 ## Verification
 

@@ -101,7 +101,7 @@ The function signature also does more work than a job script's argv. `lr: float`
 `-> flyte.io.File` are the task's interface, and Flyte records the value of every input and output
 of every run, so a checkpoint six months old can be traced back to the arguments that produced it.
 
-Docs: [TaskEnvironment](../get-started/core-concepts/task-environment) &middot; [Resources](../tasks/task-configuration/resources) &middot; [Overrides](../tasks/task-configuration/overrides)
+Docs: [Task environments](../get-started/core-concepts/task-environment) &middot; [Resources](../tasks/task-configuration/resources) &middot; [Overrides](../tasks/task-configuration/overrides)
 
 ---
 
@@ -256,7 +256,7 @@ Docs: [Triggers](../triggers/_index) &middot; [Error handling](../tasks/task-pro
 `--requeue` restarts the script from the top and leaves the rest to you. Flyte splits the problem
 into pieces that can be configured separately.
 
-**Retries** are declarative, and count only against failures your code is responsible for:
+**Retries** are declarative:
 
 ```python
 @env.task(retries=3, timeout=timedelta(hours=4))
@@ -264,8 +264,9 @@ async def train(cfg: TrainConfig) -> flyte.io.File: ...
 ```
 
 **Spot capacity** is a flag. `interruptible=True` schedules the task on spot or preemptible
-instances. Preemptions are recorded as system failures rather than task failures, so they do not
-consume the retry budget.
+instances. Preemptions are recorded as system failures rather than task failures, so a preempted
+task is retried even without `retries`. On a Union backend each relaunch counts against `retries`,
+so leave room for preemptions as well as failures in your code.
 
 **Checkpoints** make the retry cheap. `flyte.ctx().checkpoint` writes to object storage rather than
 a shared filesystem, so the next attempt resumes on whatever node it lands on:
@@ -364,6 +365,8 @@ await train.override(queue="prod-high")(cfg)
 | `MaxJobsPerAccount` | run concurrency on the queue |
 | `MaxSubmitJobs` | queue depth, which rejects past the limit rather than queueing forever |
 | `squeue -p gpu` | `flyte get queue gpu --watch` |
+
+`flyte get queue` comes from the `flyteplugins-union` package: see [Install the SDK](../get-started/quickstart#install-the-sdk).
 
 Two differences from Slurm's accounting model will affect how you plan capacity. Queue priority
 controls *ordering*, not preemption: queue priority alone never evicts a running low-priority task
@@ -483,7 +486,7 @@ A reuse policy keeps a pool of warm containers alive across invocations:
 ```python
 env = flyte.TaskEnvironment(
     name="rollouts",
-    image=flyte.Image.from_debian_base().with_pip_packages("unionai-reuse", "vllm"),
+    image=flyte.Image.from_debian_base().with_pip_packages("unionai-reuse>=0.2.0", "vllm"),
     resources=flyte.Resources(gpu="L4:1"),
     reusable=flyte.ReusePolicy(replicas=(2, 10), concurrency=4, idle_ttl=300),
 )
@@ -512,7 +515,7 @@ works:
    the workloads where the `sbatch` glue was worst. Nothing expensive is at risk while you settle
    the image and data-access questions.
 2. **Move single-node training next.** By this point the image is validated and the data is coming
-   in as arguments, so what you pick up is reproducible environments, spot with automatic fallback,
+   in as arguments, so what you pick up is reproducible environments, spot capacity,
    checkpoint recovery, and run metadata.
 3. **Move multi-node training last.** It is the most performance-sensitive workload in the stack,
    and by the time you get to it, everything underneath it has already been exercised.

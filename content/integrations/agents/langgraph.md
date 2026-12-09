@@ -18,7 +18,7 @@ You build the `StateGraph`. `ai_node` and `tool_node` are the pieces Flyte makes
 pip install flyteplugins-agents-langgraph
 ```
 
-Requires Python 3.10 or later. Install the provider integration you need alongside it, for example `langchain-openai`.
+Requires Python 3.11 or later. Install the provider integration you need alongside it, for example `langchain-openai`.
 
 ## Quick start
 

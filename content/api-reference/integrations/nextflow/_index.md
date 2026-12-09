@@ -2,7 +2,7 @@
 title: Nextflow
 description: "Run Nextflow pipelines on Flyte."
 icon: book
-version: 2.14.1
+version: 2.15.1
 variants: +flyte +union
 layout: py_api
 ---

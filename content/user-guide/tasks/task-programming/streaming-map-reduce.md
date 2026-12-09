@@ -2,7 +2,7 @@
 title: Streaming map-reduce
 description: Process fanned-out results as they finish instead of waiting for all of them.
 icon: water
-weight: 19
+weight: 22
 variants: +flyte +union
 ---
 
@@ -63,7 +63,7 @@ async def reduce_batch(items: list[str]) -> str:
 The map step fans out many short `process_item` actions, each of which would otherwise pay container-startup cost. On {{< key product_name >}} you can make them reuse warm workers instead by giving the environment a [reusable container](../task-configuration/reusable-containers):
 
 ```python
-reusable_image = flyte.Image.from_debian_base(name="streaming").with_pip_packages("unionai-reuse>=0.1.10")
+reusable_image = flyte.Image.from_debian_base(name="streaming").with_pip_packages("unionai-reuse>=0.2.0")
 
 env = flyte.TaskEnvironment(
     name="streaming_map_reduce",
@@ -136,7 +136,7 @@ if __name__ == "__main__":
 
 The key building blocks are all standard `asyncio`:
 
-1. **`asyncio.create_task(process_item(item))`** schedules each map action. Because `process_item` is a Flyte task, each of these runs in its own container on the cluster — the fanout is real distributed parallelism, not single-machine concurrency (see [Fanout](./fanout) for how Flyte turns `asyncio` into distributed execution).
+1. **`asyncio.create_task(process_item(item))`** schedules each map action. Because `process_item` is a Flyte task, each of these runs as its own action on the cluster, so the fanout is real distributed parallelism, not single-machine concurrency (see [Fanout](./fanout) for how Flyte turns `asyncio` into distributed execution).
 2. **`asyncio.as_completed(tasks)`** yields the task handles in the order they *finish*, not the order they were submitted. This is what lets the driver react to the fastest map results first.
 3. **`asyncio.create_task(reduce_batch(...))`** launches each reduce as its own Flyte action and appends it to `reducers` without awaiting it, so map consumption and reduction overlap.
 4. **`asyncio.gather(*reducers)`** joins all the in-flight batch reduces before the final combine step.

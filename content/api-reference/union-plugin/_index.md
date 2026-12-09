@@ -2,7 +2,7 @@
 title: Union plugin
 description: "Union SDK - Proprietary extensions for Flyte."
 icon: book
-version: 0.26.0
+version: 0.26.3
 variants: -flyte +union
 layout: py_api
 weight: 5

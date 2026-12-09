@@ -42,7 +42,7 @@ from datetime import timedelta
 import flyte
 
 # The reusable-container runtime library must be in the task image.
-image = flyte.Image.from_debian_base().with_pip_packages("unionai-reuse>=0.1.10")
+image = flyte.Image.from_debian_base().with_pip_packages("unionai-reuse>=0.2.0")
 
 env = flyte.TaskEnvironment(
     name="my-reusable-env",
@@ -117,7 +117,7 @@ app_env = flyte.app.AppEnvironment(
 
 if __name__ == "__main__":
     flyte.init_from_config()
-    app = flyte.serve(app_env)   # or flyte.deploy(app_env) for production
+    app = flyte.serve(app_env)
     print(app.url)
 ```
 {{< /markdown >}}

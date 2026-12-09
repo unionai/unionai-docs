@@ -42,7 +42,8 @@ to a path in object store:
 
 > [!NOTE]
 > The contents of the model directory must be compatible with the SGLang-supported formats, e.g. the HuggingFace model
-> serialization format.
+> serialization format. With tensor parallelism (`--tp` above 1), the streaming loader reads only per-rank sharded files
+> (`model-rank-{rank}-part-*.safetensors`), so to serve an unsharded model on multiple GPUs, set `stream_model=False`.
 
 ## Custom SGLang arguments
 
@@ -54,7 +55,7 @@ sglang_app = SGLangAppEnvironment(
     model_hf_path="Qwen/Qwen3-0.6B",
     model_id="qwen3-0.6b",
     extra_args=[
-        "--max-model-len", "8192",  # Maximum context length
+        "--context-length", "8192",  # Maximum context length
         "--mem-fraction-static", "0.8",  # Memory fraction for static allocation
         "--trust-remote-code",  # Trust remote code in models
     ],
@@ -99,39 +100,6 @@ For larger models, use multiple GPUs with tensor parallelism:
 
 The tensor parallelism size (`--tp`) should match the number of GPUs specified in resources.
 
-## Model sharding with prefetch
-
-You can prefetch and shard models for multi-GPU inference using SGLang's sharding:
-
-```python
-# Prefetch with sharding configuration
-run = flyte.prefetch.hf_model(
-    repo="meta-llama/Llama-2-70b-hf",
-    resources=flyte.Resources(gpu="L40s:4"),
-    shard_config=flyte.prefetch.ShardConfig(
-        engine="vllm",
-        args=flyte.prefetch.VLLMShardArgs(
-            tensor_parallel_size=4,
-            dtype="auto",
-            trust_remote_code=True,
-        ),
-    ),
-)
-run.wait()
-
-# Use the sharded model
-sglang_app = SGLangAppEnvironment(
-    name="sharded-sglang-app",
-    model_path=flyte.app.RunOutput(type="directory", run_name=run.name),
-    model_id="llama-2-70b",
-    resources=flyte.Resources(cpu="8", memory="32Gi", gpu="L40s:4", disk="100Gi"),
-    extra_args=["--tp", "4"],
-    stream_model=True,
-)
-```
-
-See [Prefetching models](../prefetching-models) for more details on sharding.
-
 ## Autoscaling
 
 SGLang endpoints work well with autoscaling:
@@ -157,12 +125,12 @@ SGLang is particularly well-suited for structured generation tasks. The deployed
 ## Best practices
 
 1. **Use prefetching**: Prefetch models for faster deployment and better reproducibility
-2. **Enable streaming**: Use `stream_model=True` to reduce startup time and disk usage
+2. **Enable streaming**: Use `stream_model=True` to reduce startup time and disk usage. With `--tp` above 1, streaming reads only per-rank sharded files, so set `stream_model=False` for an unsharded model (see [Model streaming](#model-streaming))
 3. **Right-size GPUs**: Match GPU memory to model size
 4. **Use tensor parallelism**: For large models, use multiple GPUs with `--tp`
 5. **Set autoscaling**: Use appropriate idle TTL to balance cost and performance
 6. **Configure memory**: Use `--mem-fraction-static` to control memory allocation
-7. **Limit context length**: Use `--max-model-len` for smaller models to reduce memory usage
+7. **Limit context length**: Use `--context-length` for smaller models to reduce memory usage
 
 ## Troubleshooting
 
@@ -174,7 +142,7 @@ SGLang is particularly well-suited for structured generation tasks. The deployed
 
 **Out of memory errors:**
 
-- Reduce `--max-model-len`
+- Reduce `--context-length`
 - Lower `--mem-fraction-static`
 - Use a smaller model or more GPUs
 

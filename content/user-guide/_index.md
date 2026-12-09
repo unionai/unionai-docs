@@ -93,6 +93,18 @@ Durable, self-healing agents built from tasks and apps, with sandboxing and MCP.
 
 {{< variant union >}}
 
+{{< grid >}}
+
+{{< link-card target="vm-sandboxes" icon="shield-lock" title="Sandbox VMs" >}}
+Run untrusted code in fast, isolated microVMs on your own Kubernetes clusters, with disks and memory you can save, fork, and restore.
+{{< /link-card >}}
+
+{{< /grid >}}
+
+{{< /variant >}}
+
+{{< variant union >}}
+
 {{< markdown >}}
 
 ## Artifacts and factories
@@ -135,9 +147,9 @@ Manage users, roles, and policies for your Union cluster.
 
 {{< markdown >}}
 
-## Clusters and queues
+## Clusters, queues, and costs
 
-Stand up clusters and govern where your workloads run.
+Stand up clusters, govern where your workloads run, and see what they cost.
 
 {{< /markdown >}}
 
@@ -145,6 +157,14 @@ Stand up clusters and govern where your workloads run.
 
 {{< link-card target="clusters-and-queues" icon="cloud" title="Clusters and queues" >}}
 Group clusters into pools, register clusters, and create queues that route and rate-limit your workloads.
+{{< /link-card >}}
+
+{{< link-card target="costs" icon="currency-dollar" title="Costs" >}}
+See what the compute behind your tasks, environments, and apps costs, from the whole organization down to a single action.
+{{< /link-card >}}
+
+{{< link-card target="plan-and-usage" icon="pie-chart" title="Plan and usage" >}}
+See your organization's plan, its limits, and how close your work has come to each limit.
 {{< /link-card >}}
 
 {{< /grid >}}

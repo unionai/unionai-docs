@@ -1,11 +1,11 @@
 ---
 title: "Flyte CLI"
-version: 2.14.1
+version: 2.15.1
 variants: +flyte +union
 layout: py_api
 weight: 3
 plugin_versions:
-  flyteplugins-union: 0.26.0
+  flyteplugins-union: 0.26.3
 ---
 
 # Flyte CLI
@@ -314,11 +314,13 @@ Connect to something running in Union, by its name.
 Open a shell in the sandbox named NAME, creating it if there is none.
 
 The same sandbox every time: leave it (Ctrl-] detaches, or exit the
-shell) and connect again later to carry on. Leaving suspends it for
---keep by default, so a connect within that resumes it where it was, its
-processes as they were; the shell is found again by its name unless it
-exited. A sandbox suspended for longer than --keep has ended: a platform
-with sandbox resume starts it again from its disk, one without says so.
+shell) and connect again later to carry on. Leaving suspends it by
+default; with --keep 10m (say) a connect within that resumes it where it
+was, its processes as they were, and the shell is found again by its name
+unless it exited. --keep is 0 by default: the sandbox ends as soon as its
+snapshot is taken. A sandbox suspended for longer than --keep has ended: a
+platform with sandbox resume starts it again from its disk, one without
+says so.
 
 A sandbox this creates is made from --env, or from --cpu, --memory,
 --max-duration, --runtime and --network. One that exists keeps its own
@@ -352,7 +354,7 @@ $ flyte connect sandbox my-agent --env agents/env.py:sandbox_env --on-exit detac
 | `--shell-id` | `text` | `cli-shell` | The shell's name in the sandbox. |
 | `--new-shell` | `boolean` | `Sentinel.UNSET` | Start a new shell, rather than attach to the running one. |
 | `--on-exit` | `choice` | `suspend` | What leaving does to the sandbox: suspend it for --keep, leave it running, or close it. |
-| `--keep` | `text` | `10m` | How long a suspended sandbox is kept (at most 1h). |
+| `--keep` | `text` | `0` | How long a suspended sandbox is kept paused (at most 1h): 0 ends it once its snapshot is taken, and the next connect starts it again from that. |
 | `--ready-timeout` | `text` | `5m` | How long to wait for the sandbox. |
 | `-p` `--project` | `text` |  | Project to which this command applies. |
 | `-d` `--domain` | `text` |  | Domain to which this command applies. |
@@ -1687,7 +1689,8 @@ either of them stale.
 **`flyte fork [OPTIONS] COMMAND [ARGS]...`**
 
 Fork a run — finished or still running: reuse its succeeded actions, but run your *current* local
-code.
+code. (`flyte fork sandbox SOURCE NAME` forks a running sandbox instead: see
+`flyte fork sandbox --help`.)
 
 ```bash
 flyte fork ul56wcvgqrb9vzhzz5l2 hello.py my_task
@@ -2865,6 +2868,7 @@ https://www.union.ai/licensing/union-license
 | `--endpoint` | `text` |  | S3-compatible endpoint (MinIO, R2, Ceph). |
 | `--gcp-project` | `text` |  | GCP project (gcs). |
 | `--azure-account` | `text` |  | Storage account (azure). |
+| `--organization` | `text` |  | The organization: the one you signed up as, which your license key names. Fixed once installed [default: onebox]. |
 | `--db-password` | `text` |  | Database password, stored in a Secret the chart creates (env: ONEBOX_DB_PASSWORD). Prefer --db-password-secret. |
 | `--values` `-f` | `path` | `Sentinel.UNSET` | Helm values file. |
 | `--set` | `text` | `Sentinel.UNSET` | Helm value, key=value (repeatable). |
@@ -3434,6 +3438,7 @@ Union in the image is under the Union License: https://www.union.ai/licensing/un
 | `--apple-silicon` | `boolean` |  | Use this Mac's Apple Silicon GPU: tasks and apps that request flyte.Resources(gpu="AppleSilicon") run their work on it, natively on this Mac. Publishes onebox on this machine only. Kept by later starts. |
 | `--timeout` | `integer` | `900` | Seconds to wait for Union to be ready. |
 | `--recreate` | `boolean` | `Sentinel.UNSET` | Replace the onebox container (its data volume stays). |
+| `--organization` | `text` |  | The organization for a new install: the one you signed up as, which your license key names. Fixed once its data volume exists. Default for a new install: onebox. |
 | `--help` | `boolean` | `Sentinel.UNSET` | Show this message and exit. |
 {{< /markdown >}}
 {{< /variant >}}
@@ -3457,6 +3462,7 @@ Union in the image is under the Union License: https://www.union.ai/licensing/un
 | `--apple-silicon` | `boolean` |  | Use this Mac's Apple Silicon GPU: tasks and apps that request flyte.Resources(gpu="AppleSilicon") run their work on it, natively on this Mac. Publishes onebox on this machine only. Kept by later starts. |
 | `--timeout` | `integer` | `900` | Seconds to wait for Union to be ready. |
 | `--recreate` | `boolean` | `Sentinel.UNSET` | Replace the onebox container (its data volume stays). |
+| `--organization` | `text` |  | The organization for a new install: the one you signed up as, which your license key names. Fixed once its data volume exists. Default for a new install: onebox. |
 | `--help` | `boolean` | `Sentinel.UNSET` | Show this message and exit. |
 {{< /markdown >}}
 {{< /variant >}}
@@ -3593,7 +3599,8 @@ Suspend a running sandbox.
 Pauses it where it is, processes and all, and keeps it paused for
 --keep: `flyte connect sandbox NAME` (or `env.connect(NAME)`) within that
 resumes it in about a second. Past --keep its run ends, and a connect
-starts its next run from the snapshot. A sandbox that has ended is left
+starts its next run from the snapshot. --keep is 0 by default: its run
+ends as soon as the snapshot is taken. A sandbox that has ended is left
 as it is.
 
 Examples:
@@ -3606,7 +3613,7 @@ $ flyte suspend sandbox my-agent --keep 1h
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `--keep` | `text` | `10m` | How long it is kept suspended (at most 1h): a connect within that resumes it where it was. |
+| `--keep` | `text` | `0` | How long it is kept paused (at most 1h): a connect within that resumes it where it was. 0 ends it once its snapshot is taken, and the next connect starts it again from that. |
 | `--ready-timeout` | `text` | `5m` | How long to wait to reach it. |
 | `-p` `--project` | `text` |  | Project to which this command applies. |
 | `-d` `--domain` | `text` |  | Domain to which this command applies. |

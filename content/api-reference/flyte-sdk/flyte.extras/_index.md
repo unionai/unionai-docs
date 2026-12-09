@@ -2,7 +2,7 @@
 title: flyte.extras
 description: "Flyte extras package."
 icon: box-seam
-version: 2.14.1
+version: 2.15.1
 variants: +flyte +union
 layout: py_api
 ---

@@ -2,7 +2,7 @@
 title: ConditionWebhook
 description: "Webhook configuration for a condition notification."
 icon: braces
-version: 2.14.1
+version: 2.15.1
 variants: +flyte +union
 layout: py_api
 ---

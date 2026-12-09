@@ -18,7 +18,7 @@ Everything else is still a Volume: it lives in object storage, `commit()` record
 immutable versions, forks are copy-on-write and share unchanged data, and you
 pass it between tasks like any other Volume. What changes is the trade-off:
 block volumes are much faster on workloads made of many small files, in return
-for a size limit, a single writer, and a cluster-level opt-in.
+for a size limit and a single writer.
 
 ## When to use a block volume
 
@@ -29,7 +29,10 @@ files**, and the same state should carry over from one run to the next:
 - **Package caches and environments.** pip and uv caches, virtualenvs,
   `node_modules`, Cargo and Maven repositories.
 - **Source trees and workspaces.** Checkouts that a build or agent churns through
-  file by file.
+  file by file, when the code that writes them is trusted. An agent workspace in a
+  task pod that runs model-written code belongs on a regular Volume.
+- **Data for Sandbox VMs.** A sandbox mounts block volumes only. See
+  [Mount volumes](../../../vm-sandboxes/volumes).
 
 These workloads are dominated by per-file metadata operations, which is exactly
 where a regular Volume pays the most. Measured on the same cluster:
@@ -49,7 +52,9 @@ Stay with a **regular Volume** when:
   files of a block volume exist only inside its image.
 - **The data is mostly large files.** Sequential I/O on large files is already
   fast on a regular Volume, and it has no size limit to manage.
-- **The code writing to it is untrusted.** See [Setup](#setup).
+- **The code writing to it is untrusted.** This includes an agent workspace where
+  the agent runs code a model wrote. The node's kernel parses the image that code
+  writes. See [Setup](#setup).
 
 | | Regular Volume | Block volume |
 |---|---|---|
@@ -59,7 +64,7 @@ Stay with a **regular Volume** when:
 | **Immutable version type** | `ROVolume` | `ROBlockVolume` (an `ROVolume`) |
 | **Read-only mounts** | Yes, any number at once | No: fork, then mount the fork |
 | **Browse files without mounting** | Yes (`flyte explore volume`) | No |
-| **Cluster setup** | Mount broker | Mount broker **and** an administrator opt-in |
+| **Cluster setup** | Mount broker | Mount broker; allowed by default, an administrator can restrict it |
 
 ## Setup
 
@@ -83,7 +88,7 @@ task controls. The mount broker therefore allows block volumes only for the
 workloads the cluster administrator permits, by namespace, by service account,
 or both. By default, a single-namespace cluster allows only pods in the data
 plane's own namespace, and a multi-namespace cluster allows every pod. If a task
-isn't allowed, its `mount()` fails with the broker's reason. On a self-managed cluster, see
+isn't allowed, its `mount()` fails with the broker's reason. On a Self-Managed cluster, see
 [Enable block volumes](../../../../deployment/selfmanaged/configuration/volumes#enable-block-volumes).
 
 > [!NOTE]
@@ -133,6 +138,23 @@ async def build(cache: ROBlockVolume) -> ROBlockVolume:
 
     return await work.finalize(message="after build")
 ```
+
+A block volume records the path it was mounted at, and its commits and forks
+carry that path. A fork mounted without `mount_path` mounts at the same path as
+the volume it was forked from. Absolute paths recorded inside the file system,
+such as a virtualenv's scripts or a build cache's entries, then resolve the
+same way in every fork. Pass `mount_path` to choose a different path.
+
+If the recorded path is already in use in the pod, for example by another fork
+mounted earlier in the same task, `mount()` logs a warning and mounts at the
+volume's default path instead. Absolute paths recorded under the original path
+don't resolve there.
+
+Requires `flyteplugins-union` 0.21.0 or later, both where the source volume was
+mounted and where the fork is mounted. A version committed with an earlier
+client records no path, so its forks mount at their default path. Earlier
+versions also mount a block volume at a different path every time, so absolute
+paths recorded in one task don't resolve in its forks.
 
 Declaring the input as `ROBlockVolume` makes the requirement part of the task
 signature: passing a regular volume fails at the task boundary, not partway
@@ -247,6 +269,10 @@ bytes and files, with headroom. Pass `size=` to choose it yourself. Both
 methods return the new volume already mounted, so you can keep working in it
 before you finalize it. The source isn't modified.
 
+A [Sandbox VM](../../../vm-sandboxes/volumes) mounts block volumes only. To use
+a regular Volume's files in a sandbox, convert it with `from_volume` first. See
+[Mount a regular volume](../../../vm-sandboxes/volumes#mount-a-regular-volume).
+
 ## Trade-offs
 
 - **A size limit.** Choose a generous `size`: an unused size costs nothing. Grow
@@ -268,6 +294,7 @@ before you finalize it. The source isn't modified.
 - Trimming: `$UNION_VOLUME_EARLY_TRIM_S`, `$UNION_VOLUME_COMMIT_TRIM_INTERVAL_S`
   and `$UNION_VOLUME_TRIM`. See
   [Checkpoint while you work](#checkpoint-while-you-work).
-- The rest of the Volume model (forking, artifacts, locators and the chunk
-  cache) works the same way. See [Volumes](./_index).
+- The rest of the Volume model (forking, artifacts, locators, the chunk
+  cache, and [copying to another bucket](./versions#copy-a-volume-to-another-bucket))
+  works the same way. See [Volumes](./_index).
 - Cluster setup: [Enable block volumes](../../../../deployment/selfmanaged/configuration/volumes#enable-block-volumes).

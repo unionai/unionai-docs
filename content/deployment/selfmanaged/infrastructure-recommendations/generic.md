@@ -12,6 +12,8 @@ This page walks you through creating the resources needed for a Union data plane
 
 > [!NOTE]
 > If you are installing at a cloud provider, use the cloud provider specific instructions. For a new deployment on AWS, GCP, or Azure, [set up from the Union.ai UI](../_index); for an existing Helm install, see [AWS](../aws/legacy), [GCP](../gcp/legacy), or [Azure](../azure/legacy). On OCI, see [OCI](./oci).
+>
+> Where the **Other** provider is turned on for your organization (early access), you can connect an on-premises cluster from the Union.ai UI instead of installing with Helm. See [Prepare other infrastructure](../other).
 
 ## Kubernetes cluster
 
@@ -39,7 +41,7 @@ Each data plane uses S3-compatible object storage (such as [MinIO](https://min.i
 Union recommends the use of two buckets:
 
 1. **Metadata bucket**: contains workflow execution data such as task inputs and outputs.
-2. **Fast registration bucket**: contains the code bundles that `flyte deploy` and `flyte run` upload and copy into the Flyte task container at runtime. Every `--copy-style` except `none` uploads a bundle; with `none`, a bundle of just the files an environment lists in `include` is still uploaded.
+2. **Fast registration bucket**: contains the code bundles that `flyte deploy` and `flyte run` upload and copy into the Flyte task container at runtime. `--copy-style loaded_modules` and `--copy-style all` upload a bundle, as does `flyte deploy --copy-style custom`; with `none`, a bundle of just the files an environment lists in `include` is still uploaded. `flyte run --copy-style custom` fails before any bundle is built.
 
 You can also choose to use a single bucket.
 
@@ -123,7 +125,7 @@ mc admin policy attach myminio readwrite --user union-service
 Ensure you have push/pull credentials for your container registry. The specifics depend on your registry choice (Docker Registry basic auth, Harbor robot accounts, etc.).
 
 > [!NOTE] Worker pod authentication
-> Worker pods (task executions) use the same storage credentials as the platform services. By default, task pods run in the data plane's own namespace and get the credentials there. In multi-namespace mode, cluster resource sync copies them into each task namespace.
+> Worker pods (task executions) use the same storage credentials as the platform services. When `storage.injectPodEnvVars` is `true` (the default), the chart passes the access key pair to the leaseworker as default environment variables: `FLYTE_AWS_ACCESS_KEY_ID`, `FLYTE_AWS_SECRET_ACCESS_KEY`, and `FLYTE_AWS_ENDPOINT`. The leaseworker sets them on every task pod, whether it runs in the data plane's own namespace or, in multi-namespace mode, in a work namespace.
 
 ## Deploy configuration
 

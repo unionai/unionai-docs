@@ -16,7 +16,7 @@ variants: -flyte +union
 This page walks you through the Azure infrastructure required before deploying the Union dataplane on AKS. If you already have these resources, skip to [Deploy the dataplane](../deploy/_index).
 
 > [!NOTE]
-> **Deployment model**: This guide covers **Self-managed**: you run only the dataplane chart; Union hosts the control plane.
+> **Deployment model**: This guide covers **Self-Managed**: you run only the dataplane chart; Union hosts the control plane.
 
 ## Prerequisites
 
@@ -195,7 +195,7 @@ Union separates infrastructure-level access from workload-level access using two
 
 | Identity | Used by | Needs access to |
 |----------|---------|-----------------|
-| `union-backend` | Union.ai platform services (operator, leaseworker, and clusterresourcesync when enabled) | Storage account, Key Vault |
+| `union-backend` | Union.ai platform services, which run as the `union-system` service account (operator, proxy, webhook, leaseworker, and, when enabled, propeller and clusterresourcesync) | Storage account, Key Vault |
 | `union-executions` | Task execution pods (user workloads) | Storage account + any customer Azure services |
 
 ```bash
@@ -261,7 +261,7 @@ az identity federated-credential create \
   --audiences api://AzureADTokenExchange
 ```
 
-In multi-namespace mode (`singleNamespace: false`; see [Choose a scope](../kubernetes-rbac#choose-a-scope)), task pods run as the `default` service account in each work namespace. If `clusterresourcesync` is enabled, it annotates that account with `azure.workload.identity/client-id` set to `global.AZURE_WORKER_CLIENT_ID` in every work namespace. Otherwise, add the annotation yourself. `values.azure.yaml` maps work namespaces to domains (`development`, `staging`, `production`), because Entra federated credentials can't match a wildcard subject. Also create a credential for each domain namespace:
+In multi-namespace mode (`singleNamespace: false`; see [Choose a scope](../kubernetes-rbac#choose-a-scope)), task pods run as the `default` service account in each work namespace. If `clusterresourcesync` is enabled, it annotates that account with `azure.workload.identity/client-id` set to `global.AZURE_WORKER_CLIENT_ID` in each work namespace it syncs as projects are registered. If it isn't enabled, add the annotation yourself in the work namespaces you create with `namespaces.static` or your own tooling. `values.azure.yaml` maps work namespaces to domains (`development`, `staging`, `production`), because Entra federated credentials can't match a wildcard subject. Also create a credential for each domain namespace:
 
 ```bash
 for ns in development staging production; do

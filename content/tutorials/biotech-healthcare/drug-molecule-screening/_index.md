@@ -87,7 +87,7 @@ flyte run drug_molecule_screening.py pipeline \
 
 ### Two-round rescreen demo (complex execution graph)
 
-The `rescreen_demo` task always runs two screening rounds: a strict first pass (`load_molecules` → `compute_properties` → `screen_candidates` → `generate_report`), then a second `screen_candidates` → `generate_report` with a widened LogP window reusing the same `molecule_dir` and `properties_json`. The Flyte UI shows six stage tasks instead of four.
+The `rescreen_demo` task calls `pipeline` with a strict target profile and a brief that tells the agent to run two screening rounds. Round 1 is a strict first pass: `load_molecules` → `compute_properties` → `screen_candidates` → `generate_report`. Round 2 re-runs `screen_candidates` → `generate_report` with a widened LogP window, reusing the same `molecule_dir` and `properties_json`. Round 2 exists only in the brief, so whether it runs depends on the agent following it. When it does, the Flyte UI shows six stage tasks instead of four.
 
 {{< code file="/unionai-examples/v2/tutorials/drug_molecule_screening/drug_molecule_screening.py" fragment=rescreen_demo lang=python >}}
 
@@ -95,7 +95,7 @@ The `rescreen_demo` task always runs two screening rounds: a strict first pass (
 flyte run drug_molecule_screening.py rescreen_demo
 ```
 
-Or pass the same inputs to `pipeline` directly:
+Or call `pipeline` directly with the same initial target profile and a brief that asks for round 2 only if `all_criteria_met` is 0 after the first report:
 
 ```
 flyte run drug_molecule_screening.py pipeline \

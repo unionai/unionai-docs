@@ -54,11 +54,24 @@ When you configure a `TaskEnvironment` with a `ReusePolicy`, the system does the
 ## Basic usage
 
 > [!NOTE]
-> The reusable containers feature currently requires a dedicated runtime library
+> The reusable containers feature requires a dedicated runtime library
 > ([`unionai-reuse`](https://pypi.org/project/unionai-reuse/)) to be installed in the task image used by the reusable task.
 > You can add this library to your task image using the `flyte.Image.with_pip_packages` method, as shown below.
 > This library only needs to be added to the task image.
 > It does not need to be installed in your local development environment.
+>
+> Pin `unionai-reuse>=0.2.0`, as the examples on this page do. Each release declares the range of
+> `flyte` versions it supports (0.2.0 through 0.2.2 accept `flyte>=2.10.5,<2.15.0`), but some early
+> releases declare none. What the resolver does depends on how `flyte` gets into the image:
+>
+> - Where `flyte` 2.15 or later is required next to `unionai-reuse`, for example in a requirements file, an
+>   unpinned `unionai-reuse` resolves to one of the early releases, such as 0.1.7, and it fails with
+>   a recent `flyte`. With the `>=0.2.0` pin, the resolver reports that no solution exists instead.
+> - Where `with_pip_packages` adds `unionai-reuse` on top of a base image that already has `flyte`
+>   2.15 or later, as in the example below, the `uv pip install` that adds it replaces the image's
+>   `flyte` with an older release that `unionai-reuse` accepts, with or without the pin. The default base
+>   image carries the `flyte` version you have installed locally, so with `flyte` 2.15.1 installed,
+>   the image gets 2.14.1.
 
 Enable container reuse by adding a `ReusePolicy` to your `TaskEnvironment`:
 
@@ -75,7 +88,7 @@ For complete parameter documentation, including accepted types, defaults, capaci
 
 ## Understanding parameter relationships
 
-The four `ReusePolicy` parameters work together to control different aspects of container management:
+The `ReusePolicy` parameters `replicas`, `concurrency`, `scaledown_ttl`, and `idle_ttl` work together to control different aspects of container management:
 
 ```python
 reuse_policy = flyte.ReusePolicy(
@@ -91,10 +104,30 @@ reuse_policy = flyte.ReusePolicy(
 
 ### Key relationships
 
-- **Total throughput** = `replicas × concurrency`
+- **Total throughput** = `max_replicas × concurrency` (for an integer `replicas`, min and max are the same)
 - **Resource usage** = `replicas × TaskEnvironment.resources`
 - **Cost efficiency**: Higher `concurrency` reduces container overhead, more `replicas` provides better isolation
 - **Lifecycle management**:  `scaledown_ttl` manages individual containers, `idle_ttl` manages the environment
+
+### Scale to zero
+
+An integer `replicas` keeps a fixed number of replicas. A `(min, max)` tuple scales the environment between the two with demand, and the minimum can be 0.
+
+With `replicas=(0, N)`, the environment starts with no replicas and adds them as tasks arrive, up to N. Each replica that stays idle for `scaledown_ttl` is removed, so an idle environment shrinks to zero replicas.
+The trade-off is a cold start: when no replica is running, the next task waits for a container to be created, its image pulled, and its Python process initialized.
+To keep warm replicas ready, set the minimum to 1 or more.
+
+On Self-Managed deployments, scale to zero requires the `dataplane` Helm chart 2026.11.0 or later. With an earlier chart, an environment declared with `replicas=(0, N)` starts with N replicas and keeps all of them until `idle_ttl` shuts down the environment.
+
+## Environment variables
+
+A reusable container's Python process keeps the environment it started with, and `os.environ` is
+not updated for each call it serves. Environment variables set for a single run, such as
+`flyte run --env KEY=VALUE` or `flyte.with_runcontext(env_vars=...)`, are therefore not applied to
+`os.environ` for the calls it serves. With `concurrency` above 1, several calls
+share one process at the same time, so `os.environ` can't hold per-call values. Pass values that
+change per call as task inputs, or as [custom context](../task-programming/custom-context), which
+travels with each call.
 
 ## Simple example
 
@@ -112,7 +145,7 @@ Next, we set up the reusable task environment. Note that, currently, the image u
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/reusable-containers/reuse_concurrency.py" fragment="env" lang="python" >}}
 {{< markdown >}}
 
-Now, we define the `reuse_concurrency` task (the main driver task of the workflow) and the `noop` task that will be executed multiple times reusing the same containers:
+Now, we define the `main` task (the main driver task of the workflow) and the `noop` task that will be executed multiple times reusing the same containers:
 
 {{< /markdown >}}
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/reusable-containers/reuse_concurrency.py" fragment="tasks" lang="python" >}}

@@ -18,7 +18,7 @@ This adapter differs from the others in one respect worth knowing up front: the 
 pip install flyteplugins-agents-claude
 ```
 
-Requires Python 3.10 or later.
+Requires Python 3.11 or later.
 
 The `claude-agent-sdk` wheel bundles the native `claude` CLI as a per-platform binary, including the `manylinux` build. It is around 250 MB, and it means the runtime image needs no separate Node.js install. A pip install and an Anthropic API key is the whole setup.
 

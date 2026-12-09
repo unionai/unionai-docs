@@ -2,7 +2,7 @@
 title: Image
 description: "Container image specification built using a fluent, two-step pattern."
 icon: braces
-version: 2.14.1
+version: 2.15.1
 variants: +flyte +union
 layout: py_api
 ---
@@ -195,8 +195,8 @@ Default images are multi-arch amd/arm64
 
 | Parameter | Type | Description |
 |-|-|-|
-| `python_version` | `Optional[Tuple[int, int]]` | Python version for the image, as a (major, minor) tuple such as (3, 13). If not specified, the version of the local interpreter is used and a one-time warning is logged. |
-| `flyte_version` | `Optional[str]` | Flyte version to use |
+| `python_version` | `Optional[Tuple[int, int]]` | Python version for the image, as a (major, minor) tuple such as (3, 13). If not specified, the version of the local interpreter is used and a one-time warning is logged. Must be (3, 11) or newer, unless `flyte_version` pins an older release or `install_flyte` is False. |
+| `flyte_version` | `Optional[str]` | Flyte version to use. Defaults to the installed version. |
 | `install_flyte` | `bool` | If True, will install the flyte library in the image |
 | `registry` | `Optional[str]` | Registry to use for the image |
 | `registry_secret` | `Optional[str \| Secret]` | Secret to use to pull/push the private image. |

@@ -1,18 +1,18 @@
 ---
-title: TaskEnvironment
+title: Task environments
 description: The container image, resources, and secrets a group of tasks runs with.
 icon: box-seam
 weight: 1
 variants: +flyte +union
 ---
 
-# TaskEnvironment
+# Task environments
 
 A `TaskEnvironment` defines the hardware and software environment where your tasks run. Think of it as the container configuration for your code.
 
 ## A minimal example
 
-Here's the simplest possible TaskEnvironment:
+Here's the simplest possible task environment:
 
 ```python
 import flyte
@@ -26,9 +26,9 @@ def hello() -> str:
 
 With just a `name`, you get Flyte's default container image and resource allocation. This is enough for simple tasks that only need Python and the Flyte SDK.
 
-## What TaskEnvironment controls
+## What a task environment controls
 
-A TaskEnvironment specifies two things:
+A task environment specifies two main things:
 
 **Hardware environment** - The compute resources allocated to each task:
 
@@ -41,6 +41,8 @@ A TaskEnvironment specifies two things:
 - Base image (Python version, OS)
 - Installed packages and dependencies
 - Environment variables
+
+A task environment also sets other configuration for its tasks. This includes `secrets`, `env_vars`, `cache`, `reusable`, `queue`, `interruptible`, `pod_template`, `service_account`, `plugin_config` and `depends_on`. Use `env_vars` to set environment variables without changing the image.
 
 ## Configuring resources
 
@@ -128,4 +130,4 @@ def train_model(data: str) -> dict:
 
 ## Next steps
 
-Now that you understand TaskEnvironments, let's look at how to define [tasks](./tasks) that run inside them.
+Now that you understand task environments, let's look at how to define [tasks](./tasks) that run inside them.

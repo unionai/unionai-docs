@@ -2,16 +2,15 @@
 title: Product tiers
 description: Compare the Team and Enterprise plans for Union.ai, including pricing model, deployment options, limits, security, networking, and support.
 icon: list-columns
-weight: 1
+weight: 6
 variants: -flyte +union
 ---
 
 # Product tiers
 
 Union.ai has two plans, **Team** and **Enterprise**. Every self-service sign-up starts on Team.
-To see your plan and what you've used against its limits, go to **Settings → Plan & usage**.
+To see your plan, go to **Settings → Plan & Invoices**.
 
-A feature is either in a plan or it isn't. There are no add-ons.
 For rates per action, vCPU, memory, and GPU, see [Union.ai pricing](https://www.union.ai/pricing).
 
 | | Team | Enterprise |
@@ -28,18 +27,18 @@ In the tables below, ✓ means included and – means not included.
 
 | Feature | Team | Enterprise |
 |---|---|---|
-| How you pay | $950 monthly minimum, charged on the 1st and issued back as a $950 usage credit. Unused credit expires at the end of the month. Renews automatically. | Annual commit, paid up front and fully credited. The rate card continues as overage after the commit is consumed. |
+| How you pay | $950 monthly minimum, charged each billing month and issued back as a $950 usage credit. Unused credit expires at the end of the billing month. Renews automatically. | Annual commit, paid up front and fully credited. The rate card continues as overage after the commit is consumed. |
 | Usage rates | The four published monthly ladders | One rate per meter (the bottom of each ladder), with no bands |
 | Monthly action ceiling | None | None |
-| Single-tenant control plane | – | ✓ |
 | Guided Install (one-time) | Standard $5,000, Advanced from $15,000 | Standard $5,000, Advanced from $15,000 |
 
 ### Deployment
 
 | Feature | Team | Enterprise |
 |---|---|---|
-| [Self-managed](./selfmanaged/_index): Union.ai runs the control plane, you run the data plane | ✓ | ✓ |
-| [Union-managed (BYOC)](./byoc/_index): Union.ai runs the data plane in your cloud account | $500 per cluster per month | $500 per cluster per month, capped at $2,500 |
+| [Self-Managed](./selfmanaged/_index): Union.ai runs the control plane, you run the data plane | ✓ | ✓ |
+| [Union-Managed (formerly BYOC)](./byoc/_index): Union.ai runs the data plane in your cloud account | $500 per cluster per month | $500 per cluster per month, capped at $2,500 |
+| [Self-Hosted Base](./selfhosted-base/_index): you run the whole platform in your own Kubernetes cluster, with a license key | 30-day trial key | By contract |
 | Clouds | All regions, neoclouds, and hyperscalers | Any cloud |
 | Marketplace commit drawdown | – | ✓ |
 
@@ -52,9 +51,10 @@ In the tables below, ✓ means included and – means not included.
 | Concurrent actions | 10,000 | Custom |
 | Fanout (actions per run) | 200,000 | Custom |
 | Apps | ✓ | Custom |
+| Secrets per organization on Union-Managed data planes, not counting those Union.ai provisions | 100 | 1,000 by default |
 | Named artifacts | Unlimited. Each version is billed as an action. | Unlimited. Each version is billed as an action. |
-| Tracked runs | Unlimited. Each run is billed as an action. | Unlimited. Each run is billed as an action. |
-| Retention | 30 days, with 90-day trends | Custom, contractual |
+| Tracked runs | Unlimited. Each finished action of a tracked run is billed at the action ladder's rates, counted on a separate ladder and invoice line. | Unlimited. Each finished action of a tracked run is billed at the action rate, on its own invoice line. |
+| Retention | 30 days, with 90-day trends. Runs that finished longer ago are hidden, not deleted. Stopped apps and inactive triggers last changed longer ago are hidden from lists. | Custom, contractual. Runs, stopped apps, and inactive triggers past it are hidden the same way. |
 | Extended retention or deletion terms beyond 30 days | – | ✓ |
 
 ### Identity and security
@@ -101,6 +101,7 @@ In the tables below, ✓ means included and – means not included.
 
 | Feature | Team | Enterprise |
 |---|---|---|
+| [Cost Insights](../user-guide/costs) (preview): estimated cost by project, task, and run | – | ✓ |
 | Custom cloud configuration | – | ✓ |
 | Custom RBAC and namespace topology | – | ✓ |
 
@@ -114,12 +115,12 @@ In the tables below, ✓ means included and – means not included.
 
 ## Your first month
 
-A new organization starts on Team with the $950 minimum waived.
-If Union.ai runs your clusters, the $500 fee on your first cluster is also waived that month.
-You don't need a payment method until the credit is used up or the month ends.
+A new organization starts with a 30-day Team trial: the $950 minimum is waived, and if Union.ai runs your clusters, so is the $500 fee per cluster.
+You don't need a payment method during the trial.
+See [Team trial](./sign-up/team-trial) for what's left, how to stay on Team, and what happens when the trial ends.
 
 ## Move to Enterprise
 
 Talk to Union.ai when you scale past one team or past two clusters.
 Also get in touch when security or procurement needs a private endpoint, CMEK, custom RBAC, retention beyond 30 days, or 24×7 support.
-Select **Talk to us** in **Settings → Plan & usage**, or [contact sales](https://www.union.ai/get-a-quote).
+If your organization started on a Team trial, select **Talk to us** in **Settings → Plan & Invoices**, or [contact sales](https://www.union.ai/get-a-quote).

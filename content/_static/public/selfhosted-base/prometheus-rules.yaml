@@ -1,0 +1,137 @@
+# Starter alerts for Union Self-Hosted Base.
+#
+#   SelfHostedBaseDown               Prometheus cannot scrape Self-Hosted Base
+#   SelfHostedBaseRestarting         the server container restarted 2+ times in 15 minutes
+#   SelfHostedBaseOOMKilled          the server or UI container was killed for running out of memory
+#   SelfHostedBaseHighMemory         the server container is above 85% of its memory limit
+#   SelfHostedBaseAPIErrors          more than 5% of API requests fail with a server error
+#   SelfHostedBaseNoWorker           no task worker is connected, so no task can start
+#   SelfHostedBaseTasksNotStarting   tasks are waiting and none has started for 10 minutes
+#   SelfHostedBaseTaskFailures       task pods are failing to start, or tasks are retried for infrastructure errors
+#
+# Before applying:
+#   - Replace namespace="union" (and metadata.namespace) with your namespace.
+#   - Set metadata.labels.release to match your Prometheus's ruleSelector.
+#
+# The server container is named `onebox` in every install; the UI container is
+# named `console`.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: union-selfhosted-base
+  namespace: union
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: union-selfhosted-base.pod
+      rules:
+        - alert: SelfHostedBaseDown
+          expr: absent(up{namespace="union", container="onebox"} == 1)
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Self-Hosted Base is down
+            description: >-
+              Prometheus has not scraped Self-Hosted Base in namespace union for 2 minutes.
+              It runs as one replica, so the UI, the API and task scheduling are unavailable.
+              Check `kubectl -n union get pods` and the PodMonitor's selector.
+
+        - alert: SelfHostedBaseRestarting
+          expr: increase(kube_pod_container_status_restarts_total{namespace="union", container="onebox"}[15m]) >= 2
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: Self-Hosted Base restarted {{ $value | humanize }} times in 15 minutes
+            description: >-
+              Each restart makes the UI and API unavailable until the pod is ready.
+              Check `kubectl -n {{ $labels.namespace }} logs {{ $labels.pod }} -c onebox --previous`,
+              most often for a database it cannot reach.
+
+        - alert: SelfHostedBaseOOMKilled
+          expr: |
+            (kube_pod_container_status_last_terminated_reason{namespace="union", container=~"onebox|console", reason="OOMKilled"} == 1)
+            and on (namespace, pod, container)
+            increase(kube_pod_container_status_restarts_total{namespace="union", container=~"onebox|console"}[15m]) > 0
+          labels:
+            severity: critical
+          annotations:
+            summary: Self-Hosted Base container {{ $labels.container }} ran out of memory
+            description: >-
+              Container {{ $labels.container }} in pod {{ $labels.pod }} was killed for exceeding its memory limit.
+              Raise resources.limits.memory (server) or console.resources.limits.memory (UI) in your Helm values.
+
+        - alert: SelfHostedBaseHighMemory
+          expr: |
+            max by (namespace, pod) (container_memory_working_set_bytes{namespace="union", container="onebox"})
+            /
+            max by (namespace, pod) (kube_pod_container_resource_limits{namespace="union", container="onebox", resource="memory"})
+            > 0.85
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Self-Hosted Base is using {{ $value | humanizePercentage }} of its memory limit
+            description: >-
+              Self-Hosted Base keeps its heap under 90% of the limit, so sustained use above 85% means it needs more.
+              Raise resources.limits.memory in your Helm values.
+
+    - name: union-selfhosted-base.workflows
+      rules:
+        - alert: SelfHostedBaseAPIErrors
+          expr: |
+            sum(rate(connect:server_requests_handled_total{namespace="union", code=~"Internal|Unavailable|DeadlineExceeded|Unknown|DataLoss"}[5m]))
+            /
+            sum(rate(connect:server_requests_handled_total{namespace="union"}[5m]))
+            > 0.05
+            and
+            sum(rate(connect:server_requests_handled_total{namespace="union"}[5m])) > 0.1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $value | humanizePercentage }} of Self-Hosted Base API requests are failing"
+            description: >-
+              More than 5% of API requests returned a server error over 5 minutes.
+              Check the onebox container's logs and the database.
+
+        - alert: SelfHostedBaseNoWorker
+          expr: leasor:workers_connected{namespace="union"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Self-Hosted Base has no connected task worker
+            description: >-
+              No task can start until the worker inside Self-Hosted Base reconnects.
+              Check the onebox container's logs.
+
+        - alert: SelfHostedBaseTasksNotStarting
+          expr: |
+            sum(leasor:leases_by_state{namespace="union", state="unassigned"}) > 0
+            and
+            (sum(rate(leasor:dispatch_total{namespace="union", result="ok"}[5m])) or vector(0)) == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Tasks are waiting and none has started for 10 minutes
+            description: >-
+              Tasks are queued but Self-Hosted Base has not started any for 10 minutes.
+              Check that the cluster has room for task pods and read the onebox container's logs.
+
+        - alert: SelfHostedBaseTaskFailures
+          expr: |
+            sum(kube_pod_container_status_waiting_reason{namespace="union", container!~"onebox|console", reason=~"CrashLoopBackOff|ImagePullBackOff|ErrImagePull|CreateContainerConfigError"}) >= 3
+            or
+            sum(rate(leasor:retries_total{namespace="union", cause="system"}[10m])) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Task pods are failing to start, or tasks are retried for infrastructure errors
+            description: >-
+              Three or more pods in namespace union cannot start, or tasks are being retried for system errors.
+              Check image registry access, bucket credentials and node capacity.

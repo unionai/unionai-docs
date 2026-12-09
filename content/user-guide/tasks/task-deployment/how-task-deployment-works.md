@@ -76,7 +76,7 @@ viz_env = flyte.TaskEnvironment(name="visualization", depends_on=[ml_env])
 deployment = flyte.deploy(viz_env, version="v2.0.0")
 
 # Or deploy multiple environments explicitly
-deployment = flyte.deploy(data_env, ml_env, viz_env, version="v2.0.0")
+deployment = flyte.deploy(prep_env, ml_env, viz_env, version="v2.0.0")
 ```
 
 For detailed information about working with multiple environments, see [Multiple Environments](../task-configuration/multiple-environments).
@@ -85,20 +85,23 @@ For detailed information about working with multiple environments, see [Multiple
 
 Once the task environments and their dependencies are resolved, Flyte proceeds to package your code into a bundle based on the `copy_style` option:
 
-### `--copy_style loaded_modules` (default)
+### `--copy-style loaded_modules` (default)
 
-This is the smart bundling approach that analyzes which Python modules were actually imported during the task environment discovery phase.
-It examines the runtime module registry (`sys.modules`) and includes only those modules that meet specific criteria:
+This is the smart bundling approach. It starts from the Python modules that were imported during the task environment discovery phase.
+It examines the runtime module registry (`sys.modules`) and keeps only those modules that meet specific criteria:
 they must have source files located within your project directory (not in system locations like `site-packages`), and they must not be part of the Flyte SDK itself.
+When `ruff` 0.14.11 or later is on your `PATH`, Flyte also adds every project file reachable from those modules through `ruff analyze graph` import edges, including imports inside functions and under `if TYPE_CHECKING:` that never ran during discovery.
+With `ruff` 0.14.6 to 0.14.10, Flyte runs the same analysis, but those releases can miss imports between top-level modules in your project root, so modules imported there only inside functions may be left out.
+If `ruff` is missing or older than 0.14.6, the bundle holds only the modules found in `sys.modules`.
 This selective approach results in smaller, faster-to-upload bundles that contain exactly the code needed to run your tasks, making it ideal for most development and production scenarios.
 
-### `--copy_style all`
+### `--copy-style all`
 
-This bundling strategy takes a directory-walking approach, recursively traversing your entire project directory and including every file it encounters.
+This bundling strategy takes a directory-walking approach, recursively traversing your project directory and including every file except those matched by the standard ignore list (such as `.git` and `__pycache__`), your `.gitignore`, or a `.flyteignore` file.
 Unlike the smart bundling that only includes imported Python modules, this method captures all project files regardless of whether they were imported during discovery.
 This is particularly useful for projects that use dynamic imports, load configuration files or data assets at runtime, or have dependencies that aren't captured through normal Python import mechanisms.
 
-### `--copy_style none`
+### `--copy-style none`
 
 This option completely skips code bundle creation, meaning no source code is packaged or uploaded to cloud storage.
 When using this approach, you must provide an explicit version parameter since there's no code bundle to generate a version from.
@@ -169,7 +172,7 @@ This is fully automatic. There is no decorator argument, no config flag, and no 
 
 Flyte inspects the local repository at deploy time using the standard `git` CLI:
 
-- The repository root, current commit SHA, working-tree-clean status, and remote push URL are read via `git rev-parse` and `git remote get-url --push origin`.
+- The repository root and current commit SHA are read via `git rev-parse`, the working-tree-clean status via `git status --porcelain`, and the remote push URL via `git remote get-url --push`.
 - The file path is taken from the task function's `__code__.co_filename`, made relative to the repo root.
 - The line number is the line of the function definition (the line just after the `@env.task` decorator).
 - For a GitHub remote, the URL takes the form `https://github.com/<owner>/<repo>/blob/<sha>/<file>#L<line>`. GitLab uses the equivalent `/-/blob/` form.

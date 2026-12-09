@@ -25,11 +25,9 @@ Deploy a gateway on the cluster where your LLM traffic originates. It runs as a 
 
 3. Deploy the gateway.
 
-You can't change the placement after the gateway is created.
-
 The console shows the gateway's endpoint when it is running. Callers use this URL, with `/v1` appended, as the base URL of any OpenAI-compatible client.
 
-Self-hosted models and guardrail apps must run on the same cluster as the gateway, because the gateway reaches them over cluster-local addresses. Pick the placement with that in mind.
+Self-hosted models and guardrail apps must run on the same cluster as the gateway, because the gateway reaches them over cluster-local addresses. Pick the placement with that in mind: the gateway's **Edit** and **Redeploy** actions keep the gateway's current cluster pool and cluster.
 
 ## Size the gateway
 

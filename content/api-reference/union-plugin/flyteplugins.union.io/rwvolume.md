@@ -2,7 +2,7 @@
 title: RWVolume
 description: "Mutable working copy — PRD §Core Concepts."
 icon: braces
-version: 0.26.0
+version: 0.26.3
 variants: -flyte +union
 layout: py_api
 ---

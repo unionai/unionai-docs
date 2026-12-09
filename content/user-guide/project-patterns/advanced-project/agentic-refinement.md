@@ -72,8 +72,8 @@ reusable `llm_env` because it makes multiple LLM calls through traced functions:
 6. **Repeat**: Continue until threshold met or iterations exhausted
 
 All the LLM calls (generate, critique, revise) are traced functions inside this
-single task. This keeps the task graph simple while the reusable container handles
-the actual LLM work efficiently.
+single task. This keeps the task graph simple, and on a Union backend the reusable
+container handles the actual LLM work efficiently.
 
 ### Early exit
 
@@ -95,17 +95,26 @@ for i in range(max_iterations):
 ### Why use flyte.group?
 
 Groups provide hierarchical organization in the Flyte UI. Since critique and
-revise are traced functions (not separate tasks), groups help organize them:
+revise are traced functions (not separate tasks), groups help organize them.
+`generate_initial_draft`, `critique_content`, and `revise_content` each call
+`call_llm`, which is also traced. It is recorded in the same group as the
+function that called it, not under it, so in the UI it appears next to that
+function:
 
 ```
 refine_report
 ├── generate_initial_draft (traced)
+├── call_llm (traced)
 ├── refinement_1
 │   ├── critique_content (traced)
-│   └── revise_content (traced)
+│   ├── call_llm (traced)
+│   ├── revise_content (traced)
+│   └── call_llm (traced)
 ├── refinement_2
 │   ├── critique_content (traced)
-│   └── revise_content (traced)
+│   ├── call_llm (traced)
+│   ├── revise_content (traced)
+│   └── call_llm (traced)
 └── [returns refined report]
 ```
 
@@ -117,8 +126,9 @@ Benefits:
 
 ### Group context
 
-Groups are implemented as context managers. All traced calls and nested groups
-within the `with flyte.group(...)` block are associated with that group.
+Groups are implemented as context managers. All traced calls within the
+`with flyte.group(...)` block are associated with that group. Groups don't nest:
+calls inside a nested `flyte.group` belong only to the innermost group.
 
 ## Configuring the loop
 

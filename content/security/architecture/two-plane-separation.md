@@ -18,9 +18,11 @@ The control plane handles workflow orchestration, user management, and the web i
 
 > **Zero Trust, in one line:** No customer data, code, or logs ever touch Union.ai's control plane. Not in flight. Not at rest. Not ever.
 
+The exception is [Union On-Demand Compute](../../user-guide/clusters-and-queues/on-demand#data-security), where Union.ai runs the compute and stores your organization's secrets and logs.
+
 ## Data plane
 
-The data plane is where all computation and data handling occurs. It runs entirely within the customer's cloud account, on infrastructure the customer controls (or, in the BYOC model, infrastructure that Union.ai manages on the customer's behalf within the customer's account). It is protected by the customer's IAM policies. See [Data plane](./data-plane) for components, Kubernetes security, and IAM.
+The data plane is where all computation and data handling occurs. It runs entirely within the customer's cloud account, on infrastructure the customer controls (or, in the Union-Managed model, infrastructure that Union.ai manages on the customer's behalf within the customer's account). It is protected by the customer's IAM policies. See [Data plane](./data-plane) for components, Kubernetes security, and IAM.
 
 ## Risk mitigation
 

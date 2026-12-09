@@ -18,7 +18,7 @@ The plugin authenticates deliveries with the webhook's secret token, a shared to
 pip install "flyteplugins-gitlab[app]"
 ```
 
-Requires Python 3.10 or later. The `app` extra adds `fastapi` and `uvicorn` for serving the receiver. The `gitlab` extra adds `python-gitlab` for calling the GitLab API from your tasks; the plugin itself doesn't use it.
+Requires Python 3.11 or later. The `app` extra adds `fastapi` and `uvicorn` for serving the receiver. The `gitlab` extra adds `python-gitlab` for calling the GitLab API from your tasks; the plugin itself doesn't use it.
 
 ## Authentication
 

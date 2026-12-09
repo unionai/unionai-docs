@@ -30,7 +30,7 @@ If you provide only the run name, Flyte streams the logs for the run's parent (m
 flyte get logs my_run
 ```
 
-To see the logs for a specific action within the run, provide the action name as the second argument. Action names such as `a0` (the main action) and `a1`, `a2`, … (nested actions) identify each task execution in the run. See [Interact with runs and actions](./interacting-with-runs#understanding-runs-and-actions):
+To see the logs for a specific action within the run, provide the action name as the second argument. Action names identify each task execution in the run: the main action is `a0`, and each nested action gets a generated name. See [Interact with runs and actions](./interacting-with-runs#understanding-runs-and-actions):
 
 ```bash
 flyte get logs my_run a0
@@ -54,7 +54,16 @@ flyte get logs my_run a0 --show-ts
 
 ## View the logs for a specific attempt
 
-An action can run more than once: Flyte records a separate attempt for each user-configured retry and for each automatic system retry (see [Key concepts](./interacting-with-runs#key-concepts)).
+{{< variant union >}}
+{{< markdown >}}
+An action can run more than once: Union records a separate attempt for each user-configured retry and for each automatic system retry (see [Key concepts](./interacting-with-runs#key-concepts)).
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+An action can run more than once: Flyte records a separate attempt for each user-configured retry. An automatic system retry relaunches the current attempt in place, so it doesn't add an attempt (see [Key concepts](./interacting-with-runs#key-concepts)).
+{{< /markdown >}}
+{{< /variant >}}
 
 By default, `flyte get logs` shows the logs for the **latest** attempt. To inspect an earlier attempt, pass its number with `--attempt`/`-a`:
 

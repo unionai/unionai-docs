@@ -38,8 +38,8 @@ footage:
 - a pool of GPU workers scores every clip with CLIP and the LAION aesthetic head, RAFT optical
   flow, and the CRAFT text detector, each model loaded once per worker;
 - a second GPU pool captions the kept clips with SmolVLM2;
-- every stage is cached per chunk, and each caption per clip, so a new threshold reruns only
-  the selection;
+- every stage is cached per chunk, and each caption per clip, so a stricter threshold reruns
+  only the selection, and a looser one also captions the newly kept clips;
 - the manifest and the kept clips are published as a dataset artifact with a card, next to a
   report with the funnel, contact sheets per filter, histograms, captions, and throughput per stage.
 
@@ -73,7 +73,7 @@ on different chunks.
 | Different hardware per stage | One `TaskEnvironment` per stage: CPU for decoding, L4 GPUs for scoring and captioning |
 | Load each model once, not once per chunk | `flyte.ReusePolicy` on every pool; models live in module globals of the replica |
 | Process every chunk at once, as soon as its input is ready | One `asyncio` coroutine per chunk, `asyncio.gather` over all of them |
-| Change a threshold without decoding again | `cache` on every task: per chunk for cutting and scoring, per clip for captions |
+| Change a threshold without decoding again | `cache` on every task the driver calls: per chunk for cutting and scoring, per clip for captions |
 | Pass clips and frames between stages | `flyte.io.Dir`, one per chunk |
 | Hand the dataset to training | `flyte.artifacts` with a data card |
 | See what each filter does | `report=True`, with Filters and Captions tabs |
@@ -195,7 +195,8 @@ pool grows from one to two.
 
 {{< code file="/unionai-examples/v2/tutorials/video_data_curation/curate.py" fragment=envs lang=python >}}
 
-Every task caches its results. With `cache="auto"`, the cache key covers the task's inputs and
+`cut_chunk`, `score_chunk`, and `caption_clip` cache their results. The driver isn't cached,
+so it runs again on every invocation. With `cache="auto"`, the cache key covers the task's inputs and
 the source of the task function, but not the helper modules it calls. A fix in `shots.py` or
 `scoring.py` would otherwise keep serving results computed by the old code, so the cache is
 salted with a hash of those modules:
@@ -289,7 +290,7 @@ kept clips, and published a new version of the artifact. The aesthetic filter no
 clips, and 222 remain. Lowering the threshold to 4.3 instead kept 383 clips and captioned only
 the 14 that were new. That run took 54 seconds, most of it starting two caption replicas.
 
-![The rerun with a stricter aesthetic threshold: every task call is a cache hit](../../../_static/images/tutorials/video-data-curation/threshold-rerun.png)
+![The rerun with a stricter aesthetic threshold: every cut, score, and caption call is a cache hit](../../../_static/images/tutorials/video-data-curation/threshold-rerun.png)
 
 ### What the first runs taught us
 

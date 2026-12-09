@@ -1,6 +1,6 @@
 ---
 title: Clusters
-description: Register execution clusters into a pool and inspect their state, capacity, and bound queues.
+description: Register execution clusters into a pool, inspect their state, capacity, and bound queues, and read their component config and system logs.
 icon: cloud
 weight: 2
 variants: -flyte +union
@@ -19,9 +19,9 @@ determines the data plane configuration (object store, secret store, container
 registry) the cluster uses.
 
 Creating a cluster record registers the cluster in the control plane. It does not
-install Kubernetes resources or deploy the data plane itself. For self-managed
+install Kubernetes resources or deploy the data plane itself. For Self-Managed
 deployments, first provision and install the data plane using the appropriate
-[Self-managed deployment](../../deployment/selfmanaged/_index) guide, then use
+[Self-Managed deployment](../../deployment/selfmanaged/_index) guide, then use
 the commands or Python calls here to manage the control-plane record.
 
 ## Register a cluster
@@ -182,6 +182,14 @@ record stays inspectable after deletion. Only the listing hides deleted
 clusters; `flyte get cluster --deleted` or `Cluster.listall(deleted=True)`
 lists them instead, which is how you find one to undelete. A `deleting` cluster
 is still live and appears in the normal listing.
+
+To see which data plane version a cluster runs, go to **Settings → Clusters** in
+the console. The **Version** column shows the cluster's chart version, or its
+operator version when the chart doesn't report a release version. Where the
+cluster reports more than one of its chart, operator, and Kubernetes versions,
+hover over or focus the version to see them. The
+control plane version is under **Help → System** in the console's navigation
+sidebar.
 
 ## Cluster lifecycle
 
@@ -428,7 +436,8 @@ active. Fix whichever side is wrong:
   and so on) and redeploy the cluster. The control plane picks up the new values
   on the cluster's next status report.
 - **The pool's config**: run `flyte update cluster-pool <pool>`, which opens the
-  pool in your `$EDITOR`. See [Update a pool](./cluster-pools#update-a-pool).
+  pool in your `$EDITOR`, or edit the pool in the console. See
+  [Update a pool](./cluster-pools#update-a-pool).
 
 ## Delete a cluster
 
@@ -525,6 +534,109 @@ it finishes deleting on its own, and you can undelete it separately afterwards.
 The cluster's pool must itself be live; undelete the pool first if it was
 deleted. Run `flyte update cluster <name> --activate` to reactivate cluster and
 queue together.
+
+## Monitor a cluster's GPUs
+
+> [!NOTE] Preview
+> The **GPUs** tab of a cluster's page in the console is a preview. It appears
+> only when Union.ai has turned it on for your organization, and only if you
+> have the `view_flyte_executions` action. Without either, the tab is hidden.
+> If your organization doesn't have the tab, ask the Union.ai team whether it's
+> available to you.
+
+The **GPUs** tab shows each NVIDIA GPU in the cluster, what holds it, and how
+busy it is, read live from the data plane. Totals at the top give the cluster's
+GPUs, how many are allocated, and their average utilization.
+
+Below the totals, a heatmap shows one cell per GPU, grouped by node pool. Each
+pool heading lists its node count and free capacity. Within a pool, gaps
+separate nodes; when a node has several whole GPUs, its cells are outlined as
+one group. The legend gives each cell's state:
+
+- **Free**: no pod holds the GPU.
+- **Allocated**: a pod holds the GPU. The shade shows its utilization, from 0
+  to 100%.
+- **Stopping / held**: no pod holds the GPU, but it takes no new work, because
+  its node is stopping or takes no new work, or the GPU is unhealthy.
+- **Missing metrics**: a pod holds the GPU, but there is no utilization
+  reading for it.
+- **Allocation unknown**: the node is starting or not ready, or its pods
+  couldn't be listed, so whether the GPU is in use is unknown.
+
+Nodes that don't report GPU capacity, such as a node scaling down, aren't
+counted as GPUs. A pool with such nodes has a **Show *n* nodes not reporting
+GPUs** toggle that adds them to the heatmap.
+
+Hover over a cell for its details, or select it to open the node in a drawer.
+From the drawer, open one GPU's metrics: utilization, memory, power,
+temperature, and PCIe charts over a time range you choose. These metrics come
+from the NVIDIA DCGM exporter, which the cluster's Prometheus scrapes. On a
+Self-Managed data plane, the `dataplane` chart installs the exporter only when
+`dcgm-exporter.enabled` is `true`, and its default is `false`. Pick an activity,
+the time a pod held the GPU, from the charts or the searchable activity menu
+to see its summary, with separate links to its action and its run where they
+are known. The page URL records the open node, GPU, and activity, so a copied
+link reopens the same drawer.
+
+On a run's page, **All activity on this GPU** in an attempt's metrics opens
+that attempt's GPU in this drawer, including after the node is gone, for as
+long as the cluster keeps that GPU's metrics. The link appears
+only when the **GPUs** tab is turned on for your organization.
+
+## Troubleshoot a cluster
+
+Two commands show, from a cluster's data plane, how its
+{{< key product_name >}} components are configured and what they are logging.
+Full options are in the [CLI reference](../../api-reference/flyte-cli).
+
+- **`flyte get cluster-config <cluster>`** shows the current contents of the
+  ConfigMaps the cluster's core components run from, such as `union-operator`,
+  `leaseworker`, `flyte-propeller-config`, and
+  `flyte-clusterresourcesync-config`. Use it when a configuration change doesn't
+  seem to take effect: it shows what the ConfigMaps on the cluster hold, not
+  what your values file says. A running component may not have loaded those
+  contents yet, so a ConfigMap that is right doesn't prove the component is
+  using it. Depending on the data plane's version, OAuth client secrets may
+  show as `<redacted>` instead of their value; that is not a
+  misconfiguration. `--config-map <name>` limits the
+  output to one ConfigMap, and `--key <key>` to one key in it. `--raw` prints
+  the values unformatted, for piping. `--key` and `--raw` both require
+  `--config-map`. After the output, a **Not collected** line lists each ConfigMap
+  the cluster could not return, with the reason: `not found` or
+  `permission denied`.
+- **`flyte get system-logs <cluster> -n <namespace>`** streams the logs of the
+  cluster's system components. Use it when a component is misbehaving.
+  `--namespace` (`-n`) is required: it is the Kubernetes namespace the
+  components run in. `--application` picks the component: `unionoperator`
+  (the default), `flytepropeller`, `leaseworker`, or `unionoperatorproxy`.
+  `--since` or `--since-time` limits how far back the stream starts, and
+  `--source` chooses between live pods and persisted logs; by default it reads
+  live pods and falls back to persisted logs.
+
+The console shows the same system logs live in the **Logs** tab of the
+cluster's page, with a menu to pick the component.
+
+### Who can run them
+
+`flyte get cluster-config` needs the `view_cluster_config` action.
+`flyte get system-logs` and the console's **Logs** tab need the
+`support_system_logs` action. Of the
+[built-in policies](../user-management#built-in-policies), only Admin holds
+them; Contributor and Viewer don't. A custom role can grant either action.
+Without `support_system_logs`, the **Logs** tab still appears, but says you
+don't have access to system logs.
+
+### Self-Managed: `permission denied` for every ConfigMap
+
+In `dataplane` charts earlier than 2026.11.4, the operator proxy's own service
+account can't read the component ConfigMaps. This affects a Self-Managed data
+plane that runs the proxy under that account, which happens when
+`commonServiceAccount.enabled` is `false` outside single-namespace mode (see
+[Kubernetes RBAC](../../deployment/selfmanaged/kubernetes-rbac)).
+`flyte get cluster-config` then succeeds but lists every ConfigMap as not
+collected, with `permission denied`.
+[Upgrade the data plane](../../deployment/selfmanaged/upgrade) to chart
+2026.11.4 or later.
 
 ## Next
 
