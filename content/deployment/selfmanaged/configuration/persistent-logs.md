@@ -10,15 +10,16 @@ variants: -flyte +union
 
 Persistent logging is enabled by default. The data plane deploys [FluentBit](https://fluentbit.io/) as a DaemonSet that collects container logs from every node and writes them to the `persisted-logs/` path in the object store configured for your data plane.
 
-FluentBit runs under the `fluentbit-system` Kubernetes service account. This service account must have write access to the storage bucket so FluentBit can push logs. The sections below describe how to grant that access on each cloud provider.
+From data plane chart version 2026.8.0, by default (`commonServiceAccount.enabled: true`), FluentBit runs under `union-system`, the Kubernetes service account that Union.ai's data plane components share. Earlier charts use a dedicated `fluentbit-system` service account. The cloud identity bound to the service account must have write access to the storage bucket so FluentBit can push logs. The sections below describe how to grant that access on each cloud provider.
 
 > [!NOTE]
-> **Azure works differently.** On AKS, persisted logs come from Azure Log Analytics and
-> the chart ships with FluentBit disabled. See [Azure](#azure) below.
+> **Azure and GCP work differently.** On AKS, persisted logs come from Azure Log Analytics and
+> the chart ships with FluentBit disabled. See [Azure](#azure) below. On GKE, the chart also ships with
+> FluentBit disabled, and persisted logs come from Cloud Logging. See [GCP](#gcp-workload-identity) below.
 
 ## AWS (IRSA)
 
-On EKS, use [IAM Roles for Service Accounts (IRSA)](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) to grant the FluentBit service account permission to write to S3.
+On EKS, use [IAM Roles for Service Accounts (IRSA)](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) to grant the `union-system` service account permission to write to S3.
 
 ### 1. Create an IAM policy
 
@@ -47,9 +48,9 @@ Create an IAM policy that allows writing to your metadata S3 bucket:
 
 Replace `<BUCKET_NAME>` with the name of your data plane metadata bucket.
 
-### 2. Create an IAM role with a trust policy
+### 2. Attach the policy to the system role
 
-Create an IAM role that trusts the EKS OIDC provider and is scoped to the `fluentbit-system` service account:
+The `union-system` service account assumes the data plane's system role: the role you created in the [AWS setup](../aws/_index) and entered as "System IAM Role ARN" when you registered the cluster, or `global.BACKEND_IAM_ROLE_ARN` if you set chart values yourself. Don't replace that role's trust policy. Check that its `<OIDC_PROVIDER>:sub` condition already includes `system:serviceaccount:<NAMESPACE>:union-system`, as in this example:
 
 ```json
 {
@@ -63,7 +64,7 @@ Create an IAM role that trusts the EKS OIDC provider and is scoped to the `fluen
       "Action": "sts:AssumeRoleWithWebIdentity",
       "Condition": {
         "StringEquals": {
-          "<OIDC_PROVIDER>:sub": "system:serviceaccount:<NAMESPACE>:fluentbit-system",
+          "<OIDC_PROVIDER>:sub": "system:serviceaccount:<NAMESPACE>:union-system",
           "<OIDC_PROVIDER>:aud": "sts.amazonaws.com"
         }
       }
@@ -85,18 +86,11 @@ aws eks describe-cluster --name <CLUSTER_NAME> --region <REGION> \
   --query "cluster.identity.oidc.issuer" --output text
 ```
 
-Attach the IAM policy from step 1 to this role.
+Attach the IAM policy from step 1 to the role.
 
 ### 3. Configure the Helm values
 
-Set the IRSA annotation on the FluentBit service account in your data plane Helm values:
-
-```yaml
-fluentbit:
-  serviceAccount:
-    annotations:
-      eks.amazonaws.com/role-arn: "arn:aws:iam::<ACCOUNT_ID>:role/<FLUENTBIT_ROLE_NAME>"
-```
+FluentBit needs no annotation of its own. `union-system` already carries the system role: Union.ai sets it from the System IAM Role ARN when you register the cluster in the Union.ai UI, and the chart's `values.aws.yaml` sets it from `global.BACKEND_IAM_ROLE_ARN` if you set chart values yourself. The chart doesn't apply `fluentbit.serviceAccount.annotations` while `commonServiceAccount.enabled` is `true`.
 
 ## Azure
 
@@ -198,21 +192,15 @@ fluentbit:
 
 ## GCP (Workload Identity)
 
-On GKE, use [GKE Workload Identity](https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity) to grant the FluentBit service account access to GCS.
+On GKE, the chart's `values.gcp.yaml` sets `fluentbit.enabled: false`. GKE's managed Cloud Logging already collects container logs, and the data plane reads persisted logs back from Cloud Logging, with the `roles/logging.viewer` role that the [GCP setup](../gcp/_index) grants the system service account. Follow the steps below only if you turn FluentBit back on, for example on a cluster without GKE managed Cloud Logging. Also set `config.proxy.persistedLogs.sourceType` back to `ObjectStore`, the chart's default, or the data plane keeps reading Cloud Logging. The steps use [GKE Workload Identity](https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity) to grant the `union-system` service account access to GCS.
 
 ### GCP prerequisites
 
 - [Workload Identity](https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity#enable) must be enabled on your GKE cluster
 
-### 1. Create or reuse a GCP service account
+### 1. Find the system GCP service account
 
-Create a GCP service account (or reuse an existing one):
-
-```bash
-gcloud iam service-accounts create fluentbit-gsa \
-  --display-name "FluentBit logging service account" \
-  --project <PROJECT_ID>
-```
+The `union-system` service account impersonates the data plane's system GCP service account: the "System service account email" you entered when you registered the cluster, or `global.BACKEND_IAM_ROLE_ARN` if you set chart values yourself. If you followed the [GCP setup](../gcp/_index), it already has the access below. The commands below call it `<BACKEND_GSA>`.
 
 ### 2. Grant storage permissions
 
@@ -220,37 +208,31 @@ Grant the service account write access to the metadata bucket:
 
 ```bash
 gcloud storage buckets add-iam-policy-binding gs://<BUCKET_NAME> \
-  --member "serviceAccount:fluentbit-gsa@<PROJECT_ID>.iam.gserviceaccount.com" \
+  --member "serviceAccount:<BACKEND_GSA>" \
   --role "roles/storage.objectAdmin"
 ```
 
 ### 3. Bind the Kubernetes service account to the GCP service account
 
-Allow the `fluentbit-system` Kubernetes service account to impersonate the GCP service account:
+Allow the `union-system` Kubernetes service account to impersonate the GCP service account, if it doesn't already:
 
 ```bash
 gcloud iam service-accounts add-iam-policy-binding \
-  fluentbit-gsa@<PROJECT_ID>.iam.gserviceaccount.com \
+  <BACKEND_GSA> \
   --role "roles/iam.workloadIdentityUser" \
-  --member "serviceAccount:<PROJECT_ID>.svc.id.goog[<NAMESPACE>/fluentbit-system]"
+  --member "serviceAccount:<PROJECT_ID>.svc.id.goog[<NAMESPACE>/union-system]"
 ```
 
 Replace:
 
+- `<BACKEND_GSA>` with the system GCP service account's email
 - `<PROJECT_ID>` with your GCP project ID
 - `<BUCKET_NAME>` with the name of your data plane metadata bucket
 - `<NAMESPACE>` with the namespace where the data plane is installed (default: `union`)
 
 ### 4. Configure the GCP Helm values
 
-Set the Workload Identity annotation on the FluentBit service account in your data plane Helm values:
-
-```yaml
-fluentbit:
-  serviceAccount:
-    annotations:
-      iam.gke.io/gcp-service-account: "fluentbit-gsa@<PROJECT_ID>.iam.gserviceaccount.com"
-```
+FluentBit needs no annotation of its own. The chart's `values.gcp.yaml` annotates `union-system` with the GCP service account in `global.BACKEND_IAM_ROLE_ARN` through `additionalServiceAccountAnnotations`, and the chart doesn't apply `fluentbit.serviceAccount.annotations` while `commonServiceAccount.enabled` is `true`.
 
 ## Disabling persistent logs
 

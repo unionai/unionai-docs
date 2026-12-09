@@ -8,6 +8,8 @@ variants: -flyte +union
 
 # Shared responsibility model
 
+This page covers security controls. For platform operations, workload sizing, and compute cost, see [Operations and cost responsibility](./operations-and-cost).
+
 ## Self-Managed
 
 In Self-Managed deployments, the customer owns and operates the data plane infrastructure, while Union.ai manages the control plane. The following table defines the responsibility boundary.

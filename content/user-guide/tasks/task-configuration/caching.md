@@ -143,10 +143,14 @@ With `max_age=0`, or a `max_age` longer than that retention period, a cache entr
 {{< /variant >}}
 {{< variant flyte >}}
 {{< markdown >}}
-The maximum age is the `plugins.catalogCache.maxCacheAge` setting of the Flyte backend.
+By default, the maximum age is the `plugins.catalogCache.maxCacheAge` setting of the Flyte backend.
 Its default, `0`, means cached results never expire.
 
-The Flyte backend doesn't apply the task-level `max_age` parameter of `flyte.Cache`, so setting it on a task has no effect.
+To set a different maximum age for a task, use the `max_age` parameter of `flyte.Cache`.
+The Flyte backend applies it in place of `plugins.catalogCache.maxCacheAge`.
+This requires flyteorg/flyte v2.0.59 or later.
+`max_age=0` turns off age-based expiry for the task.
+Older Flyte backend releases ignore `max_age` and use `plugins.catalogCache.maxCacheAge` for every task.
 {{< /markdown >}}
 {{< /variant >}}
 

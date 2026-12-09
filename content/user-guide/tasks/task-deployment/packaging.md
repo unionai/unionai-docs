@@ -65,7 +65,7 @@ Flyte includes modules that are:
 - ✅ **Within your project directory**
 - ❌ **NOT system-installed packages** (e.g., from site-packages)
 
-Modules imported only inside functions (lazily loaded) are bundled only when `ruff` 0.14.11 or later is on your `PATH`: Flyte then also adds every project module reachable through `ruff analyze graph` import edges. Without `ruff`, lazily loaded modules are left out.
+Modules imported only inside functions (lazily loaded) are bundled when `ruff` 0.14.11 or later is on your `PATH`: Flyte then also adds every project module reachable through `ruff analyze graph` import edges. Without `ruff`, or with an older one, lazily loaded modules can be left out.
 
 #### Example: Basic automatic bundling
 

@@ -67,8 +67,10 @@ In short:
 {{< variant flyte >}}
 {{< markdown >}}
 > [!NOTE]
-> The open-source Flyte backend doesn't enforce `max_queued_time`. It accepts the setting, but an attempt
-> can wait to run for any length of time. Everything this page says about `max_queued_time` applies only on a Union backend.
+> Open-source Flyte enforces `max_queued_time` from v2.0.59. Earlier releases accept the setting, but an
+> attempt can wait to run for any length of time. On the open-source backend, the bound stops once the attempt
+> reaches Initializing, so it covers only Queued and Waiting for resources. The open-source backend reports a queued
+> timeout as the base `flyte.errors.TaskTimeoutError`, not as `flyte.errors.MaxQueuedTimeExceededError` (see below).
 {{< /markdown >}}
 {{< /variant >}}
 
@@ -143,7 +145,7 @@ The open-source Flyte backend retries a system failure within the same attempt, 
 
 {{< variant union >}}
 {{< markdown >}}
-The platform does eventually give up, but only after many retries: a persistent infrastructure problem can churn for a while before the run is terminated. If you spot a task repeatedly failing on the same infrastructure error, abort it manually rather than waiting for the system to give up on its own. You don't configure the system retry budget from Python; it's a platform-level concern.
+By default, the platform gives up after 5 attempts that end in a system failure. It waits 2, 4, 8, and 16 seconds before the four system retries. A persistent infrastructure problem fails the action after those 30 seconds of backoff plus the time each attempt takes to fail. That time can be minutes: a lost node, for example, is detected only after its heartbeats stop. If each attempt takes that long to fail on the same infrastructure error, abort the task manually rather than waiting for the platform to give up. You don't configure the system retry budget from Python; it's a platform-level concern.
 {{< /markdown >}}
 {{< /variant >}}
 {{< variant flyte >}}
@@ -189,14 +191,17 @@ stalling indefinitely. It is per-attempt and resets on each retry.
 {{< variant flyte >}}
 {{< markdown >}}
 > [!NOTE]
-> Only a Union backend enforces this bound. On the open-source Flyte backend, an attempt is never
-> failed for exceeding `max_queued_time`, so `MaxQueuedTimeExceededError` is not raised.
+> Open-source Flyte enforces this bound from v2.0.59; earlier releases never fail an attempt for exceeding
+> `max_queued_time`. On the open-source backend, the bound stops once the attempt reaches Initializing. When the
+> bound fires on the open-source backend, the parent task receives the base
+> `flyte.errors.TaskTimeoutError`, not `flyte.errors.MaxQueuedTimeExceededError`, so a handler for
+> `MaxQueuedTimeExceededError` doesn't catch it.
 {{< /markdown >}}
 {{< /variant >}}
 
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/retries-and-timeouts/timeouts.py" fragment="max-queued-time" lang="python" >}}
 
-When the budget runs out, the parent task receives `flyte.errors.MaxQueuedTimeExceededError`. Catch it to try a
+On a Union backend, when the budget runs out, the parent task receives `flyte.errors.MaxQueuedTimeExceededError`. Catch it to try a
 different GPU type instead of failing the whole run; see
 [Falling back when GPU capacity isn't available](../task-programming/error-handling#falling-back-when-gpu-capacity-isnt-available).
 

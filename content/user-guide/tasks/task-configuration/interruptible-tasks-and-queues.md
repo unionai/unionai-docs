@@ -102,16 +102,16 @@ phase until capacity appears.
 
 Bound that wait with
 [`max_queued_time`](./retries-and-timeouts#max_queued_time-fail-fast-when-capacity-isnt-available).
-On a Union backend that applies the bound (see the linked section), a task that exceeds it fails
-with `flyte.errors.MaxQueuedTimeExceededError`, which the parent can catch to re-run the task on
+On a Union backend, a task that exceeds it fails with `flyte.errors.MaxQueuedTimeExceededError`, which the parent can catch to re-run the task on
 on-demand compute with `interruptible=False`:
 
 {{< variant flyte >}}
 {{< markdown >}}
 > [!NOTE]
-> The open-source Flyte backend doesn't enforce `max_queued_time`. On it, a queued task is never
-> failed for exceeding `max_queued_time`, so `MaxQueuedTimeExceededError` is not raised and this
-> fallback never runs. The rest of this section applies only on a Union backend.
+> Open-source Flyte enforces `max_queued_time` from v2.0.59; earlier releases never fail a queued task for exceeding it. On the open-source backend, a task that exceeds it fails with the
+> base `flyte.errors.TaskTimeoutError`, not `MaxQueuedTimeExceededError`, so the
+> `except flyte.errors.MaxQueuedTimeExceededError` branch below doesn't catch it and this fallback
+> never runs.
 {{< /markdown >}}
 {{< /variant >}}
 

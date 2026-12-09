@@ -18,7 +18,7 @@ Flyte provides:
 - **Parallel fan-out** across every target file with `asyncio.gather`
 - **Self-healing tasks**: LLM timeouts, malformed JSON, and OOM during static analysis retry with bounded resources
 - **Sandbox isolation**: PoC compilation and execution never runs on the orchestration node
-- **Live HTML reports** with per-target detail tabs in the Flyte UI
+- **HTML reports** with per-target detail tabs in the Flyte UI
 
 > [!WARNING]
 > This example analyzes deliberately vulnerable C code and runs generated exploit payloads in a sandbox. Use it only in controlled environments.
@@ -44,7 +44,7 @@ The Python packages are declared at the top of the file using the `uv` script st
 
 ## Run the security pipeline
 
-Each target goes through a static scan and an LLM hypothesis. A target the hypothesis judges vulnerable then goes on to PoC construction and sandbox validation. The rest are reported as secure. The `run_autosec_agent` driver task analyzes all bundled targets in parallel and streams a findings report.
+Each target goes through a static scan and an LLM hypothesis. A target the hypothesis judges vulnerable then goes on to PoC construction and sandbox validation. The rest are reported as secure. The `run_autosec_agent` driver task analyzes all bundled targets in parallel, then writes a findings report once every target has finished.
 
 {{< code file="/unionai-examples/v2/tutorials/autosec_research_agent/main.py" fragment=pipeline lang=python >}}
 
