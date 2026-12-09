@@ -2,7 +2,7 @@
 title: Rubric rewards and checkpoints on Harvey's LAB
 icon: briefcase
 description: Run Harvey's Legal Agent Benchmark through Flyte on US open-weight models, audit what a rubric reward pays for and how noisy its judge is, test whether padding buys rubric points, and pick a checkpoint with a cached eval matrix and a pairwise tournament.
-weight: 8
+weight: 10
 variants: -flyte +union
 ---
 
@@ -42,13 +42,15 @@ python train.py                                  # checkpoints
 python checkpoints.py --train-run <run>          # checkpoint matrix and tournament
 ```
 
+The grading and probe steps read the `rollouts` task's output file. Download it from the sweep run as `sweep_rollouts.jsonl.gz` first.
+
 ## LAB in a pod
 
-LAB runs each agent in its own `--network=none` Podman container. A Kubernetes pod can't start containers, so the GPU image is built from LAB's own sandbox image, and `PodSandbox` implements LAB's sandbox interface over a private directory per rollout. The agent still sees LAB's canonical paths (`/workspace`, `/workspace/documents`, `/workspace/output`) and LAB's tools, system prompt, skills and agent loop, unchanged.
+LAB runs each agent in its own `--network=none` Podman container. An unprivileged Kubernetes pod can't start containers, so the GPU image is built from LAB's own sandbox image, and `PodSandbox` implements LAB's sandbox interface over a private directory per rollout. The agent still sees LAB's canonical paths (`/workspace`, `/workspace/documents`, `/workspace/output`) and LAB's tools, system prompt, skills and agent loop, unchanged.
 
 {{< code file="/unionai-examples/v2/tutorials/legal_agent_rl/lab_harness.py" fragment="pod_sandbox" lang="python" >}}
 
-Two differences from LAB's own runs follow from this, and both are worth stating: the pod has a network, and several rollouts share one container.
+Two differences from LAB's own runs follow from this: the pod has a network, and several rollouts share one container.
 
 The images start from that sandbox image and add vLLM. vLLM publishes ROCm wheels, so the AMD image comes from Flyte's builder like the CUDA one, without a `vllm serve` entrypoint to work around:
 
@@ -60,7 +62,7 @@ A rollout is one agent episode on one LAB task. The adapter is LAB's OpenAI-comp
 
 {{< code file="/unionai-examples/v2/tutorials/legal_agent_rl/lab_harness.py" fragment="rollout" lang="python" >}}
 
-Grading is LAB's `score_rubric`, unchanged. The only new piece is a judge that sends LAB's `rubric_criterion` prompt to an OpenAI-compatible server, so a rubric can be graded by an open-weight model on the same node. The reward terms follow Harvey's post:
+Grading is LAB's `score_rubric`, unchanged. The only new piece is a judge that sends LAB's `rubric_criterion` prompt to an OpenAI-compatible server, so a rubric can be graded by an open-weight model on the same node. The reward terms follow Harvey's post, with two differences: a task without issue groups scores `h = c` instead of redistributing h's weight, and an episode that hits its time limit also scores zero:
 
 {{< code file="/unionai-examples/v2/tutorials/legal_agent_rl/lab_harness.py" fragment="reward" lang="python" >}}
 
@@ -72,7 +74,7 @@ The GPU market grants whole nodes and can take one back at any time. The sweep i
 
 {{< code file="/unionai-examples/v2/tutorials/legal_agent_rl/sweep.py" fragment="traced" lang="python" >}}
 
-When the task retries on a new node, finished rollouts and grades replay from the record and only the rest run. The task is cached on its config, so asking for the same sweep twice costs nothing.
+When the task retries on a new node, finished rollouts and grades replay from the record and only the rest run. The task is [cached](../../../user-guide/tasks/task-configuration/caching) on its config and its code, so asking for the same sweep twice costs nothing.
 
 {{< code file="/unionai-examples/v2/tutorials/legal_agent_rl/sweep.py" fragment="sweep" lang="python" >}}
 
@@ -122,14 +124,14 @@ Things that differ from the published recipe, and why:
 
 - **Synchronous, not asynchronous.** Sample, grade, one optimizer step, repeat. The importance weight corrects train/inference numerics, not staleness.
 - **A bf16 copy of gpt-oss-20b.** vLLM's LoRA path for gpt-oss's MXFP4 weights builds an emulation kernel at startup that a pip-installed ROCm stack can't compile, so the policy is dequantized once and served and trained in bf16.
-- **LoRA on the attention projections.** Harvey's adapter covers the whole network, routed experts included. Expert LoRA only fits 16k-token sequences on this stack, and attention projections are the layers vLLM hot-loads for gpt-oss.
+- **LoRA on the attention projections.** Harvey's post gives the adapter's rank, 64, but not which layers it covers. Expert LoRA only fits 16k-token sequences on this stack, and attention projections are the layers vLLM hot-loads for gpt-oss.
 - **Four data-parallel trainer ranks** on the node's last four GPUs, with the adapter's gradients all-reduced.
 
 The first run's importance ratio averaged 0.33 with 99% of tokens clipped: Transformers had silently re-initialized gpt-oss's expert weights when loading the dequantized copy. `diag.py` compares the trainer's log-probabilities with vLLM's on real turns; after loading the original checkpoint and dequantizing in memory, the two agreed (−0.3508 against −0.3500), and the ratio stayed at 0.997–1.001 over seven steps.
 
 ## A checkpoint matrix of cached cells
 
-Picking a checkpoint is a matrix: checkpoints down one side, eval suites across the top. Every cell is its own cached task in a reusable environment, so the cells share one warm node, the policy server holds every checkpoint as a LoRA adapter, and a new checkpoint or a new suite runs only its new cells.
+Picking a checkpoint is a matrix: checkpoints down one side, eval suites across the top. Every cell is its own cached task in a [reusable environment](../../../user-guide/tasks/task-configuration/reusable-containers), so the cells share one warm node, the policy server holds every checkpoint as a LoRA adapter, and a new checkpoint or a new suite runs only its new cells.
 
 {{< code file="/unionai-examples/v2/tutorials/legal_agent_rl/checkpoints.py" fragment="reusable" lang="python" >}}
 
@@ -139,13 +141,13 @@ The tournament is cells too: one per pair of checkpoints, sample-matched, both o
 
 {{< code file="/unionai-examples/v2/tutorials/legal_agent_rl/preference.py" fragment="bradley_terry" lang="python" >}}
 
-Run on base policies rather than checkpoints, the tournament gave: the first-shown draft won 69% (`gpt-oss-20b` judge) and 60% (`Nemotron-3-Nano-4B` judge) of judgments; an A/A pair scored 0.54 (0.46–0.61) and 0.56 (0.48–0.64); and `gpt-oss-120b` beat the other two at 0.81–0.87 under both judges, with no preference for a judge's own model family. A sign test needs 783 decided pairs to tell a 55/45 preference from 50/50 (`preference.pairs_needed`).
+Run with `probes.py pairs` on base policies rather than checkpoints, the tournament gave: the first-shown draft won 69% (`gpt-oss-20b` judge) and 60% (`Nemotron-3-Nano-4B` judge) of judgments; an A/A pair scored 0.54 (0.46–0.61) and 0.56 (0.48–0.64); and `gpt-oss-120b` beat the other two at 0.81–0.87 under both judges, with no preference for a judge's own model family. A sign test needs 783 decided pairs to tell a 55/45 preference from 50/50 (`preference.pairs_needed`).
 
 ## Things this example hit
 
 - **aiter compiles at first use.** On a pip-installed ROCm stack, vLLM's aiter kernels fail their runtime build and the engine dies on the first request. `servers.py` sets `VLLM_ROCM_USE_AITER=0`.
 - **Every model needs its tool-call parser.** `--enable-auto-tool-choice` without `--tool-call-parser` exits at startup; `servers.PARSERS` holds the ones used here.
-- **A custom base image needs Flyte in its own interpreter.** Building from LAB's sandbox image put Flyte in a separate virtual environment the entrypoint couldn't find; installing into the image's Python fixes it and keeps `lab_core` next to the agent's document tools.
+- **LAB's sandbox image needs Flyte in its system interpreter.** Building from LAB's sandbox image put Flyte in a separate virtual environment the entrypoint couldn't find; installing into the image's Python fixes it and keeps `lab_core` next to the agent's document tools.
 - **A dequantized MoE checkpoint can load with missing weights.** Saving gpt-oss's dequantized weights and reading them back with Transformers re-initialized the experts without an error. vLLM read the same files correctly.
-- **Not every model is an agent in this harness.** Olmo 3 7B Instruct answered in prose instead of calling tools, and vLLM 0.34 doesn't support Inkling 2 Mini's architecture yet.
-- **Whole-node GPU pools.** GPUs go in a pod template, every task in the run goes to the pool's queue, and images are built off-queue and pinned.
+- **Not every model is an agent in this harness.** Olmo 3 7B Instruct answered in prose instead of calling tools, and vLLM 0.34 doesn't support Inkling 2 Mini's architecture.
+- **Whole-node GPU pools.** GPUs go in a pod template, every task in the run goes to the pool's queue, and if the pool's image builder can't push to its registry, build the images on another queue and pin them with `GPU_IMAGE_URI`.
