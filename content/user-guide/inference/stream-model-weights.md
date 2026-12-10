@@ -99,7 +99,7 @@ With `node_cache_dir`, the weights are not streamed:
 
 The directory must hold the whole checkpoint and be visible to every rank, so `node_cache_dir` is for engines on a single node.
 Put it on a memory-backed volume (an `emptyDir` with `medium: Memory`, which counts toward the pod's memory) or a fast local disk, because every rank reads from it.
-The copy lasts as long as the pod.
+On an `emptyDir` volume, the copy lasts as long as the pod.
 
 ## Gotchas
 
