@@ -54,7 +54,7 @@ The first task downloads the public [Brain Tumor MRI dataset](https://huggingfac
 
 ## Train the model
 
-The training task downloads the dataset `Dir`, runs two-phase training (frozen backbone, then full fine-tuning), and writes metrics and predictions to an output `Dir`. It sets `retries=3` for failures in the training code. If its GPU node is preempted, the platform restarts the task even without `retries`, but on a Union backend each restart counts against them, so the three retries leave room for preemptions too.
+The training task downloads the dataset `Dir`, runs two-phase training (frozen backbone, then full fine-tuning), and writes metrics and predictions to an output `Dir`. It sets `retries=3` for failures in the training code. If its GPU node is preempted, the platform restarts the task even without `retries`, and the restart doesn't use one of them.
 
 {{< code file="/unionai-examples/v2/tutorials/tumor_detection/run.py" fragment=train_model lang=python >}}
 

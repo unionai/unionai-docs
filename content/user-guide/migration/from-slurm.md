@@ -265,8 +265,8 @@ async def train(cfg: TrainConfig) -> flyte.io.File: ...
 
 **Spot capacity** is a flag. `interruptible=True` schedules the task on spot or preemptible
 instances. Preemptions are recorded as system failures rather than task failures, so a preempted
-task is retried even without `retries`. On a Union backend each relaunch counts against `retries`,
-so leave room for preemptions as well as failures in your code.
+task is retried even without `retries`, and the relaunch doesn't use one of them. Set `retries`
+for failures in your code.
 
 **Checkpoints** make the retry cheap. `flyte.ctx().checkpoint` writes to object storage rather than
 a shared filesystem, so the next attempt resumes on whatever node it lands on:
