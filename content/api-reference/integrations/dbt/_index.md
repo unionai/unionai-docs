@@ -1,7 +1,7 @@
 ---
 title: dbt
 icon: book
-version: 2.15.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---
@@ -41,6 +41,8 @@ layout: py_api
 def invoke_dbt(
     cli_args: list[str],
     callbacks: Sequence[DbtEventCallback | str] | None = None,
+    before_dbt: DbtTaskHook | str | None = None,
+    after_dbt: DbtTaskHook | str | None = None,
 ) -> list[DbtNodeResult]
 ```
 Run exactly one dbtRunner invocation and return a serializable summary.
@@ -50,4 +52,6 @@ Run exactly one dbtRunner invocation and return a serializable summary.
 |-|-|-|
 | `cli_args` | `list[str]` | |
 | `callbacks` | `Sequence[DbtEventCallback \| str] \| None` | |
+| `before_dbt` | `DbtTaskHook \| str \| None` | |
+| `after_dbt` | `DbtTaskHook \| str \| None` | |
 

@@ -2,7 +2,7 @@
 title: RetriesExhaustedError
 description: "This error is raised when the underlying task execution fails after all retries have been exhausted."
 icon: exclamation-triangle
-version: 2.15.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---

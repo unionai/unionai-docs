@@ -50,7 +50,7 @@ This configuration tells {{< key product_name >}} to:
 2. **Download the output** to local storage (`download=True`)
 3. **Set an environment variable** with the path (`REPORTS_PATH`)
 
-A `RunOutput` resolves to a single value: a string, a `File`, a `Dir`, or an app endpoint.
+A `RunOutput` resolves to a single value: a string, a `File`, or a `Dir`.
 That's why `report_batch_pipeline` returns one `Dir` holding a subdirectory per report,
 rather than a list of directories.
 

@@ -2,7 +2,7 @@
 title: flyte
 description: "Flyte SDK for authoring compound AI applications, services and workflows."
 icon: box-seam
-version: 2.15.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---
@@ -459,6 +459,7 @@ def init(
     log_format: LogFormat | None = None,
     reset_root_logger: bool = False,
     user_log_level: int | None = None,
+    wrap_root_handlers: bool | None = None,
     endpoint: str | None = None,
     headless: bool = False,
     insecure: bool = False,
@@ -503,6 +504,7 @@ remote API methods are called. Thread-safe implementation.
 | `log_format` | `LogFormat \| None` | Optional logging format for the logger, default is "console" |
 | `reset_root_logger` | `bool` | If True, replace the root logger's handlers with Flyte's own, so lines from third-party libraries that propagate to the root logger are formatted the same way as Flyte's (JSON when `log_format` is `json`, otherwise Rich or plain console). Python warnings are logged through it too. Defaults to False, which leaves those handlers in place and instead wraps each one so its output carries the run and action context. Can also be turned on with the environment variable `FLYTE_RESET_ROOT_LOGGER=1`. |
 | `user_log_level` | `int \| None` | |
+| `wrap_root_handlers` | `bool \| None` | Controls that wrapping. Defaults to True. Set it to False (or export `FLYTE_WRAP_ROOT_HANDLERS=0`) to leave handlers Flyte did not create completely untouched, which an application that owns its root-handler formatting -- emitting structured JSON, say -- needs in order to keep that output parseable. The run and action context is still stamped onto every record as the `run_name` and `action_name` attributes, so it can be rendered by the application's own formatter. Ignored when `reset_root_logger` is True. |
 | `endpoint` | `str \| None` | Optional API endpoint URL |
 | `headless` | `bool` | Optional Whether to run in headless mode |
 | `insecure` | `bool` | insecure flag for the client |
@@ -598,6 +600,7 @@ def init_from_config(
     log_level: int | None = None,
     log_format: LogFormat = 'console',
     user_log_level: int | None = None,
+    wrap_root_handlers: bool | None = None,
     org: str | None = None,
     project: str | None = None,
     domain: str | None = None,
@@ -620,6 +623,7 @@ other Flyte remote API methods are called. Thread-safe implementation.
 | `log_level` | `int \| None` | Optional logging level for the framework logger, default is set using the default initialization policies |
 | `log_format` | `LogFormat` | Optional logging format for the logger, default is "console" |
 | `user_log_level` | `int \| None` | |
+| `wrap_root_handlers` | `bool \| None` | Whether Flyte may wrap the formatter of each pre-existing root handler so third-party log lines also carry the run and action context. Defaults to True. Set it to False (or export `FLYTE_WRAP_ROOT_HANDLERS=0`) to leave handlers Flyte did not create untouched. See `init` for details. |
 | `org` | `str \| None` | Org name, this will override the org in the configuration file when non-empty |
 | `project` | `str \| None` | Project name, this will override any project names in the configuration file |
 | `domain` | `str \| None` | Domain name, this will override any domain names in the configuration file |
@@ -1202,6 +1206,7 @@ def with_runcontext(
     log_format: LogFormat = 'console',
     user_log_level: int | None = None,
     reset_root_logger: bool = False,
+    wrap_root_handlers: bool = True,
     disable_run_cache: bool = False,
     queue: Optional[str] = None,
     max_action_concurrency: int | None = None,
@@ -1264,6 +1269,7 @@ if __name__ == "__main__":
 | `log_format` | `LogFormat` | Optional Log format to set for the run. If not provided, it will be set to the default log format |
 | `user_log_level` | `int \| None` | |
 | `reset_root_logger` | `bool` | If True, replace the root logger's handlers with Flyte's own, so lines from third-party libraries that propagate to the root logger are formatted the same way as Flyte's (JSON when `log_format` is `json`, otherwise Rich or plain console). Python warnings are logged through it too. Defaults to False, which leaves those handlers in place and instead wraps each one so its output carries the run and action context. Can also be turned on with the environment variable `FLYTE_RESET_ROOT_LOGGER=1`. |
+| `wrap_root_handlers` | `bool` | Controls that wrapping. Defaults to True. Set it to False to leave handlers Flyte did not create completely untouched, which an application that owns its root-handler formatting -- emitting structured JSON, say -- needs in order to keep that output parseable. Propagates to the task pods as `FLYTE_WRAP_ROOT_HANDLERS=0`. Ignored when `reset_root_logger` is True. |
 | `disable_run_cache` | `bool` | Optional If true, the run cache will be disabled. This is useful for testing purposes. |
 | `queue` | `Optional[str]` | Optional queue for the run and its remote image builds. Overrides the task queue. |
 | `max_action_concurrency` | `int \| None` | Optional Maximum number of actions that can run concurrently within this run. Only applies to remote runs. If not provided, the platform default (configurable via the `run.max_action_concurrency` setting at org/domain/project scope) applies. Must be 0 (platform default) or at least 2 — a value of 1 would deadlock the run, since the parent action holds a concurrency slot while waiting for its child actions. |

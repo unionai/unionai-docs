@@ -12,7 +12,7 @@ The longer a training job runs, the more likely something under it fails: a spot
 
 | Failure | What to use | What happens |
 |---|---|---|
-| The task's pod is preempted or its node shuts down | `flyte.Checkpoint` | The platform reschedules the task even without `retries`, and the next attempt loads the last checkpoint. On a Union backend, each relaunch counts against `retries` |
+| The task's pod is preempted or its node shuts down | `flyte.Checkpoint` | The platform reschedules the task even without `retries`, and the next attempt loads the last checkpoint. The relaunch doesn't use one of the task's `retries` |
 | The task's code fails | `retries` with `flyte.Checkpoint` | The next attempt loads the last checkpoint and continues from there |
 | A node in a multi-node job fails, or the job is preempted after it starts | `ClusterFailurePolicy` | The whole group restarts in place and resumes from the checkpoint |
 | The container runs out of memory | `flyte.errors.OOMError` with `override` | The driver retries the task with more memory |
@@ -33,7 +33,7 @@ Spot and preemptible GPUs cost a fraction of on-demand ones. With checkpoints in
 
 {{< variant union >}}
 {{< markdown >}}
-Each relaunch still counts against the task's `retries`, so every preemption leaves one fewer retry for a failure in your code. Set `retries` with room for preemptions as well as code failures:
+Each relaunch is a new attempt that uses one of the platform's system retries, not one of the task's `retries`. The platform allows 4 system retries by default, and a task can lower that limit with `on_system_error` (see [Limit system retries](../tasks/task-configuration/retries-and-timeouts#limit-system-retries)). When the task has neither a system retry nor a user retry left, its final attempt runs on on-demand compute. Set `retries` for failures in your own code:
 {{< /markdown >}}
 {{< /variant >}}
 {{< variant flyte >}}
@@ -52,7 +52,7 @@ train_env = flyte.TaskEnvironment(
 )
 
 
-@train_env.task(retries=2)  # for failures in the training code; on Union, preemptions also count against these
+@train_env.task(retries=2)  # for failures in the training code; preemptions don't use these
 async def train(epochs: int) -> flyte.io.Dir: ...
 ```
 

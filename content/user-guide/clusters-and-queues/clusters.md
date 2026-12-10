@@ -569,6 +569,15 @@ one group. The legend gives each cell's state:
   reading for it.
 - **Allocation unknown**: the node is starting or not ready, or its pods
   couldn't be listed, so whether the GPU is in use is unknown.
+- **GPU hardware fault**: a red border marks the GPU with the node's latest
+  reported critical hardware fault.
+- **Faulted GPU not identified**: a red exclamation mark beside a node whose
+  latest reported critical hardware fault couldn't be matched to one of its GPUs.
+- **Quarantined · no new work**: a dashed outline marks a whole node that is
+  quarantined, so no new work is scheduled on it.
+
+GPU fault detection and quarantine are off by default on {{< key product_name >}}
+clusters, so by default the heatmap shows none of these last three states.
 
 Nodes that don't report GPU capacity, such as a node scaling down, aren't
 counted as GPUs. A pool with such nodes has a **Show *n* nodes not reporting

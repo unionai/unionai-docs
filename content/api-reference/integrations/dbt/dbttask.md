@@ -2,7 +2,7 @@
 title: DbtTask
 description: "A Flyte task that maps one dbtRunner.invoke(...) call to one task."
 icon: braces
-version: 2.15.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---
@@ -25,6 +25,8 @@ class DbtTask(
     profile: str | None = None,
     target_path: str | None = None,
     callbacks: list[DbtEventCallback | str] | None = None,
+    before_dbt: DbtTaskHook | str | None = None,
+    after_dbt: DbtTaskHook | str | None = None,
     **kwargs: Any,
 )
 ```
@@ -37,6 +39,8 @@ class DbtTask(
 | `profile` | `str \| None` | |
 | `target_path` | `str \| None` | |
 | `callbacks` | `list[DbtEventCallback \| str] \| None` | |
+| `before_dbt` | `DbtTaskHook \| str \| None` | |
+| `after_dbt` | `DbtTaskHook \| str \| None` | |
 | `**kwargs` | `Any` | |
 
 ## Properties

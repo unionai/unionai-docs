@@ -2,7 +2,7 @@
 title: Flyte SDK
 description: "Flyte SDK for authoring compound AI applications, services and workflows."
 icon: book
-version: 2.15.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 weight: 4
@@ -125,6 +125,7 @@ Flyte is the core Python SDK for the Union and Flyte platforms.
 | [`flyte.errors.CustomError`](flyte.errors/customerror) | This error is raised when the user raises a custom error. |
 | [`flyte.errors.DeadlineExceededError`](flyte.errors/deadlineexceedederror) | This error is raised when a task does not finish within `flyte.Timeout.deadline`, across all attempts. |
 | [`flyte.errors.DeploymentError`](flyte.errors/deploymenterror) | This error is raised when the deployment of a task fails, or some preconditions for deployment are not met. |
+| [`flyte.errors.EphemeralStorageLimitExceededError`](flyte.errors/ephemeralstoragelimitexceedederror) | This error is raised when the underlying task execution fails because the task wrote more to local disk than an ephemeral storage limit allows, so its pod was evicted. |
 | [`flyte.errors.GPUFaultError`](flyte.errors/gpufaulterror) | This error is raised when the backend attributed the task failure to a GPU or NVSwitch fault that the GPU health daemon observed on the node, such as an Xid 31 (a GPU memory page fault) or an Xid 79 (the GPU fell off the bus). |
 | [`flyte.errors.GPUFaultSystemError`](flyte.errors/gpufaultsystemerror) | This error is raised when the GPU fault the backend attributed the failure to condemned the device or the node, for example an uncorrectable ECC error or a GPU that fell off the bus. |
 | [`flyte.errors.GPUFaultUserError`](flyte.errors/gpufaultusererror) | This error is raised when the GPU fault the backend attributed the failure to was the workload's own doing, for example an out-of-bounds access that the driver reported as an Xid 31. |
@@ -138,6 +139,7 @@ Flyte is the core Python SDK for the Union and Flyte platforms.
 | [`flyte.errors.MaxQueuedTimeExceededError`](flyte.errors/maxqueuedtimeexceedederror) | This error is raised when a task waits longer than `flyte.Timeout.max_queued_time` before it starts running, e.g. because no node can satisfy its resource request. |
 | [`flyte.errors.MaxRuntimeExceededError`](flyte.errors/maxruntimeexceedederror) | This error is raised when a task runs for longer than `flyte.Timeout.max_runtime`. |
 | [`flyte.errors.ModuleLoadError`](flyte.errors/moduleloaderror) | This error is raised when the module cannot be loaded, either because it does not exist or because of a syntax error. |
+| [`flyte.errors.NodePressureEvictionError`](flyte.errors/nodepressureevictionerror) | This error is raised when the underlying task execution fails because its pod was evicted from a node that ran low on memory or disk while the task was using more of that resource than it requested. |
 | [`flyte.errors.NonRecoverableError`](flyte.errors/nonrecoverableerror) | Raised when an error is encountered that is not recoverable. |
 | [`flyte.errors.NotInTaskContextError`](flyte.errors/notintaskcontexterror) | This error is raised when the user tries to access the task context outside of a task. |
 | [`flyte.errors.OOMError`](flyte.errors/oomerror) | This error is raised when the underlying task execution fails because of an out-of-memory error. |

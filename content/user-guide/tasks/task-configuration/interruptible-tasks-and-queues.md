@@ -73,9 +73,13 @@ rescheduled. A preemption is a system failure, so the task is rescheduled even w
 
 {{< variant union >}}
 {{< markdown >}}
-Each relaunch still counts against the task's `retries`, so every preemption leaves one fewer
-retry for a failure in your own code (for example, an unhandled exception or a timeout). Set
-`retries` on an interruptible task with room for preemptions as well as code failures:
+Each relaunch is a new attempt and uses one of the task's system retries, not one of its
+`retries`. The platform allows 4 system retries by default (5 attempts that end in a system failure), and a task can
+lower that limit with `on_system_error` (see [Limit system retries](./retries-and-timeouts#limit-system-retries)).
+When the task has neither a system retry nor a user retry left, its final attempt runs on
+on-demand compute. `retries` governs re-attempts after a user failure (for example, an
+unhandled exception or a timeout), and behaves the same for interruptible and non-interruptible
+tasks:
 {{< /markdown >}}
 {{< /variant >}}
 {{< variant flyte >}}

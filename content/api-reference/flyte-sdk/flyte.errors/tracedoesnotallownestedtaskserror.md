@@ -2,7 +2,7 @@
 title: TraceDoesNotAllowNestedTasksError
 description: "This error is raised when the user tries to use a task from within a trace."
 icon: exclamation-triangle
-version: 2.15.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---

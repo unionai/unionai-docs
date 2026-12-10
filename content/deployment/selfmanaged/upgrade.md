@@ -236,3 +236,19 @@ tunnel-service data plane ingress, and Prometheus forwards metrics to the contro
 Upgrading from a version before 2026.10.1 to 2026.10.1 or later restarts the Union workloads
 once. From 2026.10.1, the `configChecksum` the chart stamps on their pods is a hash of the
 ConfigMap's data, so a change to a ConfigMap's labels or template whitespace no longer restarts them.
+
+### Upgrade to 2026.12.1 or later
+
+From chart 2026.12.1, with `clusterresourcesync.enabled: true`, removing a field or label from a
+template in `clusterresourcesync.templates` or `clusterresourcesync.additionalTemplates` removes
+it from the objects `clusterresourcesync` has already created. To track removals,
+`clusterresourcesync` records each object's rendered manifest in the
+`flyte.org/last-applied-configuration` annotation, starting with the object's first sync after
+the upgrade.
+
+Remove these fields by hand:
+
+- Fields you removed from a template before that first sync.
+- Fields of an object whose annotations, with the recorded manifest, would exceed the Kubernetes
+  limit of 256 KiB. `clusterresourcesync` keeps syncing such an object without the annotation and
+  logs a warning.

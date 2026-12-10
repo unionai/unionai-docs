@@ -2,7 +2,7 @@
 title: StoredModelInfo
 description: "Information about a stored model."
 icon: braces
-version: 2.15.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---

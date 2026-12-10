@@ -2,7 +2,7 @@
 title: BatchStats
 description: "Monitoring statistics exposed by `DynamicBatcher.stats`."
 icon: braces
-version: 2.15.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---

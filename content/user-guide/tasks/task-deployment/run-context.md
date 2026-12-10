@@ -95,7 +95,8 @@ To list and filter runs by their labels, see [Filtering runs by label](./interac
 | `log_level` | `int` | *from config* | Python log level for the framework logger (`flyte`), e.g. `logging.DEBUG`. |
 | `user_log_level` | `int` | *from config* | Python log level for the user logger (`flyte.user`, i.e. `flyte.logger`). |
 | `log_format` | `"console"` \| `"json"` | `"console"` | Log output format. |
-| `reset_root_logger` | `bool` | `False` | If `True`, clear the root logger's existing handlers and install Flyte's own; with `flyte` 2.12.5 or later, Python warnings are also routed through Flyte's root handler. If `False` (the default), leave existing root handlers in place and wrap their formatters with the run/action context. |
+| `reset_root_logger` | `bool` | `False` | If `True`, clear the root logger's existing handlers and install Flyte's own; with `flyte` 2.12.5 or later, Python warnings are also routed through Flyte's root handler. If `False` (the default), leave existing root handlers in place and wrap their formatters with the run/action context, unless `wrap_root_handlers` is `False`. |
+| `wrap_root_handlers` | `bool` | `True` | If `False`, Flyte doesn't wrap the formatters of existing root handlers, so it leaves them unchanged. Sets `FLYTE_WRAP_ROOT_HANDLERS=0` in the task container. Ignored when `reset_root_logger` is `True`. Requires `flyte` 2.16.0 or later. |
 
 For setting the logging level (including via environment variables), the framework-vs-user logger split, and capturing third-party library logs as JSON with `reset_root_logger`, see [Logging](../task-configuration/logging).
 

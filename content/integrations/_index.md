@@ -69,6 +69,12 @@ Each plugin encapsulates:
 
 From the task author's perspective, these details are abstracted away.
 
+{{< variant union >}}
+{{< markdown >}}
+To run a GPU task on whichever of several GKE clusters gets the capacity first, see [AutoPlace](./autoplace/_index).
+{{< /markdown >}}
+{{< /variant >}}
+
 ### How the plugin system works
 
 At a high level, Flyte 2's distributed compute plugin architecture follows a simple and consistent pattern.

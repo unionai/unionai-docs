@@ -1,6 +1,6 @@
-# CLAUDE.md — unionai-docs / unionai-docs-infra
+# CLAUDE.md — unionai-docs
 
-This file provides guidance for working with the Union.ai documentation repositories. It is shared between `unionai-docs` (parent) and `unionai-docs-infra` (submodule).
+This file provides guidance for working with the Union.ai documentation repository. The build infrastructure in the `unionai-docs-infra` submodule has its own `CLAUDE.md` and rules, scoped to its own files; work on it in its own clone. The rules for writing pages live here only.
 
 ## Selfmanaged & Selfhosted Context
 
