@@ -184,12 +184,22 @@ By default, the open-source Flyte backend allows 3 system failures per attempt, 
 To set the delay before each system retry as well, pass a `flyte.RetryStrategy` with a `flyte.Backoff`. It replaces the platform's delays for this task:
 {{< /markdown >}}
 {{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+To ask for a delay before each system retry, pass a `flyte.RetryStrategy` with a `flyte.Backoff`:
+{{< /markdown >}}
+{{< /variant >}}
 
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/retries-and-timeouts/retries.py" fragment="system-retries-backoff" lang="python" >}}
 
 {{< variant union >}}
 {{< markdown >}}
 `on_system_error=0` turns system retries off. Together with `count=0`, the task runs 1 attempt, whatever the failure:
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+To ask for no system retries, set `on_system_error=0`:
 {{< /markdown >}}
 {{< /variant >}}
 
