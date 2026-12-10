@@ -2,7 +2,7 @@
 title: CostEstimator
 description: "Protocol for records that can estimate their own processing cost."
 icon: diagram-3
-version: 2.15.1
+version: 2.16.1
 variants: +flyte +union
 layout: py_api
 ---

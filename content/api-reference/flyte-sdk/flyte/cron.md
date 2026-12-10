@@ -2,7 +2,7 @@
 title: Cron
 description: "Cron-based automation schedule for use with `Trigger`."
 icon: braces
-version: 2.15.1
+version: 2.16.1
 variants: +flyte +union
 layout: py_api
 ---

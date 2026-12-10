@@ -2,7 +2,7 @@
 title: Timeline
 description: "Append a best-effort chronological timeline to a tab of the task report."
 icon: braces
-version: 2.15.1
+version: 2.16.1
 variants: +flyte +union
 layout: py_api
 ---
