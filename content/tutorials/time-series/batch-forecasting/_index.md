@@ -72,7 +72,7 @@ Forecasting runs in a CPU environment. `interruptible=True` lets those tasks run
 Three layers make this task durable:
 
 - **Caching.** `cache="auto"` keys the result on the task's inputs: the dataset, the customer IDs, the model, and the windows. Re-run the pipeline after adding a checkpoint and only the new checkpoint's shards execute.
-- **Retries.** `retries=3` re-runs the task after an out-of-memory kill or a failed weight download. The platform re-runs a preempted task even without `retries`. On a Union backend, each re-run starts a new attempt that counts against `retries`, so the three retries leave room for preemptions too. The open-source Flyte backend re-runs a preempted task within the same attempt, so preemptions don't use `retries`.
+- **Retries.** `retries=3` re-runs the task after an out-of-memory kill or a failed weight download. The platform re-runs a preempted task even without `retries`. Preemptions don't use `retries` on either backend. A Union backend starts a new attempt under its own limit for system retries, and the open-source Flyte backend re-runs the task within the same attempt.
 - **Checkpoints.** After each window, the task saves the scores so far with `flyte.ctx().checkpoint`. A retry loads them and skips the finished windows. See [Intra-task checkpoints](../../../user-guide/tasks/task-programming/intra-task-checkpoints).
 
 ## Fan out the backtest
