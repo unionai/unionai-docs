@@ -39,6 +39,19 @@ Wait for completion:
 flyte prefetch hf-model Qwen/Qwen3-0.6B --wait
 ```
 
+### Monitor progress
+
+While a prefetch streams a model to your storage backend, the prefetch task writes a
+**Progress** tab to its [report](../tasks/task-programming/reports) and flushes it to
+the backend, as a [streaming report](../tasks/task-programming/reports#streaming-example)
+does. The tab shows the files copied, the gigabytes copied out of the total, and the
+throughput in MB/s. The task refreshes the tab when a file finishes copying, no more
+often than every 30 seconds, and once more when the copy completes. The tab appears
+with its first refresh, so on a large checkpoint it can take several minutes to show up.
+The tab covers only the streaming copy: a prefetch that shards the
+model doesn't show it, and a fallback download to the pod's disk doesn't update it.
+Requires `flyte` 2.16.0 or later.
+
 ## Using prefetched models
 
 Use the prefetched model in your vLLM or SGLang endpoint:
@@ -180,6 +193,7 @@ repo, and how it appears in lineage, see
 - Check HuggingFace token (if required)
 - Verify model repo exists and is accessible
 - Check resource availability
+- Check the task report's [Progress tab](#monitor-progress) to see how far the streaming copy got before it stopped (the tab shows its last refresh, and the fallback download doesn't update it)
 - Review prefetch task logs
 
 **Sharding fails:**
