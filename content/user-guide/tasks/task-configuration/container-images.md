@@ -45,7 +45,7 @@ Here are some examples of the most common patterns for building images with `fly
 The `[[Image.from_debian_base()]]` provides the default Flyte image as the base.
 This image is itself based on the official Python Docker image, with the Flyte SDK pre-installed.
 Images for `flyte` 2.16.0 or later are based on `python:{version}-slim-trixie` (Debian 13).
-Images for earlier releases, including one you pin with `flyte_version`, are based on `python:{version}-slim-bookworm`.
+Images for earlier releases, such as one you pin with `flyte_version="2.15.1"`, are based on `python:{version}-slim-bookworm`.
 On a trixie-based image, packages you install with `apt` come from Debian 13 (trixie), so a package that trixie removed or renamed fails the build.
 Starting there, you can layer additional features onto your image.
 For example:
