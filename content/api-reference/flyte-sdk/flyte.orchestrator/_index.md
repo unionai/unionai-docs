@@ -2,7 +2,7 @@
 title: flyte.orchestrator
 description: "Tasks that orchestrate other tasks."
 icon: box-seam
-version: 2.16.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---

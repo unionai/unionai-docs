@@ -2,7 +2,7 @@
 title: Deep Agents
 description: "Deep Agents adapter for Flyte."
 icon: book
-version: 2.16.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---

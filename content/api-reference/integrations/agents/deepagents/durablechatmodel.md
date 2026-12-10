@@ -2,7 +2,7 @@
 title: DurableChatModel
 description: "Wrap a `BaseChatModel` so each model turn is durable and replayable."
 icon: braces
-version: 2.16.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---
@@ -36,6 +36,7 @@ class DurableChatModel(
     custom_get_token_ids: collections.abc.Callable[[str], list[int]] | None = None,
     rate_limiter: langchain_core.rate_limiters.BaseRateLimiter | None = None,
     disable_streaming: typing.Union[bool, typing.Literal['tool_calling']] = False,
+    require_finish_signal: bool | None = None,
     output_version: str | None = get_from_env_fn(),
     profile: langchain_core.language_models.model_profile.ModelProfile | None = None,
     inner: langchain_core.language_models.chat_models.BaseChatModel,
@@ -52,6 +53,7 @@ class DurableChatModel(
 | `custom_get_token_ids` | `collections.abc.Callable[[str], list[int]] \| None` | |
 | `rate_limiter` | `langchain_core.rate_limiters.BaseRateLimiter \| None` | |
 | `disable_streaming` | `typing.Union[bool, typing.Literal['tool_calling']]` | |
+| `require_finish_signal` | `bool \| None` | |
 | `output_version` | `str \| None` | |
 | `profile` | `langchain_core.language_models.model_profile.ModelProfile \| None` | |
 | `inner` | `langchain_core.language_models.chat_models.BaseChatModel` | |
