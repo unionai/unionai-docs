@@ -95,10 +95,6 @@ Apps served with `flyte.serve()` are automatically activated:
 
 This is convenient for development. For production, use `flyte.deploy()`, which also activates the app, and use `deactivate()` and `activate()` to control it afterwards.
 
-## Example: Complete deployment and activation
-
-{{< code file="/unionai-examples/v2/user-guide/serve-and-deploy-apps/activation_examples.py" fragment=complete-example lang=python >}}
-
 ## Troubleshooting
 
 **App not accessible after activation:**
