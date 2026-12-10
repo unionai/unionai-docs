@@ -2,7 +2,7 @@
 title: RuntimeUserError
 description: "This error is raised when the underlying task execution fails because of an error in the user's code."
 icon: exclamation-triangle
-version: 2.16.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---

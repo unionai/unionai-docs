@@ -2,7 +2,7 @@
 title: Autoplace
 description: "Cross-cluster capacity search for flyte (\"AutoPlace\")."
 icon: book
-version: 2.16.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---

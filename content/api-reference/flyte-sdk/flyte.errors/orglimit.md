@@ -2,7 +2,7 @@
 title: OrgLimit
 description: "The org limit a request was refused at, as the server reported it."
 icon: braces
-version: 2.16.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---
