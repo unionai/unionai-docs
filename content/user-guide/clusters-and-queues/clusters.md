@@ -543,6 +543,13 @@ queue together.
 > have the `view_flyte_executions` action. Without either, the tab is hidden.
 > If your organization doesn't have the tab, ask the Union.ai team whether it's
 > available to you.
+>
+> The tab's GPU data is also part of the [Enterprise plan](../../deployment/product-tiers).
+> On the Team plan, Union.ai refuses the data on clusters whose data plane it
+> runs, unless it has made an exception for your organization. The tab then
+> shows **You don't have access to this cluster's GPU nodes** instead. In that
+> case the plan causes the message, not a missing permission, even though it
+> asks for permission to view executions.
 
 The **GPUs** tab shows each NVIDIA GPU in the cluster, what holds it, and how
 busy it is, read live from the data plane. Totals at the top give the cluster's
@@ -590,7 +597,11 @@ link reopens the same drawer.
 On a run's page, **All activity on this GPU** in an attempt's metrics opens
 that attempt's GPU in this drawer, including after the node is gone, for as
 long as the cluster keeps that GPU's metrics. The link appears
-only when the **GPUs** tab is turned on for your organization.
+only when the **GPUs** tab is turned on for your organization. Where the plan
+refuses the tab's GPU data, the link still appears, but the drawer shows
+**You can't view this GPU's timeline** instead of the GPU's activity. As on
+the tab, the plan causes this message, not a missing permission, even though
+it asks for permission to view the cluster's configuration.
 
 ## Troubleshoot a cluster
 
