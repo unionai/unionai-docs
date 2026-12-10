@@ -545,8 +545,8 @@ queue together.
 > available to you.
 >
 > The tab's GPU data is also part of the [Enterprise plan](../../deployment/product-tiers).
-> On the Team plan, on a cluster whose data plane Union.ai runs, the data is
-> refused unless Union.ai has turned it on for your organization, and the tab
+> On the Team plan, Union.ai refuses the data on clusters whose data plane it
+> runs, unless it has made an exception for your organization. The tab then
 > shows **You don't have access to this cluster's GPU nodes** instead. In that
 > case the plan causes the message, not a missing permission, even though it
 > asks for permission to view executions.
