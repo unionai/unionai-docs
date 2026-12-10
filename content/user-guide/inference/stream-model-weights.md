@@ -1,6 +1,6 @@
 ---
 title: Stream model weights
-description: Load a model's safetensors weights from object storage onto the GPU inside a task, without writing them to local disk.
+description: Load a model's safetensors weights from object storage onto the GPU inside a task, by streaming them or by downloading them once per node for vLLM.
 weight: 6
 variants: +flyte +union
 icon: download
@@ -10,7 +10,7 @@ icon: download
 
 `flyte.extras.model_streamer` loads a model's safetensors weights from object storage tensor by tensor, inside a task.
 Use it when a GPU task loads a large model, for example in an `alru_cache`d bootstrap on reusable containers (see [Batch inference](./batch-inference#combining-with-reusable-containers)).
-The safetensors weights are not written to local disk.
+The safetensors weights are not written to local disk, unless you give the vLLM `engine_args()` a `node_cache_dir` (see [Download once per node](#download-once-per-node)).
 `load_hf_model()` and the vLLM `engine_args()` download every other file under the model's object-store prefix (config, tokenizer, and any non-safetensors files) to local disk.
 
 Requires `flyte` 2.11.1 or later. The streamer needs `torch`, `load_hf_model()` also needs `transformers`, and the vLLM load format needs `vllm` and `flyteplugins-vllm` 2.11.1 or later.
@@ -83,6 +83,23 @@ This task builds the engine once per reusable container and shares it between ca
 `engine_args()` also sets `VLLM_WORKER_MULTIPROC_METHOD=spawn` unless it is already set. Keep it at `spawn`.
 obstore's runtime does not survive `fork()`, and vLLM forks its engine-core process by default.
 `ModelStreamer` detects a process forked from one that has already streamed or downloaded metadata and raises `RuntimeError` instead of hanging on the first read.
+
+### Download once per node
+
+With tensor parallelism, every rank streams the whole checkpoint and keeps only its own shard, so a node with eight ranks reads the checkpoint from object storage eight times.
+For a large checkpoint, or several ranks on one node, pass `node_cache_dir` to `engine_args()`. Requires `flyteplugins-vllm` 2.16.0 or later.
+
+With `node_cache_dir`, the weights are not streamed:
+
+- `engine_args()` downloads the whole checkpoint, safetensors files included, into the directory before the engine starts, and returns `model` set to the directory and `load_format="auto"`. vLLM loads it with its default loader, and every rank reads its shard from the local files. `local_dir` is not used.
+- The download runs 256 reads of 16 MiB in parallel by default, about 4 GiB of memory. `chunk_size` and `max_concurrency` override these defaults.
+- Engines that mount the same directory, such as several engines in one pod, can share it: the first one downloads and the others wait for it. A later engine, or a container restarted in the same pod, finds the completed copy and skips the download.
+- A directory that already holds a different checkpoint raises `ValueError`. Use a separate `node_cache_dir` for each checkpoint.
+- Before downloading, `engine_args()` removes the `*.safetensors` and index files and the `.flyte-download-*` staging folders that a download that stopped partway left behind.
+
+The directory must hold the whole checkpoint and be visible to every rank, so `node_cache_dir` is for engines on a single node.
+Put it on a memory-backed volume (an `emptyDir` with `medium: Memory`, which counts toward the pod's memory) or a fast local disk, because every rank reads from it.
+On an `emptyDir` volume, the copy lasts as long as the pod.
 
 ## Gotchas
 
