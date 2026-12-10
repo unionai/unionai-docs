@@ -14,7 +14,7 @@ The plugin ships one capacity provider, `GKEFlexStart`, which reserves machines 
 
 ## Installation
 
-Install the `flyteplugins-autoplace` package, version 2.16.0 or later. It requires Python 3.11 or later.
+Install the `flyteplugins-autoplace` package, version 2.16.0 or later, in the image of the `AutoPlaceEnvironment` and in the image of the parent task's environment, because the search runs in the parent task. It requires Python 3.11 or later.
 
 ## Prerequisites
 
@@ -53,8 +53,51 @@ An `AutoPlaceEnvironment` raises a `ValueError` when it's created with any of th
 
 The provider's probe tasks run in a separate environment, `gke-autoplace`, which is deployed with your environment.
 
-> [!NOTE] Example needed
-> This page has no runnable example of an `AutoPlaceEnvironment` and a parent task that calls it. The [plugin's README](https://github.com/flyteorg/flyte-sdk/tree/main/plugins/autoplace) has a sketch: define the parent's environment (`driver_env`) with the `AutoPlaceEnvironment` in its `depends_on`. Its statement that local runs skip the search is wrong; see [How a call is placed](#how-a-call-is-placed).
+## Example
+
+The parent task's environment must list the `AutoPlaceEnvironment` in `depends_on`, so that it and the probe environment are deployed with it.
+
+```python
+from datetime import timedelta
+
+import flyte
+from flyteplugins.autoplace import AutoPlaceEnvironment
+from flyteplugins.autoplace.gke import GKEFlexStart
+
+image = flyte.Image.from_debian_base(python_version=(3, 12)).with_pip_packages("flyteplugins-autoplace")
+
+gpu_env = AutoPlaceEnvironment(
+    name="autoplace-train",
+    image=image,
+    resources=flyte.Resources(gpu="T4:1", cpu=2, memory="8Gi"),
+    cluster_queues=["<cluster-a>", "<cluster-b>"],  # one queue per candidate cluster
+    service_account="autoplace",
+    provider=GKEFlexStart(max_run=timedelta(hours=1)),
+    search_deadline=timedelta(hours=1),
+)
+
+
+@gpu_env.task
+async def train(x: int) -> str:
+    import socket
+
+    return f"{x} ran on {socket.gethostname()}"
+
+
+driver_env = flyte.TaskEnvironment(
+    name="autoplace-driver",
+    image=image,
+    resources=flyte.Resources(cpu=1, memory="1Gi"),
+    depends_on=[gpu_env],
+)
+
+
+@driver_env.task
+async def main() -> str:
+    return await train(7)
+```
+
+Replace `<cluster-a>` and `<cluster-b>` with the queue names of your candidate clusters.
 
 ## How a call is placed
 
