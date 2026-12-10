@@ -43,7 +43,10 @@ Here are some examples of the most common patterns for building images with `fly
 ## Example: Defining a custom image with `Image.from_debian_base`
 
 The `[[Image.from_debian_base()]]` provides the default Flyte image as the base.
-This image is itself based on the official Python Docker image (specifically `python:{version}-slim-bookworm`) with the addition of the Flyte SDK pre-installed.
+This image is itself based on the official Python Docker image, with the Flyte SDK pre-installed.
+Images for `flyte` 2.16.0 or later are based on `python:{version}-slim-trixie` (Debian 13).
+Images for earlier releases, including one you pin with `flyte_version`, are based on `python:{version}-slim-bookworm`.
+On a trixie-based image, packages you install with `apt` come from Debian 13 (trixie), so a package that trixie removed or renamed fails the build.
 Starting there, you can layer additional features onto your image.
 For example:
 
@@ -59,7 +62,7 @@ The 2.14 releases were the last with Python 3.10 images. To keep Python 3.10, pi
 ## Example: Defining an image based on uv script metadata
 
 Another common technique for defining an image is to use [`uv` inline script metadata](https://docs.astral.sh/uv/guides/scripts/#declaring-script-dependencies) to specify your dependencies right in your Python file and then use the `flyte.Image.from_uv_script()` method to create a `flyte.Image` object.
-The `from_uv_script` method starts from `python:{version}-slim-bookworm` without the Flyte SDK and adds the dependencies specified in the `uv` metadata.
+The `from_uv_script` method starts from `python:{version}-slim-trixie` (`-slim-bookworm` before `flyte` 2.16.0) without the Flyte SDK and adds the dependencies specified in the `uv` metadata.
 For example:
 
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/container-images/from_uv_script.py" lang="python" >}}
