@@ -17,7 +17,7 @@ Splitting the two lets you turn up Flyte's internal logging for debugging withou
 
 ## Set the logging level with environment variables
 
-The quickest way to set the level is via environment variables. When you launch a remote run, Flyte sends the effective framework and user log levels with it, so `LOG_LEVEL` and `USER_LOG_LEVEL` apply in the remote task too. `LOG_FORMAT` carries over only when you launch with the `flyte` CLI, which reads it as its `--log-format` option. A run launched with `flyte.with_runcontext()` uses that function's `log_format` argument, which defaults to `console`. `DISABLE_RICH_LOGGING` and `FLYTE_RESET_ROOT_LOGGER`, set in your shell, affect only the local process.
+The quickest way to set the level is via environment variables. When you launch a remote run, Flyte sends the effective framework and user log levels with it, so `LOG_LEVEL` and `USER_LOG_LEVEL` apply in the remote task too. `LOG_FORMAT` carries over only when you launch with the `flyte` CLI, which reads it as its `--log-format` option. A run launched with `flyte.with_runcontext()` uses that function's `log_format` argument, which defaults to `console`. `DISABLE_RICH_LOGGING`, `FLYTE_RESET_ROOT_LOGGER` and `FLYTE_WRAP_ROOT_HANDLERS`, set in your shell, affect only the local process.
 
 | Variable | Controls | Default |
 |----------|----------|---------|
@@ -26,6 +26,7 @@ The quickest way to set the level is via environment variables. When you launch 
 | `LOG_FORMAT` | Output format: `console` or `json` | `console` |
 | `DISABLE_RICH_LOGGING` | If set (to any value), disables the Rich-formatted console handler | *unset* |
 | `FLYTE_RESET_ROOT_LOGGER` | If set to `1`, resets the root logger so third-party library logs are captured as JSON too (see [JSON logging and third-party libraries](#json-logging-and-third-party-libraries)) | *unset* |
+| `FLYTE_WRAP_ROOT_HANDLERS` | If set to `0` (or `false`, `no`, `off`), Flyte doesn't wrap the formatters of existing root handlers with the run/action context (`flyte` 2.16.0 or later) | *unset* (wrap) |
 
 For example, to see Flyte's internal debug messages:
 
@@ -84,7 +85,8 @@ flyte.init(
 | `log_level` | `int` | `LOG_LEVEL` env var, else `WARNING` | Level for the framework logger (`flyte`). |
 | `user_log_level` | `int` | `USER_LOG_LEVEL` env var, else `INFO` | Level for the user logger (`flyte.user`). |
 | `log_format` | `"console"` \| `"json"` | `LOG_FORMAT` env var, else `"console"` | Output format. |
-| `reset_root_logger` | `bool` | `False` | When `True`, Flyte clears the root logger's existing handlers and installs its own, set to the framework `log_level`: third-party log lines below that level aren't shown. With `flyte` 2.12.5 or later, Python warnings are also routed through Flyte's root handler and filtered the same way, so with `log_level` above `WARNING` they aren't shown. When `False` (the default), Flyte leaves your existing root handlers in place and wraps their formatters so third-party log lines also carry the run/action context. |
+| `reset_root_logger` | `bool` | `False` | When `True`, Flyte clears the root logger's existing handlers and installs its own, set to the framework `log_level`: third-party log lines below that level aren't shown. With `flyte` 2.12.5 or later, Python warnings are also routed through Flyte's root handler and filtered the same way, so with `log_level` above `WARNING` they aren't shown. When `False` (the default), Flyte leaves your existing root handlers in place and wraps their formatters so third-party log lines also carry the run/action context, unless `wrap_root_handlers` is `False`. |
+| `wrap_root_handlers` | `bool` | `FLYTE_WRAP_ROOT_HANDLERS` env var, else `True` | When `False`, Flyte leaves existing root handlers' formatters unchanged instead of wrapping them with the run/action context. Ignored when `reset_root_logger` is `True`. Also accepted by `flyte.init_from_config()`. Requires `flyte` 2.16.0 or later. |
 
 > [!NOTE]
 > Explicit `flyte.init()` arguments take precedence over the environment variables, except `reset_root_logger`: if `FLYTE_RESET_ROOT_LOGGER` is `1`, the root logger is reset even when you pass `reset_root_logger=False`. An argument left unset falls back to the corresponding environment variable, then to the built-in default.
@@ -120,6 +122,8 @@ flyte.with_runcontext(
 By default (`reset_root_logger=False`), Flyte does **not** clear the root logger; it only wraps your existing root handlers so their lines carry the run/action context. The root reset is what makes third-party output uniform JSON.
 
 `flyte.with_runcontext()` applies the reset only in the remote task. To reset the root logger in your local process as well, pass `reset_root_logger=True` to `flyte.init()`, or use the `flyte` CLI's global `--reset-root-logger` flag.
+
+If your application formats its own root handlers, for example as JSON, Flyte's default wrapping adds the run/action prefix to each of their lines. To keep their output unchanged, pass `wrap_root_handlers=False` (`flyte` 2.16.0 or later) to `flyte.init()` or `flyte.init_from_config()`, or set `FLYTE_WRAP_ROOT_HANDLERS=0`. Passing `wrap_root_handlers=False` to `flyte.with_runcontext()` sets `FLYTE_WRAP_ROOT_HANDLERS=0` in the task container, so it applies only in the remote task, the way `reset_root_logger=True` sets `FLYTE_RESET_ROOT_LOGGER=1`.
 
 ### Set it at registration with `FLYTE_RESET_ROOT_LOGGER`
 
