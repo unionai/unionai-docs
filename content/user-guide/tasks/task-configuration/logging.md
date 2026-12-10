@@ -26,7 +26,7 @@ The quickest way to set the level is via environment variables. When you launch 
 | `LOG_FORMAT` | Output format: `console` or `json` | `console` |
 | `DISABLE_RICH_LOGGING` | If set (to any value), disables the Rich-formatted console handler | *unset* |
 | `FLYTE_RESET_ROOT_LOGGER` | If set to `1`, resets the root logger so third-party library logs are captured as JSON too (see [JSON logging and third-party libraries](#json-logging-and-third-party-libraries)) | *unset* |
-| `FLYTE_WRAP_ROOT_HANDLERS` | If set to `0`, Flyte doesn't wrap the formatters of existing root handlers with the run/action context (`flyte` 2.16.0 or later) | *unset* (wrap) |
+| `FLYTE_WRAP_ROOT_HANDLERS` | If set to `0` (or `false`, `no`, `off`), Flyte doesn't wrap the formatters of existing root handlers with the run/action context (`flyte` 2.16.0 or later) | *unset* (wrap) |
 
 For example, to see Flyte's internal debug messages:
 
