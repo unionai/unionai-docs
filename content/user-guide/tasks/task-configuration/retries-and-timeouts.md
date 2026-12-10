@@ -143,7 +143,7 @@ These are user failures, so they use the task's `retries`. An automatic retry ru
 
 {{< variant union >}}
 {{< markdown >}}
-A system failure doesn't use one of the task's `retries`, and a user failure doesn't use a system retry. Every retry of either kind starts a new attempt. With `retries=3` and the default limit of four system retries, a task can run up to eight attempts: the first one, three user retries, and four system retries.
+A system failure doesn't use one of the task's `retries`, and a user failure doesn't use a system retry. Every retry of either kind starts a new attempt. With `retries=3` and the default limit of 4 system retries, a task can run up to 8 attempts: the 1st one, 3 user retries, and 4 system retries.
 {{< /markdown >}}
 {{< /variant >}}
 {{< variant flyte >}}
@@ -162,14 +162,14 @@ Both kinds of retry count against the `deadline` (see below), because the deadli
 
 {{< variant union >}}
 {{< markdown >}}
-By default, the platform gives up after five attempts that end in a system failure. It waits 2, 4, 8, and 16 seconds before the four system retries. A persistent infrastructure problem fails the action after those 30 seconds of backoff plus the time each attempt takes to fail. That time can be minutes: a lost node, for example, is detected only after its heartbeats stop.
+By default, the platform gives up after 5 attempts that end in a system failure. It waits 2, 4, 8, and 16 seconds before the 4 system retries. A persistent infrastructure problem fails the action after those 30 seconds of backoff plus the time each attempt takes to fail. That time can be minutes: a lost node, for example, is detected only after its heartbeats stop.
 
 To allow fewer system retries for a task, set `on_system_error` on its `flyte.RetryStrategy`. Use it for a task whose attempts are expensive to repeat, for example one that holds GPUs for hours:
 {{< /markdown >}}
 {{< /variant >}}
 {{< variant flyte >}}
 {{< markdown >}}
-By default, the open-source Flyte backend allows three system failures per attempt, and a fourth fails the task. The limit is the backend's `maxSystemFailures` setting. The examples below set `on_system_error`, which lowers the limit for one task. The open-source backend accepts the setting and doesn't apply it:
+By default, the open-source Flyte backend allows 3 system failures per attempt, and a 4th fails the task. The limit is the backend's `maxSystemFailures` setting. The examples below set `on_system_error`, which lowers the limit for one task. The open-source backend accepts the setting and doesn't apply it:
 {{< /markdown >}}
 {{< /variant >}}
 
@@ -177,7 +177,7 @@ By default, the open-source Flyte backend allows three system failures per attem
 
 {{< variant union >}}
 {{< markdown >}}
-`on_system_error` only lowers the limit. A value above the platform's limit of four system retries has no effect.
+`on_system_error` only lowers the limit. A value above the platform's limit of 4 system retries has no effect.
 
 To set the delay before each system retry as well, pass a `flyte.RetryStrategy` with a `flyte.Backoff`. It replaces the platform's delays for this task:
 {{< /markdown >}}
@@ -187,7 +187,7 @@ To set the delay before each system retry as well, pass a `flyte.RetryStrategy` 
 
 {{< variant union >}}
 {{< markdown >}}
-`on_system_error=0` turns system retries off. Together with `count=0`, the task runs one attempt, whatever the failure:
+`on_system_error=0` turns system retries off. Together with `count=0`, the task runs 1 attempt, whatever the failure:
 {{< /markdown >}}
 {{< /variant >}}
 
@@ -195,7 +195,7 @@ To set the delay before each system retry as well, pass a `flyte.RetryStrategy` 
 
 {{< variant union >}}
 {{< markdown >}}
-An [interruptible](./interruptible-tasks-and-queues) task runs its final attempt on on-demand compute. An attempt is final when the task has neither a user retry nor a system retry left. A task with `count=0` and `on_system_error=0` therefore never runs on spot compute. If an interruptible task fails after repeated preemptions without running on on-demand compute, it still had user retries left: with `retries=3` and no user failure, no attempt is final, and the fifth preemption fails the task.
+An [interruptible](./interruptible-tasks-and-queues) task runs its final attempt on on-demand compute. An attempt is final when the task has neither a user retry nor a system retry left. A task with `count=0` and `on_system_error=0` therefore never runs on spot compute. If an interruptible task fails after repeated preemptions without running on on-demand compute, it still had user retries left: with `retries=3` and no user failure, no attempt is final, and the 5th preemption fails the task.
 {{< /markdown >}}
 {{< /variant >}}
 
