@@ -56,6 +56,10 @@ The `try...except` block in `main` runs `oomer`. If it exhausts memory, `main` c
 `flyte.errors.OOMError` and retries by calling `oomer.override(resources=...)()` with a larger memory allocation.
 A nested `try...except` re-raises the error if the retry also runs out of memory.
 
+A task that writes more to local disk than the `disk` value of its `flyte.Resources` allows is evicted, and the
+parent receives a `flyte.errors.EphemeralStorageLimitExceededError`. Recover from it the same way, with
+`override(resources=flyte.Resources(disk=...))`.
+
 This type of dynamic error handling lets you gracefully recover from user-level errors in your workflows using
 patterns you already know from ordinary Python. For a complete, self-tuning version of this pattern that caches
 the optimal memory setting across runs, see the
@@ -63,9 +67,11 @@ the optimal memory setting across runs, see the
 
 > [!NOTE] Programmatic recovery vs. automatic retries
 > Catching an exception and re-running a task is *programmatic* recovery: you decide what to do differently on
-> the next attempt. This is distinct from Flyte's *automatic* retries (`retries=N` on a task), which simply
-> re-run the same attempt unchanged. The two compose: automatic retries handle transient failures, while a
-> `try...except` handles failures you want to respond to deliberately. See
+> the next attempt. This is distinct from Flyte's *automatic* retries (`retries=N` on a task), which
+> re-run the task unchanged. The two compose: automatic retries handle transient failures, while a
+> `try...except` handles failures you want to respond to deliberately. An out-of-memory kill or a `disk`
+> eviction is a user failure, so with `retries=N` set the task first re-runs unchanged up to N times, and the
+> parent receives the error only after the last attempt fails. See
 > [Retries and timeouts](../task-configuration/retries-and-timeouts).
 
 ### Out-of-memory on the GPU

@@ -123,38 +123,89 @@ Finally, configure Flyte and run:
 
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/retries-and-timeouts/retries.py" fragment="run" lang="python" >}}
 
-### System retries
+### User and system failures
 
-`retries=N` covers failures of *your task*: exceptions, non-zero exits, timeouts you've configured.
-Failures caused by the underlying infrastructure (a node disappearing, ephemeral storage running out, a spot instance getting preempted, and so on) are system failures. The platform retries these on its own, even when the task sets no `retries`. They also count against the `deadline` (see below), because the deadline is an absolute bound on total wall-clock regardless of who triggered the retry.
+A failed attempt is either a user failure or a system failure. Each kind has its own retry limit.
+
+| | User failure | System failure |
+| --- | --- | --- |
+| **Causes** | An exception in your code, a non-zero exit, a `max_runtime` or `max_queued_time` timeout, or a task that didn't fit its resources. | A failure of the underlying infrastructure: a lost node, a preempted spot instance, an infrastructure error. |
+| **Retry limit** | `retries`, which defaults to 0. | Set by the platform. The platform retries system failures even when the task sets no `retries`. |
+| **Delay between retries** | The `flyte.Backoff` of the retry strategy. No delay by default. | Set by the platform. |
+
+A task didn't fit its resources when one of these happens:
+
+- It is killed for running out of memory.
+- It is evicted for writing more to local disk than the `disk` value of its `flyte.Resources` allows.
+- It is evicted from a node that ran low on a resource the task was using more of than it requested.
+
+These are user failures, so they use the task's `retries`. An automatic retry runs the task again with the same resources and usually fails the same way. To run the task again with more memory or disk, catch the error in the parent task and call the task with `override`. See [Catching and recovering from errors](../task-programming/error-handling#catching-and-recovering-from-errors).
 
 {{< variant union >}}
 {{< markdown >}}
-Each system retry starts a new attempt, and that attempt counts against `retries=N`. A task that is preempted twice has two fewer retries left for failures in your code, so set `retries` with room for preemptions as well as code failures.
+A system failure doesn't use one of the task's `retries`, and a user failure doesn't use a system retry. Every retry of either kind starts a new attempt. With `retries=3` and the default limit of four system retries, a task can run up to eight attempts: the first one, three user retries, and four system retries.
 {{< /markdown >}}
 {{< /variant >}}
 {{< variant flyte >}}
 {{< markdown >}}
-The open-source Flyte backend retries a system failure within the same attempt, so it doesn't use your `retries=N` budget.
+The open-source Flyte backend retries a system failure within the same attempt, so it doesn't use one of the task's `retries`.
 {{< /markdown >}}
 {{< /variant >}}
+
+Both kinds of retry count against the `deadline` (see below), because the deadline bounds the total wall-clock time of the action.
 
 > [!NOTE]
 > Retries run the task from the beginning, so your task logic should be idempotent.
 > Avoid relying on local state from a previous attempt, and make any external side effects safe to repeat.
 
+### Limit system retries
+
 {{< variant union >}}
 {{< markdown >}}
-By default, the platform gives up after 5 attempts that end in a system failure. It waits 2, 4, 8, and 16 seconds before the four system retries. A persistent infrastructure problem fails the action after those 30 seconds of backoff plus the time each attempt takes to fail. That time can be minutes: a lost node, for example, is detected only after its heartbeats stop. If each attempt takes that long to fail on the same infrastructure error, abort the task manually rather than waiting for the platform to give up. You don't configure the system retry budget from Python; it's a platform-level concern.
+By default, the platform gives up after five attempts that end in a system failure. It waits 2, 4, 8, and 16 seconds before the four system retries. A persistent infrastructure problem fails the action after those 30 seconds of backoff plus the time each attempt takes to fail. That time can be minutes: a lost node, for example, is detected only after its heartbeats stop.
+
+To allow fewer system retries for a task, set `on_system_error` on its `flyte.RetryStrategy`. Use it for a task whose attempts are expensive to repeat, for example one that holds GPUs for hours:
 {{< /markdown >}}
 {{< /variant >}}
 {{< variant flyte >}}
 {{< markdown >}}
-The platform does eventually give up: by default, the open-source Flyte backend allows three system failures per attempt, and a fourth fails the task. The limit is the backend's `maxSystemFailures` setting; you don't configure it from Python.
+By default, the open-source Flyte backend allows three system failures per attempt, and a fourth fails the task. The limit is the backend's `maxSystemFailures` setting. The examples below set `on_system_error`, which lowers the limit for one task. The open-source backend accepts the setting and doesn't apply it:
+{{< /markdown >}}
+{{< /variant >}}
+
+{{< code file="/unionai-examples/v2/user-guide/task-configuration/retries-and-timeouts/retries.py" fragment="system-retries" lang="python" >}}
+
+{{< variant union >}}
+{{< markdown >}}
+`on_system_error` only lowers the limit. A value above the platform's limit of four system retries has no effect.
+
+To set the delay before each system retry as well, pass a `flyte.RetryStrategy` with a `flyte.Backoff`. It replaces the platform's delays for this task:
+{{< /markdown >}}
+{{< /variant >}}
+
+{{< code file="/unionai-examples/v2/user-guide/task-configuration/retries-and-timeouts/retries.py" fragment="system-retries-backoff" lang="python" >}}
+
+{{< variant union >}}
+{{< markdown >}}
+`on_system_error=0` turns system retries off. Together with `count=0`, the task runs one attempt, whatever the failure:
+{{< /markdown >}}
+{{< /variant >}}
+
+{{< code file="/unionai-examples/v2/user-guide/task-configuration/retries-and-timeouts/retries.py" fragment="no-system-retries" lang="python" >}}
+
+{{< variant union >}}
+{{< markdown >}}
+An [interruptible](./interruptible-tasks-and-queues) task runs its final attempt on on-demand compute. An attempt is final when the task has neither a user retry nor a system retry left. A task with `count=0` and `on_system_error=0` therefore never runs on spot compute. If an interruptible task fails after repeated preemptions without running on on-demand compute, it still had user retries left: with `retries=3` and no user failure, no attempt is final, and the fifth preemption fails the task.
 {{< /markdown >}}
 {{< /variant >}}
 
 For workloads on spot/preemptible compute, see also [Behavior on preemption](./interruptible-tasks-and-queues#behavior-on-preemption), which describes how preempted interruptible tasks are rescheduled.
+
+### Override retries for one call
+
+`override` sets the retries for a single call of a task. It replaces the task's whole retry strategy, so pass `count` and `on_system_error` together when the call needs both:
+
+{{< code file="/unionai-examples/v2/user-guide/task-configuration/retries-and-timeouts/retries.py" fragment="override-retries" lang="python" >}}
 
 ## Timeouts
 

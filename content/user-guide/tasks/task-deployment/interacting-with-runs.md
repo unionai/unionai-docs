@@ -46,10 +46,10 @@ Unlike Flyte 1, there is no explicit `@workflow` construct in Flyte 2; instead, 
 ### Key concepts
 
 - **Attempts**: Each action can have multiple attempts due to retries. Retries occur for two reasons:
-  - User-configured retries for handling transient failures
-  - Automatic system retries for infrastructure issues
+  - User retries, set with `retries` on the task, after a failure of the task itself
+  - System retries, which the platform runs on its own after an infrastructure failure
 
-  {{< variant union >}}{{< markdown >}}Each retry of either kind starts a new attempt.{{< /markdown >}}{{< /variant >}}
+  {{< variant union >}}{{< markdown >}}Each retry of either kind starts a new attempt, and each kind has its own limit. See [User and system failures](../task-configuration/retries-and-timeouts#user-and-system-failures).{{< /markdown >}}{{< /variant >}}
   {{< variant flyte >}}{{< markdown >}}A user-configured retry starts a new attempt. A system retry relaunches the current attempt in place, so it doesn't add an attempt.{{< /markdown >}}{{< /variant >}}
 
 - **Phases**: Both runs and actions progress through phases (e.g., QUEUED, RUNNING, SUCCEEDED, FAILED) until reaching a terminal state
