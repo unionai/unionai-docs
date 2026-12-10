@@ -52,8 +52,9 @@ Finally, you send the report to the Flyte backend and make it visible in the UI:
 
 - `flyte.report.flush()` dispatches the report (in its current state) to the backend.
 
-You do **not** have to call `flyte.report.flush()` explicitly at the end of a task: when a task with `report=True` finishes, Flyte automatically performs a final flush for you.
-Calling `flyte.report.flush()` yourself is only necessary when you want to *stream* updates to the UI while the task is still running (see [Streaming example](#streaming-example) below).
+You do **not** have to call `flyte.report.flush()` explicitly at the end of a task that succeeds: when a task with `report=True` returns, Flyte automatically performs a final flush for you.
+If the task raises an error, there is no automatic flush, so anything written to the report since the last `flyte.report.flush()` is not sent. To keep it, call `flyte.report.flush()` yourself, for example in a `finally` block.
+Otherwise, calling `flyte.report.flush()` yourself is only necessary when you want to *stream* updates to the UI while the task is still running (see [Streaming example](#streaming-example) below).
 
 ## A simple example
 
@@ -103,7 +104,7 @@ As a shortcut, you can also pass `do_flush=True` to `flyte.report.log()` or `fly
 
 > [!NOTE]
 > In the earlier examples we explicitly call `flyte.report.flush()` to send the report to the UI.
-> As noted above, that final flush is optional: it happens automatically when the task completes.
+> As noted above, that final flush is optional when the task succeeds: it happens automatically when the task returns.
 > For streaming reports, on the other hand, calling `flyte.report.flush()` periodically (or passing `do_flush=True`
 > to `flyte.report.log()` / `flyte.report.replace()`) is what makes the intermediate updates appear.
 
