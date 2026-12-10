@@ -2,7 +2,7 @@
 title: AutoPlaceSettings
 description: "An AutoPlaceEnvironment's placement settings, carried by its tasks as their `plugin_config`."
 icon: braces
-version: 2.16.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---

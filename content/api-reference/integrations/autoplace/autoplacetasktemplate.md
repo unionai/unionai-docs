@@ -2,7 +2,7 @@
 title: AutoPlaceTaskTemplate
 description: "A Python task whose cluster is chosen at call time."
 icon: braces
-version: 2.16.1
+version: 2.17.0
 variants: +flyte +union
 layout: py_api
 ---
