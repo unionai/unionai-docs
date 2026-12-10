@@ -69,7 +69,7 @@ image = flyte.Image.from_debian_base(python_version=(3, 12)).with_pip_packages("
 gpu_env = AutoPlaceEnvironment(
     name="autoplace-train",
     image=image,
-    resources=flyte.Resources(gpu="T4:1", cpu=2, memory="8Gi"),
+    resources=flyte.Resources(gpu="T4:1", cpu=2, memory="8Gi"),  # match a flex-start node pool you have
     cluster_queues=["<cluster-a>", "<cluster-b>"],  # one queue per candidate cluster
     service_account="autoplace",
     provider=GKEFlexStart(max_run=timedelta(hours=1)),
