@@ -175,6 +175,8 @@ By default, the open-source Flyte backend allows 3 system failures per attempt, 
 
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/retries-and-timeouts/retries.py" fragment="system-retries" lang="python" >}}
 
+`on_system_error` requires `flyte` 2.17.0 or later.
+
 {{< variant union >}}
 {{< markdown >}}
 `on_system_error` only lowers the limit. A value above the platform's limit of 4 system retries has no effect.

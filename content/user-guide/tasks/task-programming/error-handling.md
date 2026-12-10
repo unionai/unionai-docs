@@ -58,7 +58,7 @@ A nested `try...except` re-raises the error if the retry also runs out of memory
 
 A task that writes more to local disk than the `disk` value of its `flyte.Resources` allows is evicted, and the
 parent receives a `flyte.errors.EphemeralStorageLimitExceededError`. Recover from it the same way, with
-`override(resources=flyte.Resources(disk=...))`.
+`override(resources=flyte.Resources(disk=...))`. This error class requires `flyte` 2.17.0 or later.
 
 This type of dynamic error handling lets you gracefully recover from user-level errors in your workflows using
 patterns you already know from ordinary Python. For a complete, self-tuning version of this pattern that caches
