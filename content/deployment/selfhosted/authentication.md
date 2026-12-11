@@ -689,6 +689,136 @@ uctl get project
 kubectl logs -n <dataplane-namespace> -l app.kubernetes.io/name=operator --tail=50 | grep -i "token\|auth"
 ```
 
+## Trust additional token issuers (optional)
+
+By default the control plane trusts tokens from the one authorization server you configured in [Step 2](#step-2-configure-control-plane). To accept tokens from more than one issuer, for example your organization's own token service for automation that acts as a user, or a second identity provider for machine clients, list each issuer as a provider.
+
+Tokens from a listed issuer are validated the same way as tokens from the primary one. Authentication is separate from authorization: a new subject gets the default read-only `viewer` role until you [assign it a policy](#assign-permissions-to-the-new-subject).
+
+### Configure providers
+
+Add `externalAuth` under `appAuth` in the control plane values. List your current issuer first and name it as the `defaultProvider`, repeating the settings of your existing `externalAuthServer`, then add each additional issuer:
+
+```yaml
+flyte:
+  configmap:
+    adminServer:
+      auth:
+        appAuth:
+          externalAuth:
+            enabled: true                        # required for "providers" to be read
+            publicUrl: https://<your-domain>     # required
+            defaultProvider: primary
+            providers:
+              - name: primary                    # same settings as externalAuthServer
+                baseUrl: <primary-issuer-url>
+                metadataUrl: .well-known/openid-configuration
+                allowedAudience:
+                  - https://<your-domain>
+              - name: additional
+                baseUrl: <additional-issuer-url>
+                metadataUrl: .well-known/openid-configuration
+                allowedAudience:
+                  - https://<your-domain>
+```
+
+| Key | Purpose |
+|-----|---------|
+| `name` | Label for the provider. `defaultProvider` must match one of them. |
+| `baseUrl` | The issuer URL. It must match the `iss` claim of the tokens exactly. |
+| `metadataUrl` | Path to the issuer's metadata document, relative to `baseUrl`. |
+| `allowedAudience` | Audiences accepted for this provider. Set per provider, so include the audience each issuer puts in its tokens. |
+
+> [!IMPORTANT]
+> **Set `publicUrl`.** `enabled: true` also turns on {{< key product_name >}}'s authorize and token proxy endpoints, and the OAuth metadata the control plane returns points at them. Without `publicUrl` those endpoints are built from the request host, and components inside the cluster, such as the data plane operator, are handed an address they cannot resolve. They lose their token and the data plane becomes unhealthy. After the change, restart the data plane operator and any other component that caches the token endpoint, and check that the cluster is healthy.
+
+The admin service reads the configuration at startup, so it restarts when the values change. Apply the change through your normal Helm or GitOps path rather than editing the ConfigMap directly, which is reverted on the next sync.
+
+The admin service fetches each issuer's metadata at startup and its signing keys on demand, so every issuer must be reachable from the control plane, including through a proxy, whenever the admin service starts. A new signing key published next to the old one is picked up without a restart.
+
+### Requirements for the tokens
+
+Tokens must be JWTs. The admin service verifies them locally against the issuer's keys and cannot introspect opaque tokens. A token is accepted when:
+
+- `iss` matches a configured provider's `baseUrl`.
+- The signature verifies against the provider's published keys.
+- `exp` is in the future and `nbf`, if present, has passed.
+- `aud` includes one of the provider's `allowedAudience` values.
+- A claim listed in `subjectClaimNames` identifies the caller, for example `sub`.
+
+The token is classified as a user unless it matches your [identity type claim](#identity-type-claim-requirements) rules for applications.
+
+### Machine clients from an additional issuer
+
+For a pipeline or bot that has no person behind it, create an OAuth application in the additional issuer that uses only the `client_credentials` grant. Its token must carry the {{< key product_name >}} audience and a claim that marks it as an application, matching `identityTypeClaimsForApps` (for example `identitytype: app`). Keep these requirements in mind:
+
+- The application must request the scope that carries the audience and claim. The default scopes sent by `FLYTE_API_KEY` cannot be changed, so use client credentials with explicit `scopes` instead.
+- If the issuer omits `sub` from client credentials tokens, add `client_id` to `subjectClaimNamesForApps`.
+- The caller is the application. Audit shows its client ID, not a person. For per-user attribution, create one application per user.
+
+```python
+import flyte
+
+flyte.init(
+    endpoint="<your-domain>",
+    auth_type="ClientSecret",
+    client_id="<client-id>",
+    client_credentials_secret="<client-secret>",
+    scopes=["<scope>"],
+)
+```
+
+### Send a token from your own issuer
+
+To call {{< key product_name >}} as a user whose token your issuer mints, hand the SDK the token in one of two ways:
+
+- **`ExternalCommand`:** the SDK runs a command you control and uses what it prints as the access token. It runs the command again when the server answers unauthenticated. There is no refresh token, so the command owns caching and renewal.
+
+  ```python
+  flyte.init(
+      endpoint="<your-domain>",
+      auth_type="ExternalCommand",
+      command=["<your-token-command>"],
+  )
+  ```
+
+  The command can also be set in the SDK config file.
+
+- **`Passthrough`:** the caller supplies the token with each call. This suits a service acting for many users. The SDK never refreshes the token, so the caller owns renewal. See [Invoke a task from a webhook](../../user-guide/tasks/task-deployment/invoke-webhook).
+
+Send the token in the `flyte-authorization` header (or `authorization`) as `Bearer <token>`.
+
+### Assign permissions to the new subject
+
+A subject that authenticates through an additional issuer is not assigned any role. {{< key product_name >}} gives it the read-only `viewer` role, so it can list projects and runs but cannot run workflows. Create a policy and assign it to the subject, using the value of the claim from `subjectClaimNames`:
+
+```shell
+# A user
+flyte create assignment --user-subject <subject> --policy <policy>
+
+# An application
+flyte create assignment --creds-subject <client-id> --policy <policy>
+```
+
+See [User management](../../user-guide/user-management) for policies and roles.
+
+> [!NOTE]
+> The control plane caches the result of each token check for 5 minutes. After a token expires it is rejected, but a revocation at the issuer can take up to the cache period to take effect.
+
+### Verify
+
+Call the admin service with a token from the additional issuer and check the identity it resolves:
+
+```python
+import flyte
+import flyte.remote as remote
+
+flyte.init(endpoint="<your-domain>", auth_type="ExternalCommand", command=["<your-token-command>"])
+print(remote.User.get().to_json())  # subject and identity type as the server sees them
+```
+
+A token from a listed issuer returns the subject you expect. A token with an unknown `iss`, a wrong audience, or that has expired is rejected.
+
 ## Summary of secrets
 
 | Secret name | Namespace | Keys | Source |
@@ -752,6 +882,21 @@ Client_credentials flows in Entra ID require the `/.default` scope. Ensure `OIDC
 ### Subject not found in token
 
 If flyteadmin logs show `subject claim not found`, your IdP's client_credentials tokens may not include a `sub` claim. Configure `subjectClaimNames` in the auth block to specify a fallback chain (e.g., `["sub", "client_id"]`).
+
+### Additional issuer: token is rejected
+
+Check these in order:
+
+1. The token's `iss` equals the provider's `baseUrl` exactly, including any trailing slash or path.
+2. The token's `aud` is in that provider's `allowedAudience`. Audiences are checked per provider, not across the list.
+3. The token has not expired and was signed with a key the issuer publishes. After a key rotation, publish the new key next to the old one.
+4. The admin service can reach the issuer's metadata document and keys. It reads the metadata when it starts.
+
+A token from an issuer that is not listed fails with `JWT_VERIFICATION_FAILED` in the admin service logs.
+
+### Data plane unhealthy after enabling `externalAuth`
+
+Set `externalAuth.publicUrl` to `https://<your-domain>`, then restart the data plane operator. Without `publicUrl`, the operator is handed a token endpoint it cannot resolve and loses its token.
 
 ### PingOne: `403 Access Denied` on worker token requests
 
