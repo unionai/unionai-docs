@@ -150,6 +150,22 @@ vllm_app = VLLMAppEnvironment(
 )
 ```
 
+{{< variant union >}}
+{{< markdown >}}
+
+## Serving metrics
+
+On Union-Managed clusters, the **Metrics** tab of a vLLM app's details page also charts these LLM serving metrics:
+
+- **Time to First Token**: **P50**, **P90**, **P95**, and **Avg** lines, in milliseconds.
+- **Time per Output Token**: **P50**, **P90**, **P95**, and **Avg** lines, in milliseconds.
+- **Generated Tokens/sec**: summed across the app's replicas.
+
+The charts cover the whole app, with no per-replica split. They appear for apps of type `vLLM`, which `VLLMAppEnvironment` sets.
+
+{{< /markdown >}}
+{{< /variant >}}
+
 ## Best practices
 
 1. **Use prefetching**: Prefetch models for faster deployment and better reproducibility
