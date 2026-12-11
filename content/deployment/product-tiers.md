@@ -53,9 +53,9 @@ In the tables below, ✓ means included and – means not included.
 | Apps | ✓ | Custom |
 | Secrets per organization on Union-Managed data planes, not counting those Union.ai provisions | 100 | 1,000 by default |
 | Named artifacts | Unlimited. Each version is billed as an action. | Unlimited. Each version is billed as an action. |
-| Deploys: requests per second to deploy tasks and triggers, and to create or update apps | 10 | 200 by default |
-| Run creation: requests per second to create runs, including tracked runs | 50 | 1,000 by default |
-| Runtime: requests per second to enqueue actions and watch them for updates | 100 | 100,000 by default |
+| Deploys (`inventory_rps`): requests per second to deploy tasks and triggers, and to create or update apps | 10 | 200 by default |
+| Run creation (`create_run_rps`): requests per second to create runs, including tracked runs | 50 | 1,000 by default |
+| Runtime (`runtime_rps`): requests per second to enqueue actions and watch them for updates | 100 | 100,000 by default |
 | Tracked runs | Unlimited. Each finished action of a tracked run is billed at the action ladder's rates, counted on a separate ladder and invoice line. | Unlimited. Each finished action of a tracked run is billed at the action rate, on its own invoice line. |
 | Retention | 30 days, with 60-day trends. Runs that finished longer ago are hidden, and stopped apps and inactive triggers last changed longer ago are hidden from lists. 30 days after that, they are deleted, along with the runs' actions and cache entries written longer ago. | Custom, contractual. Runs, stopped apps, and inactive triggers past it are hidden the same way. |
 | Analytics data | Dashboards and trends read from an analytics copy of your runs, apps, and triggers. Anything deleted, whether by you or by retention, is removed from that copy within about a week. | Same as Team |
