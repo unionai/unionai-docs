@@ -57,8 +57,9 @@ from scratch.
 
 ## The refinement loop
 
-The `refine_report` task orchestrates the iterative refinement. It runs in the
-reusable `llm_env` because it makes multiple LLM calls through traced functions:
+The `refine_report` task orchestrates the iterative refinement. It runs in
+`llm_env` because it makes multiple LLM calls through traced functions. On a
+Union backend, `llm_env` runs it in a reusable container:
 
 {{< code file="/unionai-examples/v2/user-guide/advanced-project/generate.py" lang="python" fragment="refinement-loop" >}}
 
