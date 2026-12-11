@@ -132,15 +132,11 @@ sequenceDiagram
     Client->>Control: CreateRun API (input URI)
     Control->>Data: Queue task (create action a0)
     Data->>Container: Start container
-    Container->>Data: Request code bundle
-    Data->>ObjStore: Read code bundle
-    ObjStore-->>Data: Code bundle
-    Data-->>Container: Code bundle
+    Container->>ObjStore: Download code bundle
+    ObjStore-->>Container: Code bundle
     Container->>Container: Inflate task
-    Container->>Data: Request inputs
-    Data->>ObjStore: Read inputs
-    ObjStore-->>Data: Inputs
-    Data-->>Container: Inputs
+    Container->>ObjStore: Download inputs
+    ObjStore-->>Container: Inputs
     Container->>Container: Execute task
 
     alt Invokes downstream tasks
@@ -151,8 +147,7 @@ sequenceDiagram
         Control-->>Container: Status updates
     end
 
-    Container->>Data: Upload outputs
-    Data->>ObjStore: Write outputs
+    Container->>ObjStore: Upload outputs
     Container->>Control: Complete
     Control-->>Client: Run complete
 ```
