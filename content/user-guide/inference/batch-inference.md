@@ -338,7 +338,7 @@ driver_env = flyte.TaskEnvironment(
 )
 ```
 
-With `replicas=(0, 2)` and a concurrency target of `10`, the app scales between 0 and 2 GPU replicas and aims for ~10 concurrent in-flight requests per replica, so up to ~20 requests can be served in parallel.
+With `replicas=(0, 2)` and a concurrency target of `10`, the app scales between 0 and 2 GPU replicas. The autoscaler targets 70% of that value, about 7 in-flight requests per replica, so about 14 across both replicas.
 
 #### 4. Define a driver task that calls the app
 
@@ -400,7 +400,7 @@ async def main(
 ```
 
 > [!IMPORTANT]
-> Match `max_concurrency` to the app's scaling configuration. In this example, the app autoscales up to 2 replicas with a concurrency target of 10, so ~20 requests can be in flight at once. Setting `max_concurrency=10` keeps the driver from queueing requests far beyond what the app can absorb, which would otherwise stack up behind the batcher's `max_queue_size`, exhaust HTTP timeouts, and waste retry budget.
+> Match `max_concurrency` to the app's scaling configuration. In this example, the app autoscales up to 2 replicas with a concurrency target of 10, which the autoscaler treats as about 7 in-flight requests per replica, so about 14 across both replicas. Setting `max_concurrency=10` keeps the driver from queueing requests far beyond what the app can absorb, which would otherwise stack up behind the batcher's `max_queue_size`, exhaust HTTP timeouts, and waste retry budget.
 
 {{< /markdown >}}
 {{< /variant >}}
