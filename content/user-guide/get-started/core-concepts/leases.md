@@ -1,6 +1,6 @@
 ---
 title: Leases
-description: How Union.ai tracks work across clusters, why you occasionally see `lease expired`, and how the system protects you from runaway compute.
+description: How Union.ai tracks work across clusters, why you occasionally see `lease expired`, and what happens to the work.
 icon: key
 weight: 9
 variants: -flyte +union
@@ -58,7 +58,7 @@ But if enough time passes (a window that {{< key product_name >}} configures) an
 The system reaps a silent lease for two reasons, and both are about protecting you:
 
 1. **To make forward progress.** If the original worker really is gone, your run would otherwise hang forever. Reaping the lease frees the work to be reassigned to a healthy worker so it can actually finish.
-2. **To guarantee exactly one owner.** {{< key product_name >}} must never have two workers both believing they own the same action: that would corrupt results and waste compute. Reaping the old lease, and refusing to accept any further reports from it, ensures that when the work is reassigned, **exactly one** worker owns it.
+2. **To keep one valid lease per action.** Reaping the old lease invalidates it: {{< key product_name >}} rejects any further heartbeats sent under it, and the work is reassigned under a new lease.
 
 The mechanisms behind these are **lease expiration** (the old grant is invalidated) and **lease failover** (the work is handed to a new worker).
 
@@ -66,12 +66,12 @@ The mechanisms behind these are **lease expiration** (the old grant is invalidat
 
 Here's the key design decision, and the part most relevant to you as someone who cares about **failures and cost**:
 
-> [!NOTE] Correctness over runaway compute
-> {{< key product_name >}} would rather **occasionally redo a small amount of work** than let a task it can no longer account for keep running unchecked.
+> [!NOTE] Progress over waiting
+> {{< key product_name >}} would rather **occasionally redo a small amount of work** than leave your run waiting on a worker it can no longer hear from.
 
-Imagine the alternative. A worker becomes unreachable but is secretly still running your job (burning a node, maybe a multi-GPU node) and {{< key product_name >}} can't see it, can't stop it, and can't trust its output. That's exactly the **runaway compute** and surprise cost that you don't want. By bounding every piece of work with a lease, {{< key product_name >}} ensures there's no orphaned, unaccounted-for task quietly running up a bill.
+Reaping a lease doesn't stop the worker that held it. If that worker is alive but unreachable, its task keeps running (and using its node, maybe a multi-GPU node) alongside the retry. {{< key product_name >}} aborts the old attempt only if that worker reconnects in time. Otherwise, {{< key product_name >}} doesn't stop it.
 
-So when a lease expires and the work is reassigned, the cost is at worst **redoing one action**. The benefit is a hard guarantee that compute is always accounted for, and results are always correct.
+So when a lease expires and the work is reassigned, your run keeps making progress. The cost is **redoing one action**, plus the old attempt's compute for as long as it keeps running.
 
 ## How often does this actually happen?
 
@@ -84,12 +84,10 @@ When you *do* see one, it generally means a real, sustained failure occurred: a 
 In most cases, **nothing**. The system has already done the right thing:
 
 - The expired lease was reaped, and the action was retried on a healthy worker. The retry you see in the UI is the failover working as intended.
-- If the run completed successfully after the retry, your results are correct and complete.
+- If the run completed successfully after the retry, it needs nothing further from you.
 
 It's worth a closer look only if you see lease expirations **repeatedly** on the same run or cluster. That pattern points to an underlying environment problem (a chronically unhealthy cluster, persistent network issues, or under-provisioned nodes) rather than the lease mechanism itself. In that case, check the health of the affected cluster or reach out to your platform team.
 
 ## The takeaway
 
-A lease expiration is **not a system failure**; it's the system doing its job. It's {{< key product_name >}} refusing to let work run unaccounted-for, guaranteeing that every action has exactly one owner, and making sure your run still makes progress when a cluster lets it down.
-
-It's the trade-off in your favor: a small chance of redoing work, in exchange for never paying for runaway compute and never trusting a corrupt result.
+A lease expiration is **not a system failure**; it's the system doing its job. It's {{< key product_name >}} invalidating a lease it can no longer trust, and making sure your run still makes progress when a cluster lets it down.
