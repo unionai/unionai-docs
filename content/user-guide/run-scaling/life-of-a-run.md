@@ -78,13 +78,13 @@ For more details on code packaging, see [Packaging](../tasks/task-deployment/pac
 
 Once the code bundle is created:
 
-1. **Request signed URL**: The SDK sends the bundle checksum and target path to the control plane.
-2. **Control plane obtains URL**: The control plane calls the data plane to obtain a signed URL for that checksum and path.
-3. **Direct upload**: The signed URL is returned to the SDK, which uploads the code bundle directly to the object store.
+1. **Select data plane**: The SDK asks the control plane where to request the upload URL.{{< variant union >}} With the default zero-trust data plane, the control plane returns that data plane's endpoint.{{< /variant >}}{{< variant flyte >}} The control plane returns the data plane's endpoint.{{< /variant >}}
+2. **Request signed URL**: The SDK sends the bundle checksum and target path to that data plane's `dataproxy` service, which returns a signed URL.{{< variant union >}} Without a zero-trust data plane, the SDK sends them to the control plane, which gets the signed URL from the data plane.{{< /variant >}}
+3. **Direct upload**: The SDK uploads the code bundle directly to the object store using the signed URL.
 
 ## Phase 5: Run creation and queuing
 
-1. **Upload inputs**: The SDK uploads the run's inputs to the data plane `dataproxy` service, which writes them to the object store. The input values never pass through the control plane.
+1. **Upload inputs**: The SDK uploads the run's inputs to the data plane `dataproxy` service, which writes them to the object store. The input values never pass through the control plane{{< variant union >}} with the default zero-trust data plane. Without one, the SDK uploads them to the control plane's `dataproxy` service, which passes them to the data plane{{< /variant >}}.
 2. **Invoke `CreateRun`**: The SDK calls the `CreateRun` API with a reference (URI) to the uploaded inputs, not the input values themselves.
 3. **En-queue a run**: The run is queued into the Union control plane.
 4. **Hand off to executor**: The Union control plane hands the task to the Executor Service in your data plane.
@@ -122,10 +122,10 @@ sequenceDiagram
     Client->>Client: Analyze code & discover environments
     Client->>Client: Build images (if changed)
     Client->>Client: Bundle code
-    Client->>Control: Request signed URL (checksum, path)
-    Control->>Data: Get signed URL for bundle
-    Data-->>Control: Signed URL
-    Control-->>Client: Signed URL
+    Client->>Control: Select data plane for upload
+    Control-->>Client: Data plane endpoint
+    Client->>Data: Request signed URL (checksum, path)
+    Data-->>Client: Signed URL
     Client->>ObjStore: Upload code bundle (signed URL)
     Client->>Data: Upload inputs (dataproxy)
     Data->>ObjStore: Write inputs
@@ -156,6 +156,12 @@ sequenceDiagram
     Container->>Control: Complete
     Control-->>Client: Run complete
 ```
+
+{{< variant union >}}
+{{< markdown >}}
+The diagram shows the default zero-trust data plane. Without one, the control plane gets the signed URL from the data plane and passes it to the SDK, and the SDK uploads the inputs through the control plane.
+{{< /markdown >}}
+{{< /variant >}}
 
 ## Action identifiers and crash recovery
 
