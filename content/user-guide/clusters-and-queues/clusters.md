@@ -594,6 +594,12 @@ to see its summary, with separate links to its action and its run where they
 are known. The page URL records the open node, GPU, and activity, so a copied
 link reopens the same drawer.
 
+The tab's data, including each GPU's timeline, needs the
+`view_flyte_executions` action across the whole organization. The built-in
+Viewer, Contributor, and Admin policies grant it. A policy that grants it
+only for a project or domain isn't enough, because a GPU's timeline shows
+every project's work on that GPU.
+
 On a run's page, **All activity on this GPU** in an attempt's metrics opens
 that attempt's GPU in this drawer, including after the node is gone, for as
 long as the cluster keeps that GPU's metrics. The link appears
