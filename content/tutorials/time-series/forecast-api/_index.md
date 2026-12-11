@@ -93,7 +93,7 @@ FastAPI's `lifespan` hook loads the checkpoint and starts the batcher before the
 | Setting | Value | Effect |
 | --- | --- | --- |
 | `replicas` | `(1, 4)` | One replica is always warm, so the first request never waits for a cold start. Up to four serve a spike. |
-| `metric` | `Scaling.Concurrency(val=32)` | A replica is added when each replica has more than 32 requests in flight. |
+| `metric` | `Scaling.Concurrency(val=32)` | The autoscaler targets 70% of this value, about 22 requests in flight per replica, and adds replicas when the average rises above that. |
 | `scaledown_after` | `300` | Extra replicas are removed after five idle minutes. |
 
 If a replica crashes, the platform replaces it, and the others keep serving in the meantime.
@@ -135,4 +135,4 @@ Re-run the batch pipeline when new data arrives, then redeploy with `--champion`
 python forecast_client.py <app-url> --requests 500
 ```
 
-Throughput depends on the checkpoint, the history lengths, and the replica's CPUs. Larger checkpoints and longer histories cost more per forecast, so size `resources` and `Scaling` for the checkpoint you serve. Keep more than 32 requests per replica in flight and the app adds replicas, which you can watch in the UI.
+Throughput depends on the checkpoint, the history lengths, and the replica's CPUs. Larger checkpoints and longer histories cost more per forecast, so size `resources` and `Scaling` for the checkpoint you serve. Keep more than about 22 requests per replica in flight and the app adds replicas, which you can watch in the UI.
