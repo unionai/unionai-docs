@@ -376,7 +376,7 @@ There is no set up of Docker nor any other local configuration required on your 
 
 {{< variant union >}}
 {{< markdown >}}
-If your Union instance's image builder records build steps, the build's own run shows each completed build step as a child action, with its start time and duration.
+While an image builds, its build run shows each completed build step as a child action, with its start time and duration.
 Open the build run from the URL printed after `Started build at:` to see which steps are slow before the build finishes.
 Steps are BuildKit operations, not image layers: source downloads and the image export appear alongside the commands from your `Image` definition.
 A step served from the build cache has `[cached]` after its name, and steps that run in parallel overlap, so their durations don't add up to the build's total time.
