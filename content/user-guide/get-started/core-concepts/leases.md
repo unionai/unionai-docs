@@ -83,11 +83,11 @@ When you *do* see one, it generally means a real, sustained failure occurred: a 
 
 In most cases, **nothing**. The system has already done the right thing:
 
-- The expired lease was reaped, and the action was retried on a healthy worker. The retry you see in the UI is the failover working as intended.
+- The expired lease was reaped, and the action was retried on a healthy worker. The retry you see in the UI is the failover working as intended. It's a system retry, so it doesn't use one of the task's `retries`. See [User and system failures](../../tasks/task-configuration/retries-and-timeouts#user-and-system-failures).
 - If the run completed successfully after the retry, it needs nothing further from you.
 
 It's worth a closer look only if you see lease expirations **repeatedly** on the same run or cluster. That pattern points to an underlying environment problem (a chronically unhealthy cluster, persistent network issues, or under-provisioned nodes) rather than the lease mechanism itself. In that case, check the health of the affected cluster or reach out to your platform team.
 
 ## The takeaway
 
-A lease expiration is **not a system failure**; it's the system doing its job. It's {{< key product_name >}} invalidating a lease it can no longer trust, and making sure your run still makes progress when a cluster lets it down.
+A lease expiration doesn't mean {{< key product_name >}} is broken; it's the system doing its job. It's {{< key product_name >}} invalidating a lease it can no longer trust, and making sure your run still makes progress when a cluster lets it down.
