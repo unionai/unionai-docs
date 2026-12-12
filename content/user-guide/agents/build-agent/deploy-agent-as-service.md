@@ -73,16 +73,41 @@ To kick off an agent run in response to an external event, deploy a small FastAP
 
 The agent and its tools (`fetch_pr`, `post_comment`) are defined in the [full example](https://github.com/unionai/unionai-examples/tree/main/v2/user-guide/build-agent/deploy/webhook_agent.py).
 
-Once deployed, point your external system at the `/trigger` URL:
+{{< variant union >}}
+{{< markdown >}}
+Once deployed, point your external system at the `/trigger` URL. The example sets `requires_auth=True`, so the endpoint accepts only authenticated requests: send credentials in an `Authorization` header.
 
 ```bash
 curl -X POST -H "Content-Type: application/json" \
+    -H "Authorization: Bearer <your-api-key>" \
     -d '{"repository": "flyteorg/flyte", "pull_request": {"number": 123}, "action": "opened"}' \
     https://<subdomain>.apps.<endpoint>/trigger
 ```
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+Once deployed, point your external system at the `/trigger` URL with an HTTP `POST` of the event's JSON payload. In open-source Flyte, `requires_auth=True` doesn't restrict who can reach the endpoint: it isn't authenticated unless your ingress adds authentication.
+{{< /markdown >}}
+{{< /variant >}}
 
 > [!NOTE]
-> When the webhook app submits runs on behalf of incoming requests, it needs valid {{< key product_name >}} credentials. Use passthrough auth (a `FastAPIPassthroughAuthMiddleware` and `flyte.init_passthrough`) so the run is submitted with the caller's identity. See [FastAPI apps](../../apps/native-app-integrations/fastapi-app).
+> When the webhook app submits runs on behalf of incoming requests, it needs valid {{< key product_name >}} credentials. The example above doesn't set this up.
+>
+> {{< variant union >}}
+> {{< markdown >}}
+>
+> Add passthrough auth (a `FastAPIPassthroughAuthMiddleware` and `flyte.init_passthrough`) so the run is submitted with the caller's identity. See [FastAPI apps](../../apps/native-app-integrations/fastapi-app).
+>
+> {{< /markdown >}}
+> {{< /variant >}}
+> {{< variant flyte >}}
+> {{< markdown >}}
+>
+> Passthrough auth (a `FastAPIPassthroughAuthMiddleware` and `flyte.init_passthrough`) submits the run with the caller's identity, but the middleware answers `401` to any request with neither an `Authorization` nor a `Cookie` header. If you add it, callers must send a token your backend accepts. See [FastAPI apps](../../apps/native-app-integrations/fastapi-app).
+>
+> {{< /markdown >}}
+> {{< /variant >}}
 
 ## Chat and other app patterns
 
