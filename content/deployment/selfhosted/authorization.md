@@ -271,6 +271,9 @@ The `identity` field contains the caller's subject (the JWT `sub` claim). The pr
 > [!NOTE]
 > The `identitytype` custom claim is **not required** for External authorization. Most selfhosted deployments will see `external_identity` for all callers. Your server should extract the subject from whichever proto type arrives and use it to look up the caller's role — do not rely on the proto type to distinguish users from apps. Instead, match the subject against known service account client IDs (see [Service account permissions](#service-account-permissions)).
 
+> [!NOTE]
+> Runs started by a trigger act as a *workload* identity. {{< key product_name >}} decides those calls itself with a fixed built-in policy (the run's own project and domain only), so they never reach your server.
+
 #### Token (gRPC metadata)
 
 The raw JWT/OIDC token is forwarded in the `authorization` gRPC metadata header (as `Bearer <token>`). Your server can decode the JWT payload to read claims (`sub`, `email`, `groups`, etc.) without signature verification — the token has already been validated upstream by the platform.
@@ -289,23 +292,49 @@ The raw JWT/OIDC token is forwarded in the `authorization` gRPC metadata header 
 
 ### Actions
 
-Your server must handle the following authorization actions:
+Each `Authorize` call carries one action from the `Action` enum. Values 1–4 are deprecated, 18 is reserved for {{< key product_name >}}'s internal tenant management, and 37 is reserved. The last column shows which {{< key product_name >}} built-in roles hold each action in Union mode, as a starting point for mapping your own roles.
 
-| Action | Description | Typical callers |
-|--------|-------------|-----------------|
-| `ACTION_VIEW_FLYTE_INVENTORY` | View workflows, tasks, launch plans | All users and services |
-| `ACTION_VIEW_FLYTE_EXECUTIONS` | View executions and run details | All users and services |
-| `ACTION_REGISTER_FLYTE_INVENTORY` | Register workflows, tasks, launch plans | Contributors, operators, EAGER |
-| `ACTION_CREATE_FLYTE_EXECUTIONS` | Launch executions | Contributors, operators, EAGER |
-| `ACTION_ADMINISTER_PROJECT` | Manage project settings | Admins |
-| `ACTION_MANAGE_PERMISSIONS` | Manage user roles and policies | Admins |
-| `ACTION_ADMINISTER_ACCOUNT` | Account-level administration | Admins |
-| `ACTION_MANAGE_CLUSTER` | Cluster lifecycle operations | Operators (App 4) |
-| `ACTION_EDIT_EXECUTION_RELATED_ATTRIBUTES` | Modify execution attributes | Contributors, operators |
-| `ACTION_EDIT_CLUSTER_RELATED_ATTRIBUTES` | Modify cluster attributes | Operators |
-| `ACTION_EDIT_UNUSED_ATTRIBUTES` | Modify other attributes | Contributors |
-| `ACTION_SUPPORT_SYSTEM_LOGS` | Access system logs | Admins |
-| `ACTION_VIEW_IDENTITIES` | View user/app identities | Admins |
+| Action | Value | Description | Union built-in roles |
+|--------|-------|-------------|----------------------|
+| `ACTION_VIEW_FLYTE_INVENTORY` | 5 | Read Flyte workflows, tasks and launch plans | Admin, Contributor, Viewer |
+| `ACTION_VIEW_FLYTE_EXECUTIONS` | 6 | View Flyte executions | Admin, Contributor, Viewer |
+| `ACTION_REGISTER_FLYTE_INVENTORY` | 7 | Register new versions of Flyte workflows, tasks and launch plans | Admin, Contributor |
+| `ACTION_CREATE_FLYTE_EXECUTIONS` | 8 | Create new Flyte workflow and task executions | Admin, Contributor |
+| `ACTION_ADMINISTER_PROJECT` | 9 | Create new projects and update project descriptions | Admin |
+| `ACTION_MANAGE_PERMISSIONS` | 10 | Add users, roles and update role assignments | Admin |
+| `ACTION_ADMINISTER_ACCOUNT` | 11 | Manage account-wide settings | Admin |
+| `ACTION_MANAGE_CLUSTER` | 12 | Operations for clusters | Admin |
+| `ACTION_EDIT_EXECUTION_RELATED_ATTRIBUTES` | 13 | Edit execution related attributes, including TASK_RESOURCE, WORKFLOW_EXECUTION_CONFIG, and EXTERNAL_RESOURCE | Admin, Contributor |
+| `ACTION_EDIT_CLUSTER_RELATED_ATTRIBUTES` | 14 | Edit cluster related attributes, including CLUSTER_RESOURCE and CLUSTER_ASSIGNMENT | Admin, Contributor |
+| `ACTION_EDIT_UNUSED_ATTRIBUTES` | 15 | Edit unused attributes, including EXECUTION_QUEUE, EXECUTION_CLUSTER_LABEL, QUALITY_OF_SERVICE_SPECIFICATION, and PLUGIN_OVERRIDE | Admin |
+| `ACTION_SUPPORT_SYSTEM_LOGS` | 16 | View system logs | Admin |
+| `ACTION_VIEW_IDENTITIES` | 17 | View identities | Admin, Contributor, Viewer |
+| `ACTION_MANAGE_QUEUE` | 19 | Manage cluster queues | Admin |
+| `ACTION_VIEW_CLUSTER_CONFIG` | 20 | View the component configuration of a cluster | Admin |
+| `ACTION_VIEW_LLM_GATEWAY` | 21 | View the org's LLM gateway, its providers, virtual keys, and usage | Admin, Contributor, Viewer |
+| `ACTION_MANAGE_LLM_GATEWAY` | 22 | Deploy/delete the org's LLM gateway and manage its upstream providers | Admin |
+| `ACTION_MANAGE_LLM_GATEWAY_KEYS` | 23 | Issue and revoke LLM gateway virtual keys | Admin, Contributor |
+| `ACTION_VIEW_SECRETS` | 24 | Read secrets (get, list) | Admin, Contributor |
+| `ACTION_MANAGE_SECRETS` | 25 | Create, update and delete secrets | Admin, Contributor |
+| `ACTION_MANAGE_APPS` | 26 | Deploy, update and delete apps | Admin, Contributor |
+| `ACTION_MANAGE_TRIGGERS` | 27 | Activate and deactivate existing triggers | Admin, Contributor |
+| `ACTION_EDIT_SETTINGS` | 28 | Create and update settings | Admin, Contributor |
+| `ACTION_MANAGE_API_KEYS` | 29 | Create and delete API keys | Admin, Contributor |
+| `ACTION_VIEW_APPS` | 30 | Read apps (get, list, watch, logs, replicas) | Admin, Contributor, Viewer |
+| `ACTION_VIEW_TRIGGERS` | 31 | Read triggers (get, list, revision history) | Admin, Contributor, Viewer |
+| `ACTION_VIEW_WORKSPACES` | 32 | Read workspace definitions and instances | Admin, Contributor, Viewer |
+| `ACTION_MANAGE_WORKSPACES` | 33 | Create and update workspace definitions; start and stop workspace instances | Admin, Contributor |
+| `ACTION_VIEW_ARTIFACTS` | 34 | Read artifacts (get, search, list, cards, usage) | Admin, Contributor, Viewer |
+| `ACTION_MANAGE_ARTIFACTS` | 35 | Create, declare, tag and delete artifacts; register producers and consumers | Admin, Contributor |
+| `ACTION_VIEW_SETTINGS` | 36 | Read settings | Admin, Contributor, Viewer |
+| `ACTION_VIEW_CLUSTERS` | 38 | Read clusters, cluster pools and node groups | Admin, Contributor, Viewer |
+| `ACTION_VIEW_PERMISSIONS` | 39 | Read roles, policies and their assignments | Admin |
+| `ACTION_VIEW_USAGE` | 40 | Read usage, metrics, quotas and credits | Admin, Contributor, Viewer |
+| `ACTION_VIEW_BILLING` | 41 | Read the org's billing: plan, payment method, unpaid invoices and invoice history | Admin |
+| `ACTION_MANAGE_BILLING` | 42 | Change how the org pays: save a card, open the billing portal | Admin |
+
+> [!WARNING]
+> The enum grows across releases, and operations on secrets, apps, triggers, workspaces, artifacts, settings, API keys, clusters, permissions and usage each have their own action rather than the `VIEW_FLYTE_*`, `CREATE_FLYTE_EXECUTIONS` and `REGISTER_FLYTE_INVENTORY` actions. Deny actions your server does not recognize, regenerate your stubs when you upgrade, and review this table and the [service account permissions](#service-account-permissions) before each upgrade.
 
 ### Service account permissions
 
@@ -313,9 +342,11 @@ Your external authorization server **must** grant appropriate permissions to the
 
 | OAuth App | # | Subject (`sub` claim) | Required permissions |
 |-----------|---|----------------------|----------------------|
-| Service-to-service | 3 | `INTERNAL_CLIENT_ID` value | All actions listed above (this is the internal platform identity) |
-| Operator | 4 | `AUTH_CLIENT_ID` value | `MANAGE_CLUSTER`, `VIEW_FLYTE_INVENTORY`, `VIEW_FLYTE_EXECUTIONS`, `CREATE_FLYTE_EXECUTIONS` |
-| EAGER | 5 | EAGER app client ID | `VIEW_FLYTE_INVENTORY`, `VIEW_FLYTE_EXECUTIONS`, `REGISTER_FLYTE_INVENTORY`, `CREATE_FLYTE_EXECUTIONS`, `EDIT_EXECUTION_RELATED_ATTRIBUTES`, `EDIT_CLUSTER_RELATED_ATTRIBUTES` |
+| Service-to-service | 3 | `INTERNAL_CLIENT_ID` value | Every action except `MANAGE_TENANT`, `VIEW_CLUSTER_CONFIG`, the LLM gateway actions (21–23) and `MANAGE_API_KEYS` |
+| Operator | 4 | `AUTH_CLIENT_ID` value | `VIEW_FLYTE_INVENTORY`, `VIEW_FLYTE_EXECUTIONS`, `CREATE_FLYTE_EXECUTIONS`, `MANAGE_CLUSTER`, `VIEW_IDENTITIES`, `MANAGE_QUEUE`, `VIEW_SECRETS`, `MANAGE_SECRETS`, `MANAGE_APPS`, `VIEW_APPS`, `VIEW_TRIGGERS`, `VIEW_WORKSPACES`, `MANAGE_WORKSPACES`, `VIEW_ARTIFACTS`, `MANAGE_ARTIFACTS`, `VIEW_SETTINGS`, `VIEW_CLUSTERS`, `VIEW_USAGE` |
+| EAGER | 5 | EAGER app client ID | `VIEW_FLYTE_INVENTORY`, `VIEW_FLYTE_EXECUTIONS`, `REGISTER_FLYTE_INVENTORY`, `CREATE_FLYTE_EXECUTIONS`, `EDIT_EXECUTION_RELATED_ATTRIBUTES`, `EDIT_CLUSTER_RELATED_ATTRIBUTES`, `VIEW_IDENTITIES`, `VIEW_SECRETS`, `MANAGE_SECRETS`, `MANAGE_APPS`, `MANAGE_TRIGGERS`, `EDIT_SETTINGS`, `VIEW_APPS`, `VIEW_TRIGGERS`, `VIEW_WORKSPACES`, `MANAGE_WORKSPACES`, `VIEW_ARTIFACTS`, `MANAGE_ARTIFACTS`, `VIEW_SETTINGS`, `VIEW_CLUSTERS`, `VIEW_USAGE` |
+
+These sets cover every operation each account can perform and may be broader than your deployment needs. To narrow them, run your server in allow-and-log mode first and record which actions each account requests.
 
 > [!WARNING]
 > If the operator service account (App 4) is not granted `MANAGE_CLUSTER`, the dataplane will be unable to register with the controlplane or send heartbeats. If the EAGER service account (App 5) is not granted execution permissions, task pods will fail to launch child tasks or register workflow artifacts.
@@ -331,9 +362,9 @@ To find the client IDs for your deployment, check the controlplane Helm values:
 
 | OAuth App | # | Helm global variable | Required permissions |
 |-----------|---|---------------------|----------------------|
-| Service-to-service | 3 | `INTERNAL_CLIENT_ID` | All actions (platform admin) |
-| Operator | 4 | `AUTH_CLIENT_ID` | `MANAGE_CLUSTER`, `VIEW_FLYTE_INVENTORY`, `VIEW_FLYTE_EXECUTIONS`, `CREATE_FLYTE_EXECUTIONS` |
-| EAGER | 5 | (EAGER app client ID) | `VIEW_FLYTE_INVENTORY`, `VIEW_FLYTE_EXECUTIONS`, `REGISTER_FLYTE_INVENTORY`, `CREATE_FLYTE_EXECUTIONS`, `EDIT_EXECUTION_RELATED_ATTRIBUTES`, `EDIT_CLUSTER_RELATED_ATTRIBUTES` |
+| Service-to-service | 3 | `INTERNAL_CLIENT_ID` | See [Service account permissions](#service-account-permissions) |
+| Operator | 4 | `AUTH_CLIENT_ID` | See [Service account permissions](#service-account-permissions) |
+| EAGER | 5 | (EAGER app client ID) | See [Service account permissions](#service-account-permissions) |
 
 > [!WARNING]
 > The platform does **not** bypass external authorization for its own service accounts. Your server must explicitly grant them the required permissions. If the operator (App 4) is denied `MANAGE_CLUSTER`, the dataplane cannot register or heartbeat. If EAGER (App 5) is denied execution permissions, task pods cannot launch child tasks.
@@ -373,47 +404,82 @@ import argparse
 import base64
 import json
 import logging
+import sys
 from concurrent import futures
 
 import grpc
 import yaml
 
-from gen.authorizer import authorizer_pb2_grpc, payload_pb2
-from gen.common import authorization_pb2
+sys.path.insert(0, "gen")
+from authorizer import authorizer_pb2_grpc, payload_pb2  # noqa: E402
+from common import authorization_pb2  # noqa: E402
 
 log = logging.getLogger("authz")
 
 # Action enum → name for logging
 ACTION_NAMES = {
     v.number: v.name
-    for v in authorization_pb2.DESCRIPTOR.enum_types_by_name["Action"].values
-    if v.number != 0
+    for v in authorization_pb2.Action.DESCRIPTOR.values
+    if v.number >= 5
 }
 
 # Minimum permissions each internal service account needs.
 # These are non-negotiable — without them the platform breaks.
+def _actions(*names: str) -> set[int]:
+    return {authorization_pb2.Action.Value(f"ACTION_{n}") for n in names}
+
+
 INTERNAL_SERVICE_ACCOUNT_PERMISSIONS = {
     # App 3 (INTERNAL_CLIENT_ID): the platform's own identity.
-    # Used for all internal service-to-service communication.
-    "internal": set(ACTION_NAMES.keys()),  # all actions
+    "internal": set(ACTION_NAMES.keys()) - _actions(
+        "MANAGE_TENANT", "VIEW_CLUSTER_CONFIG", "VIEW_LLM_GATEWAY",
+        "MANAGE_LLM_GATEWAY", "MANAGE_LLM_GATEWAY_KEYS", "MANAGE_API_KEYS",
+    ),
     # App 4 (AUTH_CLIENT_ID): dataplane operator.
-    # Registers clusters, sends heartbeats, reads inventory.
-    "operator": {
-        authorization_pb2.ACTION_MANAGE_CLUSTER,
-        authorization_pb2.ACTION_VIEW_FLYTE_INVENTORY,
-        authorization_pb2.ACTION_VIEW_FLYTE_EXECUTIONS,
-        authorization_pb2.ACTION_CREATE_FLYTE_EXECUTIONS,
-    },
+    "operator": _actions(
+        "VIEW_FLYTE_INVENTORY",
+        "VIEW_FLYTE_EXECUTIONS",
+        "CREATE_FLYTE_EXECUTIONS",
+        "MANAGE_CLUSTER",
+        "VIEW_IDENTITIES",
+        "MANAGE_QUEUE",
+        "VIEW_SECRETS",
+        "MANAGE_SECRETS",
+        "MANAGE_APPS",
+        "VIEW_APPS",
+        "VIEW_TRIGGERS",
+        "VIEW_WORKSPACES",
+        "MANAGE_WORKSPACES",
+        "VIEW_ARTIFACTS",
+        "MANAGE_ARTIFACTS",
+        "VIEW_SETTINGS",
+        "VIEW_CLUSTERS",
+        "VIEW_USAGE",
+    ),
     # App 5 (EAGER client ID): task execution runtime.
-    # Launches child tasks, registers workflows on behalf of users.
-    "eager": {
-        authorization_pb2.ACTION_VIEW_FLYTE_INVENTORY,
-        authorization_pb2.ACTION_VIEW_FLYTE_EXECUTIONS,
-        authorization_pb2.ACTION_REGISTER_FLYTE_INVENTORY,
-        authorization_pb2.ACTION_CREATE_FLYTE_EXECUTIONS,
-        authorization_pb2.ACTION_EDIT_EXECUTION_RELATED_ATTRIBUTES,
-        authorization_pb2.ACTION_EDIT_CLUSTER_RELATED_ATTRIBUTES,
-    },
+    "eager": _actions(
+        "VIEW_FLYTE_INVENTORY",
+        "VIEW_FLYTE_EXECUTIONS",
+        "REGISTER_FLYTE_INVENTORY",
+        "CREATE_FLYTE_EXECUTIONS",
+        "EDIT_EXECUTION_RELATED_ATTRIBUTES",
+        "EDIT_CLUSTER_RELATED_ATTRIBUTES",
+        "VIEW_IDENTITIES",
+        "VIEW_SECRETS",
+        "MANAGE_SECRETS",
+        "MANAGE_APPS",
+        "MANAGE_TRIGGERS",
+        "EDIT_SETTINGS",
+        "VIEW_APPS",
+        "VIEW_TRIGGERS",
+        "VIEW_WORKSPACES",
+        "MANAGE_WORKSPACES",
+        "VIEW_ARTIFACTS",
+        "MANAGE_ARTIFACTS",
+        "VIEW_SETTINGS",
+        "VIEW_CLUSTERS",
+        "VIEW_USAGE",
+    ),
 }
 
 
@@ -539,13 +605,75 @@ if __name__ == "__main__":
     server.wait_for_termination()
 ```
 
-**Proto definitions:** The server requires generated Python code from Union's authorization protobuf definitions. Contact {{< key product_name >}} support for access to the `.proto` files, or use [buf](https://buf.build) to generate them:
+The server above allows every human user and logs each call, which makes it a useful first step: run it, exercise the platform, and confirm how your users, OAuth apps and the platform service accounts appear before you add real policy.
+
+### Generating server stubs
+
+The contract is defined by 14 `.proto` files: Union's authorizer protos plus the `flyteidl2/common` protos they import. {{< key product_name >}} support provides them as a bundle. Keep the package names unchanged: {{< key product_name >}} calls `/cloudidl.authorizer.AuthorizerService/Authorize`, and gRPC routes on that full name.
+
+```
+authorizer/authorizer.proto   common/authorization.proto   flyteidl2/common/authorization.proto
+authorizer/definition.proto   common/deployment.proto      flyteidl2/common/identifier.proto
+authorizer/payload.proto      common/identifier.proto      flyteidl2/common/identity.proto
+                              common/identity.proto        flyteidl2/common/policy.proto
+                              common/policy.proto          flyteidl2/common/role.proto
+                              common/role.proto
+```
+
+Put a `buf.yaml` at the root of the bundle and resolve its dependencies:
+
+```yaml
+version: v2
+deps:
+  - buf.build/bufbuild/protovalidate:v0.14.1
+  - buf.build/googleapis/googleapis
+```
 
 ```shell
-pip install grpcio grpcio-tools protobuf pyyaml
-buf generate  # using buf.gen.yaml pointing to Union's IDL
+buf dep update
+```
+
+Then add a `buf.gen.yaml` for your language and run `buf generate`. For Python:
+
+```yaml
+version: v2
+plugins:
+  - remote: buf.build/protocolbuffers/python
+    out: gen
+  - remote: buf.build/protocolbuffers/pyi
+    out: gen
+  - remote: buf.build/grpc/python
+    out: gen
+```
+
+For Go, use managed mode to place the generated packages under your own module path:
+
+```yaml
+version: v2
+managed:
+  enabled: true
+  override:
+    - file_option: go_package_prefix
+      value: example.com/yourorg/authz/gen
+  disable:
+    - module: buf.build/bufbuild/protovalidate
+    - module: buf.build/googleapis/googleapis
+plugins:
+  - remote: buf.build/protocolbuffers/go
+    out: gen
+    opt: paths=source_relative
+  - remote: buf.build/grpc/go
+    out: gen
+    opt: paths=source_relative
+```
+
+```shell
+buf generate
+pip install grpcio protobuf pyyaml --extra-index-url https://buf.build/gen/python bufbuild-protovalidate-protocolbuffers-python
 python server.py --config config.yaml
 ```
+
+Generated code imports `buf/validate/validate.proto`. For Python, install `bufbuild-protovalidate-protocolbuffers-python` as shown; Go resolves it through `buf.build/gen/go/bufbuild/protovalidate`.
 
 > [!NOTE]
 > This reference implementation is intended for testing and development. Production implementations should integrate with your organization's identity and policy management systems.
