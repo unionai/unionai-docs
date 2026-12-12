@@ -27,7 +27,7 @@ pip install flyteplugins-typesafe-ai
 
 ## The three field types
 
-These are what you coerce *into*. Each is a plain dataclass carrying the answer plus its calibrated confidence.
+These are what you coerce *into*. Each is a plain dataclass carrying the answer. `Choice` and `Score` also carry its calibrated confidence. `Noul` carries only its `value`, the truthfulness in 0..1.
 
 | Type | Holds | Useful members |
 |---|---|---|
