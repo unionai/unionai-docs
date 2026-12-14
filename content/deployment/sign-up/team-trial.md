@@ -1,6 +1,6 @@
 ---
 title: Team trial
-description: Track the days and credit left in your organization's Team trial, upgrade to Team by adding a card, and see what the Union.ai UI does when the trial ends.
+description: Track the days and credit left in your organization's Team trial, upgrade to Team by adding a card, and see what the Union.ai UI does when the trial ends or a payment fails.
 icon: hourglass-split
 weight: 4
 variants: -flyte +union
@@ -86,3 +86,21 @@ To keep using Union.ai:
 - If you're an admin and you signed up directly, select **Upgrade to Team** on the banner or **Upgrade** on the trial card, and add a card (see [Upgrade to Team](#upgrade-to-team)).
   If you're not an admin, ask an admin to upgrade.
 - To move to Enterprise, select **Talk to us** on **Settings → Plan & Invoices**.
+
+## When a payment fails
+
+If you signed up directly and Stripe can't charge your card for an invoice, a banner across the top of the Union.ai UI says "Your payment failed."
+Every member of the organization sees it, and it can't be dismissed.
+Organizations that subscribed through a cloud marketplace don't get this banner.
+
+| State | Banner |
+|---|---|
+| Grace period | Amber: "Your account becomes read-only on" the date the grace period ends |
+| Grace period over | Amber: "Your account becomes read-only today." |
+| Access disabled | Red: "Your account is read-only." |
+
+Until access is disabled, admins also see **Update payment method**, which opens the [Payments tab](#payments-tab), where they can replace the card.
+Other members see "Ask a billing admin to update the payment method."
+
+Once every unpaid invoice is paid, the banner clears.
+If the organization's trial has also ended, only the payment banner shows.
