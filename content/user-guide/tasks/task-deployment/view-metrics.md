@@ -19,13 +19,15 @@ Every task action has two charts:
 | **CPU Cores Quota** | CPU cores used, against the cores allocated |
 | **Memory Quota** | Memory used, against the memory allocated |
 
-An action that requests a GPU has the GPU charts below as well.
+An action that requests a GPU has the GPU charts below as well. **CPU Cores Quota** is then the first chart under **Compute**, and **Memory Quota** is the first under **Memory**.
 
 ## GPU charts
 
 Each chart has a line per GPU. If the action runs several pods, each pod has its own color, and its GPUs are shades of that color. Select a pod in a chart or its legend to show only that pod in every chart.
 
-On a [shared GPU](../task-configuration/resources#shared-gpus-time-slicing), the values are for the whole GPU, not one task's share. GPU metrics are recorded for only one of the pods on the GPU, so the other tasks' GPU charts can be empty.
+If the cluster reports GPU faults, a vertical line on every GPU chart marks the time of each [Xid error](../task-programming/error-handling#handling-gpu-hardware-faults-xid-errors) in the attempt.
+
+On a [shared GPU](../task-configuration/resources#shared-gpus-time-slicing), the values are for the whole GPU, not one task's share. By default, the cluster records the GPU's metrics for only one of the pods that share it. The other tasks' GPU charts can then be empty.
 
 ### Compute
 
@@ -51,7 +53,7 @@ On a [shared GPU](../task-configuration/resources#shared-gpus-time-slicing), the
 | **Power Draw** | Power in watts |
 | **Clocks** | SM clock and memory clock speeds in MHz |
 | **Throttling** | Share of time the GPU slowed down because of its power limit or its temperature |
-| **Memory Errors** | Double-bit ECC errors and rows of memory that couldn't be remapped |
+| **Memory Errors** | Double-bit ECC errors, and rows of memory remapped after uncorrectable errors. Remapped rows are a running total for the GPU, so the line can start above zero |
 
 ### Interconnect
 
@@ -68,7 +70,7 @@ On a [shared GPU](../task-configuration/resources#shared-gpus-time-slicing), the
 | **Tensor Core Activity** is near zero during training | The model runs in full precision | Use mixed precision |
 | **GPU Memory Allocated** stays low | The GPU is larger than the task needs | Request a smaller GPU, or a [shared GPU or MIG partition](../task-configuration/resources#nvidia-gpus) |
 | **Throttling** is above zero for long periods | The GPU is at its power limit or too hot | Compare **Power Draw** and **Temperature** over the same time. If the temperature is high, tell whoever runs the cluster |
-| **Memory Errors** is above zero | The GPU's memory is failing | Tell whoever runs the cluster, and [run the task on another GPU](../task-programming/error-handling#handling-gpu-hardware-faults-xid-errors) |
+| **Memory Errors** goes up during the attempt | The GPU's memory is failing | Tell whoever runs the cluster, and [run the task on another GPU](../task-programming/error-handling#handling-gpu-hardware-faults-xid-errors) |
 
 ## When a chart is empty
 
@@ -80,6 +82,8 @@ On a [shared GPU](../task-configuration/resources#shared-gpus-time-slicing), the
 | **Deleted in accordance with your organization's data retention policy** | The attempt is older than your organization keeps metrics. |
 
 If every GPU chart says **Not reported by this GPU / cluster**, check that the cluster runs the NVIDIA DCGM exporter, which collects GPU metrics. On a Self-Managed data plane it is off by default. See [Monitoring](../../../deployment/selfmanaged/configuration/monitoring).
+
+With the exporter on, Self-Managed and Union-Managed (self-serve) data planes still store only some of the GPU metrics by default. **Clocks**, **Throttling**, **Memory Errors**, and **PCIe Throughput** say **Not reported by this GPU / cluster**, and **Temperature** has no memory temperature.
 
 ## Related pages
 

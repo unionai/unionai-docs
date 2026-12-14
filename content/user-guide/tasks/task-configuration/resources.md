@@ -133,10 +133,10 @@ resources=flyte.Resources(gpu="T4 shared:1")
 
 The same request as a device object is `flyte.GPU("T4 shared", 1)`.
 
-The shared devices are `T4 shared`, `L4 shared`, `A10 shared`, `A10G shared`, and `L40S shared`. They require `flyte` 2.12.0 or later.
+The shared devices are `T4 shared`, `L4 shared`, `A10 shared`, `A10G shared`, and `L40S shared`. They require `flyte` 2.12.0 or later. On open-source Flyte, they also require flyteorg/flyte `v2.0.53` or later.
 
-- **Include the count in the string form.** `"T4 shared:1"` is valid. `"T4 shared"` raises a `ValueError`.
-- **Your cluster needs a node pool for shared GPUs of that model.** Without one, the task's pod stays `Pending`. A shared request doesn't fall back to a whole GPU, and a request for `T4` doesn't land on a shared T4.
+- **Include the count in the string form.** `"T4 shared:1"` is valid. `"T4 shared"` raises a `ValueError`, and so does `"T4 shared:2"`, because the string form takes only a count of 1.
+- **Your cluster needs a node pool for shared GPUs of that model.** Without one, the task's pod stays `Pending`, because a shared request doesn't fall back to a whole GPU. The pool's nodes need an NVIDIA device plugin configured for time-slicing, and an accelerator label with the shared value, such as `nvidia-tesla-t4-shared` for `T4 shared`. If you don't run the cluster yourself, ask whoever does to add the pool.
 - **Tasks on the same GPU share its memory.** Time-slicing doesn't limit how much memory each task uses, so one task can cause an out-of-memory error in another. To give each task its own GPU memory, use a [MIG partition](#gpu-partitioning-mig).
 - **A shared device takes no `partition`.**
 
