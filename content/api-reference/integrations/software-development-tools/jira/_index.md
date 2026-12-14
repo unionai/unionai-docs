@@ -2,7 +2,7 @@
 title: Jira
 description: "Jira webhooks for Flyte."
 icon: book
-version: 2.17.0
+version: 2.17.2
 variants: +flyte +union
 layout: py_api
 ---
