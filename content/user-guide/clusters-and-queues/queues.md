@@ -490,12 +490,14 @@ stateDiagram-v2
 ```
 
 - **`active`**: accepting new submissions.
-- **`draining`**: no new submissions; in-flight work runs to completion. The
+- **`draining`**: no new submissions; work already admitted to the queue,
+  waiting or in flight, keeps being scheduled and runs to completion. The
   system moves the queue to `drained` once it confirms the queue holds no run
   or cleanup work.
-- **`drained`**: confirmed empty. The only state from which a delete completes
-  in one step, the only state in which the queue can change pools, and the
-  state a restored queue comes back in.
+- **`drained`**: confirmed empty. The queue stays `drained`, rejecting new
+  submissions, until you activate it. It is the only state from which a delete
+  completes in one step, the only state in which the queue can change pools,
+  and the state a restored queue comes back in.
 - **`deleting`**: deletion requested while the queue may still hold work. The
   system aborts the queue's remaining run work, waits for cleanup work, and
   then moves the queue to `deleted`. The queue stays listed meanwhile.
@@ -538,10 +540,11 @@ activates it; see
 
 ## Drain and reactivate a queue
 
-**Draining** takes a queue out of rotation without losing in-flight work: the
-queue stops admitting new submissions, work already in flight runs to
-completion, and once nothing is left the queue settles into the `drained` state.
-Use it before maintenance, deletion, or as part of
+**Draining** takes a queue out of rotation without losing the work it holds.
+The queue stops admitting new submissions. Work already admitted, whether
+waiting or in flight, keeps being scheduled and runs to completion. Once
+nothing is left, the queue settles into the `drained` state and stays there
+until you activate it. Use it before maintenance, deletion, or as part of
 [moving work to another pool](#move-work-to-another-pool).
 
 {{< tabs "drain-queue" >}}
@@ -567,7 +570,25 @@ Queue.activate("gpu-queue")  # put the queue back in rotation
 
 {{< /markdown >}}
 {{< /tab >}}
+{{< tab "Console" >}}
+{{< markdown >}}
+
+Go to **Settings > Queues** and open the queue's menu, either from its row in
+the list or on its detail page. Choose **Drain Queue** to start draining. While
+the queue is `draining` or `drained`, the menu offers **Activate Queue** in its
+place.
+
+{{< /markdown >}}
+{{< /tab >}}
 {{< /tabs >}}
+
+Draining aborts nothing. To clear a backlog of waiting work, abort the actions
+or their runs from the queue's **Actions** tab in the console, or
+[delete](#delete-a-queue) the draining queue, which fails the work still on it.
+
+Draining rejects new actions as well as new runs. If a running task submits a
+new child task to a draining queue, that child task is rejected and never
+scheduled.
 
 To see where things stand across the organization, filter listings by state:
 `flyte get queue --state draining` shows the queues still finishing in-flight
