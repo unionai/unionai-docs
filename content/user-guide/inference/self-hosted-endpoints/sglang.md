@@ -129,7 +129,7 @@ On Union-Managed clusters, the **Metrics** tab of an SGLang app's details page a
 - **Time per Output Token**: **P50**, **P90**, **P95**, and **Avg** lines, in milliseconds.
 - **Generated Tokens/sec**: summed across the app's replicas.
 
-The charts cover the whole app, with no per-replica split. They appear for apps of type `SGLang`, which `SGLangAppEnvironment` sets. SGLang exports these metrics only when it runs with `--enable-metrics`. `SGLangAppEnvironment` in `flyteplugins-sglang` 2.12.1 or later adds that flag to the server arguments, unless you already pass it in `extra_args`. With `router=True`, the charts show data only if SGLang's router serves its workers' `sglang:*` metrics on the app's port.
+The charts cover the whole app, with no per-replica split. They appear for apps of type `SGLang`, which `SGLangAppEnvironment` sets. SGLang exports these metrics only when it runs with `--enable-metrics`. `SGLangAppEnvironment` in `flyteplugins-sglang` 2.12.1 or later adds that flag to the server arguments, unless you already pass it in `extra_args`.
 
 {{< /markdown >}}
 {{< /variant >}}
