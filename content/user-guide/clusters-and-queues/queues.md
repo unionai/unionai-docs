@@ -226,7 +226,7 @@ queue = Queue.create(
 {{< tab "Console" >}}
 {{< markdown >}}
 
-In the console, go to **Settings > Queues** and click **New Queue**. Fill in the
+In the console, go to **Settings → Queues** and click **New Queue**. Fill in the
 **New queue** form and click **Create queue**. The fields map to the same settings
 the CLI and Python expose:
 
@@ -362,7 +362,7 @@ for metrics in Queue.watch("gpu-queue"):
 {{< tab "Console" >}}
 {{< markdown >}}
 
-Go to **Settings > Queues** to see all your queues.
+Go to **Settings → Queues** to see all your queues.
 
 ![The console Queues list, grouped by cluster pool](../../_static/images/user-guide/cluster-workload-management/queues/queues-list.png)
 
@@ -490,12 +490,15 @@ stateDiagram-v2
 ```
 
 - **`active`**: accepting new submissions.
-- **`draining`**: no new submissions; in-flight work runs to completion. The
-  system moves the queue to `drained` once it confirms the queue holds no run
+- **`draining`**: no new submissions; work already admitted to the queue,
+  waiting or in flight, keeps being scheduled, but a run can't start new child
+  tasks on the queue (see [Drain and reactivate a queue](#drain-and-reactivate-a-queue)).
+  The system moves the queue to `drained` once it confirms the queue holds no run
   or cleanup work.
-- **`drained`**: confirmed empty. The only state from which a delete completes
-  in one step, the only state in which the queue can change pools, and the
-  state a restored queue comes back in.
+- **`drained`**: confirmed empty. The queue stays `drained`, rejecting new
+  submissions, until you activate it. It is the only state from which a delete
+  completes in one step, the only state in which the queue can change pools,
+  and the state a restored queue comes back in.
 - **`deleting`**: deletion requested while the queue may still hold work. The
   system aborts the queue's remaining run work, waits for cleanup work, and
   then moves the queue to `deleted`. The queue stays listed meanwhile.
@@ -538,10 +541,11 @@ activates it; see
 
 ## Drain and reactivate a queue
 
-**Draining** takes a queue out of rotation without losing in-flight work: the
-queue stops admitting new submissions, work already in flight runs to
-completion, and once nothing is left the queue settles into the `drained` state.
-Use it before maintenance, deletion, or as part of
+**Draining** takes a queue out of rotation without losing the work it holds.
+The queue stops admitting new submissions. Work already admitted, whether
+waiting or in flight, keeps being scheduled. Once
+nothing is left, the queue settles into the `drained` state and stays there
+until you activate it. Use it before maintenance, deletion, or as part of
 [moving work to another pool](#move-work-to-another-pool).
 
 {{< tabs "drain-queue" >}}
@@ -549,7 +553,7 @@ Use it before maintenance, deletion, or as part of
 {{< markdown >}}
 
 ```bash
-flyte update queue gpu-queue --drain      # stop new submissions; let in-flight work finish
+flyte update queue gpu-queue --drain      # stop new submissions; let admitted work finish
 flyte update queue gpu-queue --activate   # put the queue back in rotation
 ```
 
@@ -561,16 +565,36 @@ flyte update queue gpu-queue --activate   # put the queue back in rotation
 ```python
 from flyteplugins.union.remote import Queue
 
-Queue.drain("gpu-queue")     # stop new submissions; let in-flight work finish
+Queue.drain("gpu-queue")     # stop new submissions; let admitted work finish
 Queue.activate("gpu-queue")  # put the queue back in rotation
 ```
 
 {{< /markdown >}}
 {{< /tab >}}
+{{< tab "Console" >}}
+{{< markdown >}}
+
+Go to **Settings → Queues** and open the queue's menu, either from its row in
+the list or on its detail page. Choose **Drain Queue** to start draining. While
+the queue is `draining` or `drained`, the menu offers **Activate Queue** in its
+place.
+
+{{< /markdown >}}
+{{< /tab >}}
 {{< /tabs >}}
 
+Draining aborts nothing. To clear a backlog of waiting work, abort the actions
+or their runs from the queue's **Actions** tab in the console, or
+[delete](#delete-a-queue) the draining queue, which fails the work still on it.
+
+Draining rejects new actions as well as new runs. A child task that names no
+queue runs in its run's queue, so a run on a draining queue can't start new
+child tasks there: each one is rejected and ends aborted. Drain a queue whose
+runs fan out only once those runs have started their child tasks, or route the
+child tasks to another queue.
+
 To see where things stand across the organization, filter listings by state:
-`flyte get queue --state draining` shows the queues still finishing in-flight
+`flyte get queue --state draining` shows the queues still finishing admitted
 work, `--state drained` the ones that are done, and `--state deleting` the ones
 being removed.
 
@@ -582,8 +606,8 @@ queue into deletion, whatever state that queue is in.
 
 Any queue can be drained, including the `default` queue and a queue configured
 as the default run queue (`run.default_queue`) in your organization's settings
-at any scope — draining is how you stop scheduling on it, and the prerequisite
-for [deleting it](#delete-a-queue). A draining or drained queue still resolves
+at any scope. Draining is how you stop new work from landing on it, and the
+prerequisite for [deleting it](#delete-a-queue). A draining or drained queue still resolves
 as the default: runs that land on it are rejected with an error saying the
 queue is not accepting work. Only [deleting](#delete-a-queue) a queue
 referenced in settings is refused.
@@ -694,7 +718,7 @@ shift traffic over:
 2. Update workflows, launch plans, triggers, or run overrides to target the new
    queue.
 3. [Drain](#drain-and-reactivate-a-queue) the old queue to shut out straggler
-   submissions and let in-flight work finish.
+   submissions and let admitted work finish.
 4. [Delete](#delete-a-queue) the drained queue, or leave it idle — an idle queue
    costs nothing.
 

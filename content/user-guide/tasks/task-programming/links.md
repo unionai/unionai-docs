@@ -121,7 +121,7 @@ def train_model(config: dict) -> dict:
 
 @env.task
 async def main(wandb_id: str) -> dict:
-    result = train_model.override(
+    result = await train_model.override(
         links=(
             Wandb(
                 project=WANDB_PROJECT,
@@ -129,7 +129,7 @@ async def main(wandb_id: str) -> dict:
                 id=wandb_id,
             ),
         )
-    )(config={"lr": 0.001})
+    ).aio(config={"lr": 0.001})
 
     return result
 

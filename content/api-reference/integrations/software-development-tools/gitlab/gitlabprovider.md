@@ -2,7 +2,7 @@
 title: GitLabProvider
 description: "GitLab's webhook provider, with its defaults pre-wired."
 icon: braces
-version: 2.17.0
+version: 2.17.2
 variants: +flyte +union
 layout: py_api
 ---

@@ -136,8 +136,8 @@ Requires `flyte` 2.6.13 or later.
 See the [`Cache` API reference](../../../api-reference/flyte-sdk/flyte/cache).
 
 If you don't set `max_age`, the platform's default maximum age applies.
-In a [Union-Managed deployment](../../../deployment/byoc/_index), Union.ai sets that default below your plan's data retention period, so the cache doesn't point to outputs that have been deleted.
-See [Data retention policy](../../../deployment/byoc/data-retention-policy) for the retention period of each plan.
+In a [Union-Managed deployment](../../../deployment/byoc/_index) whose data plane has a retention period, Union.ai sets that default below the retention period, so the cache doesn't point to outputs that have been deleted.
+See [Data retention policy](../../../deployment/byoc/data-retention-policy).
 With `max_age=0`, or a `max_age` longer than that retention period, a cache entry can outlive the outputs it points to.
 {{< /markdown >}}
 {{< /variant >}}
