@@ -8,7 +8,7 @@ variants: -flyte +union
 
 # View metrics
 
-The **Metrics** tab of an action shows what each attempt used while it ran. Use it to size a task's resources, and to see whether a GPU was busy, idle, or throttled.
+The **Metrics** tab of an action shows what each attempt used while it ran, so you can size a task's resources and see whether its GPU sat idle.
 
 Open a run in the console, select an action, and open the **Metrics** tab. If the action ran more than once, choose the attempt you want.
 
