@@ -348,6 +348,9 @@ Your external authorization server **must** grant appropriate permissions to the
 
 These sets cover every operation each account can perform and may be broader than your deployment needs. To narrow them, run your server in allow-and-log mode first and record which actions each account requests.
 
+> [!NOTE]
+> The image builder reads task definitions from the `production` domain of the `system` project. Allow `ACTION_VIEW_FLYTE_INVENTORY` on that project and domain for every authenticated subject, as {{< key product_name >}}'s example server does, or image builds can fail for users your policy doesn't otherwise grant it.
+
 > [!WARNING]
 > If the operator service account (App 4) is not granted `MANAGE_CLUSTER`, the dataplane will be unable to register with the controlplane or send heartbeats. If the EAGER service account (App 5) is not granted execution permissions, task pods will fail to launch child tasks or register workflow artifacts.
 
