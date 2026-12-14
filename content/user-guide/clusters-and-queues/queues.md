@@ -226,7 +226,7 @@ queue = Queue.create(
 {{< tab "Console" >}}
 {{< markdown >}}
 
-In the console, go to **Settings > Queues** and click **New Queue**. Fill in the
+In the console, go to **Settings → Queues** and click **New Queue**. Fill in the
 **New queue** form and click **Create queue**. The fields map to the same settings
 the CLI and Python expose:
 
@@ -362,7 +362,7 @@ for metrics in Queue.watch("gpu-queue"):
 {{< tab "Console" >}}
 {{< markdown >}}
 
-Go to **Settings > Queues** to see all your queues.
+Go to **Settings → Queues** to see all your queues.
 
 ![The console Queues list, grouped by cluster pool](../../_static/images/user-guide/cluster-workload-management/queues/queues-list.png)
 
@@ -553,7 +553,7 @@ until you activate it. Use it before maintenance, deletion, or as part of
 {{< markdown >}}
 
 ```bash
-flyte update queue gpu-queue --drain      # stop new submissions; let in-flight work finish
+flyte update queue gpu-queue --drain      # stop new submissions; let admitted work finish
 flyte update queue gpu-queue --activate   # put the queue back in rotation
 ```
 
@@ -565,7 +565,7 @@ flyte update queue gpu-queue --activate   # put the queue back in rotation
 ```python
 from flyteplugins.union.remote import Queue
 
-Queue.drain("gpu-queue")     # stop new submissions; let in-flight work finish
+Queue.drain("gpu-queue")     # stop new submissions; let admitted work finish
 Queue.activate("gpu-queue")  # put the queue back in rotation
 ```
 
@@ -574,7 +574,7 @@ Queue.activate("gpu-queue")  # put the queue back in rotation
 {{< tab "Console" >}}
 {{< markdown >}}
 
-Go to **Settings > Queues** and open the queue's menu, either from its row in
+Go to **Settings → Queues** and open the queue's menu, either from its row in
 the list or on its detail page. Choose **Drain Queue** to start draining. While
 the queue is `draining` or `drained`, the menu offers **Activate Queue** in its
 place.
@@ -594,7 +594,7 @@ runs fan out only once those runs have started their child tasks, or route the
 child tasks to another queue.
 
 To see where things stand across the organization, filter listings by state:
-`flyte get queue --state draining` shows the queues still finishing in-flight
+`flyte get queue --state draining` shows the queues still finishing admitted
 work, `--state drained` the ones that are done, and `--state deleting` the ones
 being removed.
 
@@ -718,7 +718,7 @@ shift traffic over:
 2. Update workflows, launch plans, triggers, or run overrides to target the new
    queue.
 3. [Drain](#drain-and-reactivate-a-queue) the old queue to shut out straggler
-   submissions and let in-flight work finish.
+   submissions and let admitted work finish.
 4. [Delete](#delete-a-queue) the drained queue, or leave it idle — an idle queue
    costs nothing.
 
