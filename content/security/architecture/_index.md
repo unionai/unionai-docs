@@ -16,10 +16,10 @@ In the Union-Managed model, Union.ai manages the data plane over a private conne
 The control plane stores only orchestration metadata: run IDs, schedules, phase transitions, task
 definitions, error messages, and the RBAC graph, all encrypted at rest. Bulk data never touches it:
 the control plane records only the storage URI of each input and output. The data plane runs
-entirely in the customer's cloud account or on-premise infrastructure, holds all computation and all
-customer data, and, on AWS, GCP, and Azure, accesses the customer's cloud resources through workload
-identity federation (IRSA, Workload Identity, Azure Workload Identity) rather than static cloud
-credentials, so no long-lived cloud access keys are stored there. [Self-Managed data planes on other
+entirely in the customer's cloud account or on-premises infrastructure and holds all computation
+and all customer data. On AWS, GCP, and Azure, it accesses the customer's cloud resources through
+workload identity federation (IRSA, Workload Identity, Azure Workload Identity) rather than static
+cloud credentials, so no long-lived cloud access keys are stored there. [Self-Managed data planes on other
 infrastructure](../../deployment/selfmanaged/infrastructure-recommendations/_index) can use
 object-storage access keys instead.
 
