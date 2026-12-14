@@ -123,6 +123,23 @@ resources=flyte.Resources(gpu=flyte.GPU(device="A100", quantity=1, partition="1g
 
 Partitioning is available on `A100`, `A100_80G` (`A100 80G` before `flyte` 2.11.3), `H100`, `H200`, and, from `flyte` 2.12.0, `RTX_PRO_6000`.
 
+#### Shared GPUs (time-slicing)
+
+A shared GPU runs several tasks at once on one physical GPU. Use one for work that doesn't keep a whole GPU busy, such as development, small models, or light inference. Add `shared` to the device name:
+
+```python
+resources=flyte.Resources(gpu="T4 shared:1")
+```
+
+The same request as a device object is `flyte.GPU("T4 shared", 1)`.
+
+The shared devices are `T4 shared`, `L4 shared`, `A10 shared`, `A10G shared`, and `L40S shared`. They require `flyte` 2.12.0 or later.
+
+- **Include the count in the string form.** `"T4 shared:1"` is valid. `"T4 shared"` raises a `ValueError`.
+- **Your cluster needs a node pool for shared GPUs of that model.** Without one, the task's pod stays `Pending`. A shared request doesn't fall back to a whole GPU, and a request for `T4` doesn't land on a shared T4.
+- **Tasks on the same GPU share its memory.** Time-slicing doesn't limit how much memory each task uses, so one task can cause an out-of-memory error in another. To give each task its own GPU memory, use a [MIG partition](#gpu-partitioning-mig).
+- **A shared device takes no `partition`.**
+
 ### Google TPUs
 
 Use `flyte.TPU()` with the device type and, optionally, a slice topology:
