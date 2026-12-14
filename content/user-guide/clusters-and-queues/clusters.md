@@ -586,9 +586,8 @@ GPUs** toggle that adds them to the heatmap.
 Hover over a cell for its details, or select it to open the node in a drawer.
 From the drawer, open one GPU's metrics: utilization, memory, power,
 temperature, and PCIe charts over a time range you choose. These metrics come
-from the NVIDIA DCGM exporter, which the cluster's Prometheus scrapes. On a
-Self-Managed data plane, the `dataplane` chart installs the exporter only when
-`dcgm-exporter.enabled` is `true`, and its default is `false`. Pick an activity,
+from the NVIDIA DCGM exporter, which the cluster's Prometheus scrapes. See
+[Turn GPU metrics on or off](#turn-gpu-metrics-on-or-off). Pick an activity,
 the time a pod held the GPU, from the charts or the searchable activity menu
 to see its summary, with separate links to its action and its run where they
 are known. The page URL records the open node, GPU, and activity, so a copied
@@ -608,6 +607,38 @@ refuses the tab's GPU data, the link still appears, but the drawer shows
 **You can't view this GPU's timeline** instead of the GPU's activity. As on
 the tab, the plan causes this message, not a missing permission, even though
 it asks for permission to view the cluster's configuration.
+
+### Turn GPU metrics on or off
+
+The DCGM exporter collects each GPU's utilization, memory, power, temperature,
+and PCIe traffic. The GPU charts on a run's **Metrics** tab use these metrics on
+every plan, and the **GPUs** tab uses them on the Enterprise plan.
+
+The exporter is on by default only on a cluster that Union.ai creates for you. On
+a cluster that you connect, it is off by default, because the cluster can already
+run another one.
+
+To change it:
+
+1. Go to **Settings → Clusters**, open the cluster, and select the **GPUs** tab.
+2. Turn **GPU metrics (DCGM exporter)** on or off. The switch saves the change and
+   applies it to the cluster.
+
+The switch needs the `manage_cluster` action. It appears only for a data plane
+that is connected from the Union.ai UI. For one that you install with Helm, see
+[GPU metrics](../../deployment/selfmanaged/configuration/monitoring#gpu-metrics).
+
+Before you turn it on:
+
+- **Check for another exporter.** Leave the switch off if the cluster runs the
+  NVIDIA GPU Operator or another DCGM exporter. Two exporters on one GPU conflict.
+- **Upgrade the data plane.** The console refuses the change if the cluster's
+  chart is too old to place the exporter only on GPU nodes.
+- **On AWS, check the node labels.** Without Karpenter or EKS Auto Mode, each GPU
+  node needs the label `nvidia.com/gpu.present=true`, which NVIDIA GPU Feature
+  Discovery sets. The exporter doesn't run on GPU nodes without it.
+- **Review the access it adds.** While the exporter is on, Union.ai can list and
+  watch nodes and pods in all namespaces of the cluster.
 
 ## Troubleshoot a cluster
 
