@@ -148,7 +148,7 @@ sequenceDiagram
     end
 
     Container->>ObjStore: Upload outputs
-    Container->>Control: Complete
+    Data->>Control: Report action complete
     Control-->>Client: Run complete
 ```
 
@@ -216,10 +216,10 @@ sequenceDiagram
     else No reusable containers
         Executor->>Replica: Create new container
         Replica->>Replica: Execute task
-        Replica->>Executor: Complete & terminate
+        Replica-->>Executor: Pod exits (Executor observes)
     end
 
-    Replica-->>Control: Return results
+    Executor->>Control: Report action complete
 ```
 
 ## State replication and visualization
