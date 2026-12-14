@@ -491,8 +491,9 @@ stateDiagram-v2
 
 - **`active`**: accepting new submissions.
 - **`draining`**: no new submissions; work already admitted to the queue,
-  waiting or in flight, keeps being scheduled and runs to completion. The
-  system moves the queue to `drained` once it confirms the queue holds no run
+  waiting or in flight, keeps being scheduled, but a run can't start new child
+  tasks on the queue (see [Drain and reactivate a queue](#drain-and-reactivate-a-queue)).
+  The system moves the queue to `drained` once it confirms the queue holds no run
   or cleanup work.
 - **`drained`**: confirmed empty. The queue stays `drained`, rejecting new
   submissions, until you activate it. It is the only state from which a delete
@@ -542,7 +543,7 @@ activates it; see
 
 **Draining** takes a queue out of rotation without losing the work it holds.
 The queue stops admitting new submissions. Work already admitted, whether
-waiting or in flight, keeps being scheduled and runs to completion. Once
+waiting or in flight, keeps being scheduled. Once
 nothing is left, the queue settles into the `drained` state and stays there
 until you activate it. Use it before maintenance, deletion, or as part of
 [moving work to another pool](#move-work-to-another-pool).
@@ -586,9 +587,11 @@ Draining aborts nothing. To clear a backlog of waiting work, abort the actions
 or their runs from the queue's **Actions** tab in the console, or
 [delete](#delete-a-queue) the draining queue, which fails the work still on it.
 
-Draining rejects new actions as well as new runs. If a running task submits a
-new child task to a draining queue, that child task is rejected and never
-scheduled.
+Draining rejects new actions as well as new runs. A child task that names no
+queue runs in its run's queue, so a run on a draining queue can't start new
+child tasks there: each one is rejected and ends aborted. Drain a queue whose
+runs fan out only once those runs have started their child tasks, or route the
+child tasks to another queue.
 
 To see where things stand across the organization, filter listings by state:
 `flyte get queue --state draining` shows the queues still finishing in-flight
@@ -603,8 +606,8 @@ queue into deletion, whatever state that queue is in.
 
 Any queue can be drained, including the `default` queue and a queue configured
 as the default run queue (`run.default_queue`) in your organization's settings
-at any scope — draining is how you stop scheduling on it, and the prerequisite
-for [deleting it](#delete-a-queue). A draining or drained queue still resolves
+at any scope. Draining is how you stop new work from landing on it, and the
+prerequisite for [deleting it](#delete-a-queue). A draining or drained queue still resolves
 as the default: runs that land on it are rejected with an error saying the
 queue is not accepting work. Only [deleting](#delete-a-queue) a queue
 referenced in settings is refused.
