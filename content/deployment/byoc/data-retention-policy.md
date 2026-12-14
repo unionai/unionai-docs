@@ -1,6 +1,6 @@
 ---
 title: Data retention policy
-description: How long run data stays in the data plane object store before it is deleted automatically.
+description: Which run data in the data plane object store can be deleted automatically, and when.
 icon: calendar-x
 weight: 4
 variants: -flyte +union
@@ -8,32 +8,25 @@ variants: -flyte +union
 
 # Data retention policy
 
-Data retention policies determine how long workflow data is kept in the data plane object store. After the retention period expires, the data is automatically deleted.
+Data retention policies determine how long workflow data is kept in the data plane object store. Unless Union.ai has set a retention period for your data plane, the data is kept until you delete it.
 
 For the conceptual map of what's in the data plane bucket versus the control plane database, see [Where your data lives](../../user-guide/get-started/core-concepts/where-data-lives). This page describes which data is covered by the retention policy and what happens when data is deleted.
 
-Retention periods are set by your Union.ai plan:
-
-| Plan | Retention period |
-| ---- | ---------------- |
-| Teams | 30 days |
-| Enterprise | 1 year |
-
-Retention periods are not adjustable through the UI or CLI.
+Retention periods are not set by your Union.ai plan. Union.ai sets them for each data plane, and can set a different period for the bucket that holds raw data (offloaded values) than for the rest of the run's data. Retention periods are not adjustable through the UI or CLI.
 
 ## Data categories
 
-The retention policy applies to the following data:
+A retention period applies to the following data:
 
-1. **Workflow execution data**: the per-run artifacts written during task execution:
+- **Workflow execution data**: the per-run artifacts written during task execution:
    - Task inputs and outputs (the `inputs.pb` / `outputs.pb` protobuf payloads written by the platform during run setup and task execution).
-   - Offloaded large values: `flyte.io.File`, `flyte.io.Dir`, `flyte.io.DataFrame`, and other reference-type payloads, both in their default location and in any custom location specified per run via `flyte.with_runcontext(raw_data_path=...)`.
+   - Offloaded large values: `flyte.io.File`, `flyte.io.Dir`, `flyte.io.DataFrame`, and other reference-type payloads, in their default location. A custom location you set with `raw_data_path` (see [Separating raw data from metadata](#separating-raw-data-from-metadata)) keeps its own lifecycle rules.
    - `Deck` and report artifacts.
    - Trace checkpoints.
 
-2. **Workflow code**: The code that is uploaded by `flyte deploy` or `flyte run --copy-style all` and that make up the logic of your tasks and apps and other Flyte entities.
+When the age of the data reaches its bucket's retention period, it is deleted.
 
-When the age of the data reaches the plan's retention period, it is deleted.
+**Workflow code**, the code that `flyte deploy` or `flyte run --copy-style all` uploads, is stored in a separate bucket and is not deleted by a retention period.
 
 ## Attempting to access deleted data
 
@@ -44,10 +37,6 @@ If you attempt to access deleted data, you will receive an error:
 - When artifact references resolve to deleted blobs, the UI shows a URL that points to a no longer existing object.
 
 To remedy these types of errors, you have to re-run the workflow that generated the data in question.
-
-- When workflow code is deleted, executions that depend on it will fail.
-
-To remedy this, you have to both re-deploy and re-run the workflow.
 
 ## Separating raw data from metadata
 
@@ -89,4 +78,4 @@ You can also configure this in the Union UI under the project's settings. See [S
 
 ## Data retention and task caching
 
-Task caching is adjusted to match the retention period. To avoid attempts to retrieve cache data that has already been deleted, the cache `age` is configured to be less than the retention period.
+On a data plane with a retention period, Union.ai sets the default maximum age of cache entries below the retention period, so the cache doesn't point to outputs that have been deleted. A task that sets `max_age` on `flyte.Cache` overrides that default: with `max_age=0`, or a `max_age` longer than the retention period, a cache entry can outlive the outputs it points to. See [Caching](../../user-guide/tasks/task-configuration/caching).
