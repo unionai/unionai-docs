@@ -220,15 +220,16 @@ very different things:
   error the task's retries are already used up. Fix the code, or change what you run (a different kernel,
   precision, or batch size); don't simply re-run it.
 - `flyte.errors.GPUFaultSystemError`: the hardware failed, for example an uncorrectable ECC error, a GPU that
-  fell off the bus, or an NVLink error. The platform retries these even when the task sets no retries. A retry
-  can land on the same node or GPU. These retries don't use the task's own
+  fell off the bus, or an NVLink error. The platform retries these even when the task sets no retries. Unless
+  the node is taken out of scheduling, a retry can land on the same node or GPU. These retries don't use the task's own
   `retries`. You only see this error after the platform
   has given up, so retrying in place is unlikely to help. Move to a different GPU type, queue, or cluster instead.
 
 {{< variant union >}}
 {{< markdown >}}
-**Availability:** platform-side GPU fault detection is not enabled on Union clusters, so the platform does not
-raise these errors. The classes are available in the SDK.
+**Availability:** GPU fault detection is off by default, and without it the platform doesn't raise these errors. On
+a Self-Managed data plane, an administrator can turn it on, together with a quarantine that keeps retries and new
+work off a node whose GPU failed. See [GPU fault handling](../../../deployment/selfmanaged/configuration/gpu-fault-handling).
 {{< /markdown >}}
 {{< /variant >}}
 
