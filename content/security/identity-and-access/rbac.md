@@ -30,7 +30,7 @@ Every request is authenticated and authorized against the user's role assignment
 
 ## Least privilege
 
-Union.ai enforces least privilege across all components. IAM roles on the data plane are scoped to minimum required permissions. Each data plane has two IAM roles: an admin role for platform services and a user role for task pods. IAM roles are bound via cloud-native workload identity federation, eliminating static credentials entirely. Presigned URLs grant single-object, operation-specific, time-limited access. Service accounts receive only the permissions needed for their specific function.
+Union.ai enforces least privilege across all components. IAM roles on the data plane are scoped to minimum required permissions. On AWS, GCP, and Azure, with the documented setup, each data plane has two IAM roles, an admin role for platform services and a user role for task pods, bound via cloud-native workload identity federation, eliminating static cloud credentials. [Self-Managed data planes on other infrastructure](../../deployment/selfmanaged/infrastructure-recommendations/_index) can use object-storage access keys instead. Presigned URLs grant single-object, operation-specific, time-limited access. Service accounts receive only the permissions needed for their specific function.
 
 ## Verification
 
