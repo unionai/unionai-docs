@@ -545,6 +545,8 @@ The **GPUs** tab of a cluster's page shows each NVIDIA GPU in the cluster, what
 holds it, and how busy it is, read live from the data plane. To open it, go to
 **Settings → Clusters**, select the cluster, and select **GPUs**.
 
+![The GPUs tab of a cluster, with totals above a heatmap that has one cell per GPU, grouped by node pool](../../_static/images/user-guide/clusters/gpus-heatmap.png)
+
 ### Read the heatmap
 
 Totals at the top give the cluster's GPUs, how many are allocated, and their
@@ -573,6 +575,8 @@ Hover over a cell for a summary, or select it to open its node in a drawer. The
 drawer lists the node's GPUs and what holds each one. Select **More metrics** beside
 a GPU to see its utilization, memory, power, temperature, and PCIe charts over a
 time range you choose.
+
+![One GPU's metrics in the drawer, with charts for utilization and memory over a chosen time range](../../_static/images/user-guide/clusters/gpu-metrics-drawer.png)
 
 An activity is the time that a pod held the GPU. Pick one from a chart or the
 **Activity** menu to see its summary, which links to its action and its run where
