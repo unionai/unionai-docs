@@ -3,7 +3,7 @@ title: Settings
 description: Set defaults at each level of the org, domain, and project hierarchy.
 icon: sliders
 weight: 7
-variants: -flyte +union
+variants: +flyte +union
 ---
 
 # Settings
@@ -16,6 +16,9 @@ Most settings are **defaults only**: they apply when a task or workflow does not
 
 Settings are stored at three scope levels:
 
+{{< variant union >}}
+{{< markdown >}}
+
 | Scope | Who manages it | Inherits from |
 |-------|---------------|---------------|
 | **Org** | Org admins | - |
@@ -26,6 +29,28 @@ When a setting has no value at the current scope, the next broader scope is cons
 
 You can edit settings in the console, with the `flyte` CLI, or from Python. All three change the same values.
 
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+
+| Scope | Applies to | Inherits from |
+|-------|-----------|---------------|
+| **Org** | Every domain and project in the Flyte deployment | - |
+| **Domain** | Every project in that domain | Org |
+| **Project** | One project in one domain | Domain, then org |
+
+Flyte has no organizations, so the org scope is a single deployment-wide record. Any org name a client sends is ignored when the record is stored.
+
+When a setting has no value at the current scope, the next broader scope is consulted automatically.
+
+You can edit settings with the `flyte` CLI or from Python. Both change the same values.
+
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant union >}}
+{{< markdown >}}
+
 ## Edit settings in the console
 
 Open **Settings → Default Settings**. The page has one tab per scope:
@@ -35,6 +60,9 @@ Open **Settings → Default Settings**. The page has one tab per scope:
 - **Project**: pick a project and one of its domains to edit the settings for that project-domain pair.
 
 To change a value, you need the action the [Permissions](#permissions) table lists for that scope: `administer_account` on the **Organization** and **Domain** tabs, `administer_project` on the **Project** tab.
+
+{{< /markdown >}}
+{{< /variant >}}
 
 ## Edit settings with the CLI
 
@@ -159,6 +187,9 @@ settings.update_settings({
 
 ## Available settings
 
+{{< variant union >}}
+{{< markdown >}}
+
 | Key | Type | Description |
 |-----|------|-------------|
 | `run.default_queue` | string | Default queue for task runs |
@@ -177,7 +208,98 @@ settings.update_settings({
 | `annotations` | map | Kubernetes annotations applied to task pods |
 | `environment_variables` | map | Environment variables injected into task pods |
 
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+
+Flyte applies these settings when it creates a run:
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `run.default_queue` | string | Default queue for task runs |
+| `run.max_action_concurrency` | integer | Maximum number of actions of a run that execute at once. `0` means unlimited |
+| `run.run_base_dir` | string | Base directory for run metadata such as inputs and outputs (for example, `s3://my-bucket/prefix`) |
+| `storage.raw_data_path` | string | Base path for raw data storage (for example, `s3://my-bucket/prefix`) |
+| `security.service_account` | string | Kubernetes service account for task pods |
+| `pod_template_name` | string | Name of the Kubernetes PodTemplate used as the base for task pods |
+| `task_resource.min.cpu` | quantity | Default CPU request for task pods (for example, `500m`, `2`) |
+| `task_resource.min.gpu` | quantity | Default GPU request for task pods (for example, `1`) |
+| `task_resource.min.memory` | quantity | Default memory request for task pods (for example, `256Mi`, `4Gi`) |
+| `task_resource.min.storage` | quantity | Default ephemeral storage request for task pods (for example, `10Gi`) |
+| `task_resource.max.cpu` | quantity | Maximum CPU request and limit for task pods |
+| `task_resource.max.gpu` | quantity | Maximum GPU request and limit for task pods |
+| `task_resource.max.memory` | quantity | Maximum memory request and limit for task pods |
+| `task_resource.max.storage` | quantity | Maximum ephemeral storage request and limit for task pods |
+| `task_resource.default_accelerator` | accelerator | Accelerator for a task that requests GPUs but names none (for example, `nvidia-l4`) |
+| `labels` | map | Kubernetes labels applied to task pods |
+| `annotations` | map | Kubernetes annotations applied to task pods |
+| `environment_variables` | map | Environment variables injected into task pods |
+
+A value in the run request always wins: a setting only fills a field the request leaves empty. For the map settings, a setting adds only the keys the request does not set.
+
+The settings service also stores keys that Flyte does not apply to runs, such as `task_resource.mirror_limits_request`, `security.kubernetes_namespace`, and the `app.*` and `observability.*` keys. `available_keys()` lists them, but setting them has no effect on a Flyte deployment.
+
+{{< /markdown >}}
+{{< /variant >}}
+
 Quantity values use Kubernetes resource quantity format. Examples: `500m` (0.5 CPU), `2` (2 CPU), `256Mi` (256 mebibytes), `4Gi` (4 gibibytes).
+
+{{< variant flyte >}}
+{{< markdown >}}
+
+## Set default task resources
+
+Use the `task_resource.*` settings to give every task in a scope default resources and an upper bound. This example sets them for the `flytesnacks` project in the `development` domain.
+
+Write the values to a file, `resources.yaml`:
+
+```yaml
+task_resource.min.cpu: "500m"
+task_resource.min.memory: "512Mi"
+task_resource.min.storage: "1Gi"
+task_resource.max.cpu: "2"
+task_resource.max.memory: "2Gi"
+task_resource.default_accelerator: nvidia-l4
+```
+
+Apply the file, then check the result:
+
+```bash
+flyte edit settings --domain development --project flytesnacks --from-file resources.yaml
+flyte get settings --domain development --project flytesnacks
+```
+
+The settings take effect for runs created after the change. Child actions use the same defaults as the run they belong to.
+
+For each resource, the task pod gets its values in this order:
+
+1. **Request**: the task's own request. If the task sets only a limit, the request equals the limit. If the task sets neither, the request is `task_resource.min.*`. Without that setting, CPU and memory fall back to the executor's configured defaults.
+2. **Limit**: the task's own limit. If the task sets none, the limit equals the request.
+3. **Cap**: if the request or the limit is above `task_resource.max.*`, it is lowered to the maximum.
+
+With the settings above:
+
+| Task resources | Pod request and limit |
+|----------------|-----------------------|
+| None | `cpu: 500m`, `memory: 512Mi` |
+| `Resources(cpu=1, memory="1Gi")` | `cpu: 1`, `memory: 1Gi` |
+| `Resources(cpu=4, memory="8Gi")` | `cpu: 2`, `memory: 2Gi` |
+
+Every row also gets an `ephemeral-storage` request of `1Gi` from `task_resource.min.storage`.
+
+GPUs follow the same order, but only for a task that requests GPUs. `task_resource.min.gpu` never adds a GPU to a task that asks for none.
+
+A task asking for more than the maximum still runs, with the maximum. It does not fail validation.
+
+If `task_resource.min.*` is above `task_resource.max.*` for the same resource, Flyte uses the maximum as the default.
+
+`task_resource.default_accelerator` applies only to a task that requests GPUs and does not set an accelerator. A task that names its own accelerator, for example with `Resources(gpu="A100:1")`, keeps it. The value is one accelerator name, such as `nvidia-l4` or `nvidia-a100`.
+
+Default task resources require Flyte 2.0.58 or later. Setting `task_resource.default_accelerator` from the CLI requires `flyte` 2.10.1 or later.
+
+{{< /markdown >}}
+{{< /variant >}}
 
 ## Inheritance rules
 
@@ -204,6 +326,9 @@ Most settings provide defaults only. Any value set directly on a task (through `
 For example, if the org sets `task_resource.min.cpu: "500m"` as a default, a task with `@task(resources=Resources(cpu="2"))` will still use `2` CPUs.
 
 `task_resource.max.*` settings are the exception: they are enforced as hard limits and cannot be overridden by per-task configuration. If a task specifies a resource value above the configured maximum, the maximum takes precedence.
+
+{{< variant union >}}
+{{< markdown >}}
 
 ## Permissions
 
@@ -232,3 +357,6 @@ Most pages under **Settings** in the console have `flyte` CLI equivalents. Comma
 | **Inference Gateway** | None: console only | - |
 
 The [Flyte CLI reference](../../../api-reference/flyte-cli) lists every command and its options.
+
+{{< /markdown >}}
+{{< /variant >}}
