@@ -1,27 +1,25 @@
 {
-  "docs_version": "2.17.0.1",
-  "tag": "v2.17.0.1",
-  "z": 1,
-  "cut_kind": "manual",
-  "existing_z": [
-    0
-  ],
-  "sdk": "2.17.0",
+  "docs_version": "2.17.2.0",
+  "tag": "v2.17.2.0",
+  "z": 0,
+  "cut_kind": "sdk-release",
+  "existing_z": [],
+  "sdk": "2.17.2",
   "sdk_on_pypi": "true",
   "sdk_label": "flyte-sdk",
   "variants": {
     "union": {
-      "flyte-sdk": "2.17.0",
+      "flyte-sdk": "2.17.2",
       "flyteplugins-union": "0.26.3",
       "examples": "be673c09071ead949686fbeef1c2175fee4eb032",
-      "content": "11614c6a07b79aae6db6dbd131059177cbb8a4b0",
+      "content": "eb84b360bb4430ef2419eca035e78f9af69f6c4e",
       "infra": "7e77effbee90f10e271e0259c16d8f153c0a79e0"
     },
     "flyte": {
-      "flyte-sdk": "2.17.0",
+      "flyte-sdk": "2.17.2",
       "backend": "v2.0.59",
       "examples": "be673c09071ead949686fbeef1c2175fee4eb032",
-      "content": "11614c6a07b79aae6db6dbd131059177cbb8a4b0",
+      "content": "eb84b360bb4430ef2419eca035e78f9af69f6c4e",
       "infra": "7e77effbee90f10e271e0259c16d8f153c0a79e0"
     }
   }

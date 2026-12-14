@@ -2,7 +2,7 @@
 title: NodePressureEvictionError
 description: "This error is raised when the underlying task execution fails because its pod was evicted from a node that ran low on memory or disk while the task was using more of that resource than it requested."
 icon: exclamation-triangle
-version: 2.17.0
+version: 2.17.2
 variants: +flyte +union
 layout: py_api
 ---

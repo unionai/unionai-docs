@@ -2,7 +2,7 @@
 title: NoCapacityError
 description: "No candidate cluster reserved the requested capacity, or the task missed the reservation."
 icon: exclamation-triangle
-version: 2.17.0
+version: 2.17.2
 variants: +flyte +union
 layout: py_api
 ---

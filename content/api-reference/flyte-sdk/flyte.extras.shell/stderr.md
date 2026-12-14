@@ -2,7 +2,7 @@
 title: Stderr
 description: "Capture the task's stderr as a typed output."
 icon: braces
-version: 2.17.0
+version: 2.17.2
 variants: +flyte +union
 layout: py_api
 ---

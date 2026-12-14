@@ -2,7 +2,7 @@
 title: PodSet
 description: "`count` pods of a single shape: what a capacity provider is asked to make room for."
 icon: braces
-version: 2.17.0
+version: 2.17.2
 variants: +flyte +union
 layout: py_api
 ---

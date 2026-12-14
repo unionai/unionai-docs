@@ -2,7 +2,7 @@
 title: AutoPlaceEnvironment
 description: "A task environment whose tasks find their own capacity across clusters before they run."
 icon: braces
-version: 2.17.0
+version: 2.17.2
 variants: +flyte +union
 layout: py_api
 ---
