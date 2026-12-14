@@ -103,4 +103,4 @@ flyte run drug_molecule_screening.py pipeline \
   --target_profile '{"mw": [150, 200], "logp": [-0.5, 1.0], "hbd": [0, 1], "hba": [0, 3], "tpsa": [20, 45]}'
 ```
 
-Open the run URL and follow the report panel for funnel charts, property distributions, top-candidate spotlights, and the agent's final screening summary. A successful rescreen demo shows two rounds of `screen_candidates` and `generate_report` in the action tree.
+Open the run URL and follow the report panel for funnel charts, property distributions, top-candidate spotlights, and the agent's final screening summary. If the agent runs round 2, the rescreen demo shows two rounds of `screen_candidates` and `generate_report` in the action tree.
