@@ -143,7 +143,7 @@ cp ./model.pt "$FLYTE_OUTPUT_MODEL"
 | `$FLYTE_OUTPUT_MODEL` | nothing, or another name | `ValueError` when the task is defined |
 | nothing | `{"model": File}` | The task fails when the job finishes, even on exit 0 |
 
-The definition-time check only sees `$NAME` and `${NAME}` expansions in the script. A mention in a comment does not count, and a variable name built at run time is not checked.
+The definition-time check looks for `$NAME` and `${NAME}` anywhere in the script text, comments included: a comment such as `# writes $FLYTE_OUTPUT_MODEL` counts as a reference. A mention without the `$`, such as `FLYTE_OUTPUT_<NAME>`, does not count, and a variable name built at run time is not checked.
 
 When the job succeeds, the connector checks that every destination exists and records it as the declared `File` or `Dir`.
 

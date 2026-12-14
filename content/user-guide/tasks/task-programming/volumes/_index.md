@@ -124,6 +124,18 @@ env = flyte.TaskEnvironment(
 > one; on a Self-Managed cluster an administrator
 > [enables it](../../../../deployment/selfmanaged/configuration/volumes).
 
+> [!WARNING] Volumes created before `flyteplugins-union` 0.18.0
+> A volume keeps its file-system metadata in an embedded Badger store, and since
+> 0.18.0 that is the only store `flyteplugins-union` supports. A volume created
+> on the older SQLite or Redis store can't be mounted, forked or explored with
+> 0.18.0 or later; the error says its metadata store is no longer supported.
+> To keep its data, mount it with a plugin version older than 0.18.0, copy the
+> files into a new volume, and use the new volume from then on.
+>
+> `metadata_store_type` accepts only `"badger"`, so
+> `Volume.migrate_metadata_store_type()` can't move a volume off SQLite or
+> Redis.
+
 ### Volumes in apps
 
 An [app](../../../apps/_index) mounts Volumes with the same pod template as a
@@ -175,6 +187,9 @@ to get your hands on a volume is the first one: it needs no cluster.
 - Artifact publication: `Volume.new(artifact=...)`, `fork(artifact=...)`, and
   `publish_artifact=` / `artifact_version=` on `commit()` and `finalize()` -
   see [Tracking versions as artifacts](./versions#tracking-versions-as-artifacts).
+- Copying and promotion: `flyteplugins.union.io.Volume.clone()` with `since=`,
+  `artifact=`, and `publish_artifact=` - see
+  [Copy a volume to another bucket](./versions#copy-a-volume-to-another-bucket).
 - Reporting: `vol.report = True` or `$UNION_VOLUME_REPORT` - see
   [Debugging a mount](./performance#debugging-a-mount).
 - Caching: `allow_volumes(cache_size=...)` and

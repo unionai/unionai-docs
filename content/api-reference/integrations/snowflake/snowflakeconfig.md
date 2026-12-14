@@ -2,7 +2,7 @@
 title: SnowflakeConfig
 description: "Configure a Snowflake Task using a `SnowflakeConfig` object."
 icon: braces
-version: 2.15.0
+version: 2.17.2
 variants: +flyte +union
 layout: py_api
 ---

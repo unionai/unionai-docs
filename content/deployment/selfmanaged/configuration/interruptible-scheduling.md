@@ -12,13 +12,17 @@ Interruptible tasks are allowed to run on spot (also called preemptible) instanc
 providers offer at a lower price but can be reclaimed at any time. A task left non-interruptible should
 stay on on-demand instances so that it is not evicted while it runs.
 
-On a Self-Managed cluster, Union has no way to tell which of your nodes are spot and which are
-on-demand unless you configure it. If you skip this configuration, the `interruptible` setting has no
-effect on placement. Both kinds of task can land on either kind of node, and a non-interruptible task
-may be evicted when a spot node is reclaimed.
+On a Self-Managed cluster, Union tells your spot nodes from your on-demand nodes only through the
+configuration on this page. On AWS, GCP and other providers, the data plane chart leaves it unset, so
+until you configure it the `interruptible` setting has no effect on placement. Both kinds of task can
+land on either kind of node, and a non-interruptible task may be evicted when a spot node is reclaimed.
 
-To make the `interruptible` setting take effect, tell Union how to recognize your spot and on-demand
-nodes using the keys described below. For how to mark a task or task environment as interruptible in
+On Azure, both install paths already set it: the chart's `values.azure.yaml` and the agent you install from the Union.ai UI. They set the node
+affinity keys shown under [Azure (AKS)](#azure-aks), and a toleration for the
+`kubernetes.azure.com/scalesetpriority=spot:NoSchedule` taint.
+
+Elsewhere, to make the `interruptible` setting take effect, tell Union how to recognize your spot and
+on-demand nodes using the keys described below. For how to mark a task or task environment as interruptible in
 your workflow code, see [Interruptible tasks](../../../user-guide/tasks/task-configuration/interruptible-tasks-and-queues)
 in the user guide.
 

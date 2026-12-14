@@ -86,5 +86,12 @@ An active learning loop where a surrogate model proposes molecules, a quantum ch
 
 ## Related
 
-- [Reinforcement learning](../reinforcement-learning/_index): RL for LLMs, agents, robots, and games, including durable agentic RL with SkyRL and Harbor.
+{{< variant union >}}
+{{< markdown >}}
+
+- [Reinforcement learning](../reinforcement-learning/_index): RL for LLMs, agents, robots, and games, including agentic RL with SkyRL and Sandbox VMs.
+
+{{< /markdown >}}
+{{< /variant >}}
+
 - [Speculative decoding models](../speculative-decoding/_index): train and serve draft models that make an LLM generate faster.

@@ -89,7 +89,7 @@ Handle failures and avoid redundant work.
 - **Retries and timeouts**: Configure automatic retries and execution time limits
   → [Retries and timeouts](../../tasks/task-configuration/retries-and-timeouts)
 
-- **Caching**: Add `cache="auto"` to any task and Flyte stores its outputs keyed on task name and inputs. Same inputs means instant results with no recomputation. This speeds up your development loop: skip re-downloading data, avoid replaying earlier steps in agentic chains, or bypass any expensive computation while you iterate.
+- **Caching**: Add `cache="auto"` to any task and Flyte stores its outputs keyed on task name, inputs and a hash of the task's source code. Same inputs and unchanged code means instant results with no recomputation; editing the function body invalidates the cache. This speeds up your development loop: skip re-downloading data, avoid replaying earlier steps in agentic chains, or bypass any expensive computation while you iterate.
   → [Caching](../../tasks/task-configuration/caching)
 
   ```python

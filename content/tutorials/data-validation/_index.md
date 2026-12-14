@@ -10,8 +10,10 @@ sidebar_expanded: true
 # Data validation
 
 Tutorials that validate training data with [pandera](https://pandera.readthedocs.io) and measure what it costs.
-Each one is a benchmark you can run on your own cluster, and each pairs a validated mode with an unvalidated one
-on the same data, so the difference between them is the thing being measured.
+Each one is a benchmark you can run on your own cluster. The per-batch overhead and cost-of-not-validating
+benchmarks pair a validated mode with an unvalidated one under the same seeds and the same corruption schedule, so
+the difference between them is the thing being measured. The whole-dataset benchmark times validation alone, across
+dataset sizes and chunk sizes.
 
 To run one, clone [unionai-examples](https://github.com/unionai/unionai-examples) and run its `main.py` from the
 tutorial's directory under `v2/tutorials/`. A cluster run connects to the cluster in your

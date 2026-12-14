@@ -52,6 +52,10 @@ A typical feature page follows this order. Omit sections that don't apply.
 - **Headings** are sentence case and name the content: `## Configure retries`, not
   `## Retries: what you need to know`. Use imperative verbs for task sections ("Deploy the app")
   and nouns for reference sections ("Event fields").
+- **Page titles fit the left nav.** The sidebar shows the frontmatter `title` as written, with
+  no shorter label. Aim for about 35 characters or fewer, but let the rendered nav decide: if the
+  title wraps there, shorten it. Drop words the parent section already says: under
+  "Reinforcement learning", a title doesn't need "RL".
 - **One topic per page.** If a page covers two features a reader would look for separately,
   split it.
 - **Prefer lists and tables** for steps, options, and comparisons. Use prose to explain how
@@ -86,8 +90,9 @@ A typical feature page follows this order. Omit sections that don't apply.
   package, CLI, or module, in code. Write third-party names as their owners do: GitHub,
   Kubernetes (not "k8s"), Hugging Face. Say "data plane", never "compute plane".
 - **Deployment models** are proper nouns, capitalized wherever they appear, including in
-  sentence-case headings: **Union-Managed** (Union.ai runs the data plane in your cloud account)
-  and **Self-Managed** (you run it). On the first mention on a landing or overview page, write
+  sentence-case headings: **Union-Managed** (Union.ai runs the data plane in your cloud account),
+  **Self-Managed** (you run it), and **Self-Hosted Base** (you run all of Union.ai in your own
+  Kubernetes cluster). On the first mention on a landing or overview page, write
   "Union-Managed (formerly BYOC)"; elsewhere, don't use "BYOC". A lowercase adjective in
   ordinary use stays lowercase: "a self-managed Kubernetes cluster". Use "Union-Managed" only for
   the deployment model; for anything else Union.ai runs, say what it does ("secrets that

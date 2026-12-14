@@ -44,17 +44,19 @@ Parameter(
 )
 ```
 
-This configuration:
+This configuration tells {{< key product_name >}} to:
 
-1. **Finds the latest run** of `report_batch_pipeline` in the `driver` environment
-2. **Downloads the output** to local storage (`download=True`)
-3. **Sets an environment variable** with the path (`REPORTS_PATH`)
+1. **Find the latest successful run** of `report_batch_pipeline` in the `driver` environment when you deploy the app
+2. **Download the output** to local storage (`download=True`)
+3. **Set an environment variable** with the path (`REPORTS_PATH`)
 
-The app can then scan this directory for all generated reports.
+A `RunOutput` resolves to a single value: a string, a `File`, or a `Dir`.
+That's why `report_batch_pipeline` returns one `Dir` holding a subdirectory per report,
+rather than a list of directories.
 
 ## The Streamlit application
 
-The app loads and displays all generated reports from the batch pipeline:
+The app walks the directory at `REPORTS_PATH` and loads every subdirectory that contains a `report.md`:
 
 {{< code file="/unionai-examples/v2/user-guide/advanced-project/app.py" lang="python" fragment="load-reports" >}}
 
@@ -89,10 +91,11 @@ uv run serve.py
 
 The deployment process:
 
-1. Builds a container image with the app code
-2. Deploys the app to {{< key product_name >}}
-3. Connects to the latest pipeline output
-4. Returns the app URL
+1. Builds the container image from the `Image` spec: a Debian base with Python 3.12, the `flyte` package, and Streamlit, but no app code
+2. Packages the app code (`app.py`, listed in `include`) into a separate code bundle and uploads it
+3. Resolves `RunOutput` to the output of the latest successful pipeline run
+4. Deploys the app to {{< key product_name >}}
+5. Returns the app URL
 
 ## Workflow: Generate then view
 
@@ -104,7 +107,7 @@ The typical workflow is:
    uv run generate.py
    ```
 
-2. **Deploy or refresh the app** to view results:
+2. **Deploy the app**, or deploy it again if it's already running, to view results:
 
    ```bash
    uv run serve.py
@@ -112,13 +115,14 @@ The typical workflow is:
 
 3. **Access the app** at the provided URL and browse all generated reports
 
-The app automatically picks up the latest pipeline run, so you can generate
-new batches and always see the most recent results.
+Each deployment picks up the latest successful pipeline run, so after you generate a new
+batch, deploy the app again to see the most recent results.
 
-## Automatic updates with RunOutput
+## Pick up new runs with RunOutput
 
-The `RunOutput` connection is evaluated at app startup. Each time the app
-restarts or redeploys, it fetches the latest batch pipeline output.
+`RunOutput` resolves when you deploy the app. The deployment stores the path of the
+latest successful batch pipeline output, and restarting the app reuses it. To pick up a
+newer run, deploy the app again.
 
 For real-time updates without redeployment, you could:
 
@@ -140,7 +144,8 @@ advanced-project/
 
 ## Running the complete example
 
-1. **Set up the secret**:
+1. **Choose mock or live mode**. As shipped, the example runs in mock mode, with canned LLM
+   responses. To call OpenAI instead, set `MOCK_MODE = False` in `generate.py` and create the secret:
 
    ```bash
    flyte create secret openai-api-key
@@ -159,7 +164,7 @@ advanced-project/
    uv run serve.py
    ```
 
-4. **Open the app URL** and view your generated report
+4. **Open the app URL** and pick a report from the sidebar to view it
 
 ## Summary
 

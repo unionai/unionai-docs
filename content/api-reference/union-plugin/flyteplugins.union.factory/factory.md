@@ -2,7 +2,7 @@
 title: Factory
 description: "A set of builds."
 icon: braces
-version: 0.26.2
+version: 0.26.3
 variants: -flyte +union
 layout: py_api
 ---

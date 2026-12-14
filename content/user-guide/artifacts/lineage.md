@@ -1,6 +1,6 @@
 ---
 title: Automatic lineage tracking
-description: Union records who produced each artifact version and which tasks, triggers, and apps depend on it, and shows the graph in the UI.
+description: Union records who produced each artifact version and which triggers and apps depend on it, and shows the graph in the UI.
 icon: diagram-3
 weight: 6
 variants: -flyte +union
@@ -8,7 +8,7 @@ variants: -flyte +union
 
 # Automatic lineage tracking
 
-Every artifact version carries its history with it. Union records who produced it and everything that depends on it, without any configuration on your part. The result is a graph you can walk in either direction: from a deployed model back to the run and dataset that produced it, or from a dataset forward to every model, trigger, and app that consumes it.
+Every artifact version carries its history with it. Union records who produced it and which triggers and apps depend on it, without any configuration on your part. The result is a graph you can walk in either direction: from a deployed model back to the run that produced it, or from a dataset forward to the triggers and apps that consume it.
 
 ## What gets recorded
 
@@ -29,7 +29,9 @@ Each artifact in the UI has a **Lineage** tab that draws this graph. The source 
 
 The neighboring tabs break out the same relationships as lists: **Versions** shows the full version history, **Triggers** and **Apps** list what depends on the artifact, and **Artifact card** renders the attached model or data card.
 
-Before deleting or reworking a dataset, you can see every model trained on it and every app serving those models. When a served model misbehaves, you can walk back to the training run and the exact dataset version it consumed.
+The graph doesn't draw the parent edges between artifact versions, such as the edge a [Volume](../tasks/task-programming/volumes/versions#versions-and-parents) records to its previous published version.
+
+Before deleting or reworking a dataset, you can see which triggers watch it and which apps pin its versions. When a served model misbehaves, you can walk back to the training run that produced it.
 
 You can query the same relationships in code:
 

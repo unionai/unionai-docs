@@ -32,7 +32,7 @@ The Flyte devbox is a lightweight cluster that runs on your machine with Docker.
 
 ## What you'll need
 
-- Python 3.10+ in a virtual environment
+- Python 3.11+ in a virtual environment
 - [Docker](https://docs.docker.com/get-docker/) installed and running
 - [kubectl](https://kubernetes.io/docs/tasks/tools/)
 
@@ -233,12 +233,14 @@ import flyte
 
 env = flyte.TaskEnvironment(
     name="gpu_env",
+    image=flyte.Image.from_debian_base().with_pip_packages("torch"),
     resources=flyte.Resources(gpu=1),
 )
 
 @env.task
 def gpu_task() -> bool:
-    return torch.cuda.is_available()  # returns True if CUDA (provided by a GPU) is available
+    import torch
+    return torch.cuda.is_available()  # True if CUDA (provided by a GPU) is available
 ```
 
 ## Using the Apple Silicon GPU

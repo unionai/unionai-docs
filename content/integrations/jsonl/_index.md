@@ -60,7 +60,7 @@ Opening a writer on a directory that already holds shards appends rather than ov
 
 {{< code file="/unionai-examples/v2/user-guide/task-programming/files-and-directories/jsonl.py" fragment="append-dir" lang="python" >}}
 
-Reading iterates across all shards transparently, prefetching the next shard in the background to overlap network I/O with processing:
+Reading iterates across all shards transparently:
 
 {{< code file="/unionai-examples/v2/user-guide/task-programming/files-and-directories/jsonl.py" fragment="read-jsonl-dir" lang="python" >}}
 
@@ -95,7 +95,7 @@ async with out.writer(flush_bytes=8 << 20) as writer:
 
 ### Prefetch
 
-Reading a `JsonlDir` prefetches the next shard in the background so network I/O overlaps with processing. It is on by default. `queue_size` bounds the read-ahead buffer at 8192 records, and `prefetch=False` switches it off:
+Reading a `JsonlDir` reads every shard after the first in a background task that runs ahead of your loop, buffering up to `queue_size` records. Each shard's read starts only after you have consumed every record of the shard before it, and the first shard has no read-ahead. Prefetch is on by default. `queue_size` defaults to 8192 records, and `prefetch=False` switches it off:
 
 {{< code file="/unionai-examples/v2/user-guide/task-programming/files-and-directories/jsonl.py" fragment="prefetch" lang="python" >}}
 

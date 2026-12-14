@@ -55,10 +55,9 @@ There are two common approaches to batch inference: sending requests to a **host
 |---|---|---|
 | **Architecture** | Separate inference server (e.g. Triton, vLLM server, TGI) accessed over the network | Model loaded directly in the task process, inference via `DynamicBatcher` |
 | **Data transfer** | Every request serialized over the network; large payloads add latency | Zero-copy: data stays in-process, no serialization overhead |
-| **Backpressure** | Hard to implement; push-based architecture can overwhelm the server or drop requests | Two levels: `DynamicBatcher` queue blocks producers when full, and Flyte's task scheduling automatically queues new inference tasks when replicas are busy; backpressure propagates end-to-end without any extra code |
+| **Backpressure** | Hard to implement; push-based architecture can overwhelm the server or drop requests | Two levels: `DynamicBatcher` queue blocks producers when full, and the work reaching the replicas that hold the model is limited too: with reusable containers (Union only), task scheduling queues new inference tasks when every replica is busy; with an app environment, the driver caps in-flight requests with `flyte.map.aio(..., concurrency=N)` |
 | **Utilization** | Servers are often over-provisioned to maintain availability, leading to low average utilization | Batcher continuously fills the GPU with work from concurrent producers |
-| **Multi-model** | Each model needs its own serving deployment, load balancer, and scaling config | Multiple models can time-share the same GPU: when one model finishes, the next is loaded automatically via reusable containers, no container orchestration required |
-| **Scaling** | Requires separate infrastructure for the serving layer (load balancers, autoscalers, health checks) | Scales with Flyte: replicas auto-scale based on demand |
+| **Scaling** | Requires separate infrastructure for the serving layer (load balancers, autoscalers, health checks) | Scales with Flyte: the replicas that hold the model and batcher (app replicas, or reusable-container replicas on Union) auto-scale between a minimum and maximum count based on demand |
 | **Cost** | Pay for always-on serving infrastructure even during low-traffic periods | Pay only for the duration of the batch job |
 | **Fault tolerance** | Need retries, circuit breakers, and timeout handling for network failures | Failures are local; Flyte handles retries and recovery at the task level |
 | **Best for** | Real-time / low-latency serving with unpredictable request patterns | Large-scale batch processing with known datasets |
@@ -339,7 +338,7 @@ driver_env = flyte.TaskEnvironment(
 )
 ```
 
-With `replicas=(0, 2)` and a concurrency target of `10`, the app scales between 0 and 2 GPU replicas and aims for ~10 concurrent in-flight requests per replica, so up to ~20 requests can be served in parallel.
+With `replicas=(0, 2)` and a concurrency target of `10`, the app scales between 0 and 2 GPU replicas. The autoscaler targets 70% of that value, about 7 in-flight requests per replica, so about 14 across both replicas.
 
 #### 4. Define a driver task that calls the app
 
@@ -401,7 +400,7 @@ async def main(
 ```
 
 > [!IMPORTANT]
-> Match `max_concurrency` to the app's scaling configuration. In this example, the app autoscales up to 2 replicas with a concurrency target of 10, so ~20 requests can be in flight at once. Setting `max_concurrency=10` keeps the driver from queueing requests far beyond what the app can absorb, which would otherwise stack up behind the batcher's `max_queue_size`, exhaust HTTP timeouts, and waste retry budget.
+> Match `max_concurrency` to the app's scaling configuration. In this example, the app autoscales up to 2 replicas with a concurrency target of 10, which the autoscaler treats as about 7 in-flight requests per replica, so about 14 across both replicas. Setting `max_concurrency=10` keeps the driver from queueing requests far beyond what the app can absorb, which would otherwise stack up behind the batcher's `max_queue_size`, exhaust HTTP timeouts, and waste retry budget.
 
 {{< /markdown >}}
 {{< /variant >}}
@@ -460,7 +459,7 @@ from flyte.extras import TokenBatcher
 
 image = (
     flyte.Image.from_debian_base()
-    .with_pip_packages("vllm", "hf-transfer", "unionai-reuse")
+    .with_pip_packages("vllm", "hf-transfer", "unionai-reuse>=0.2.0")
     .with_env_vars({"HF_HUB_ENABLE_HF_TRANSFER": "1"})
 )
 

@@ -16,7 +16,7 @@ Run [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) agents o
 pip install flyteplugins-agents-openai
 ```
 
-Requires Python 3.10 or later.
+Requires Python 3.11 or later.
 
 ## Quick start
 
@@ -135,7 +135,7 @@ See [How it works](./how-it-works) for the full memory model.
 | `model` | `str` | `"gpt-4.1"` | Model name, when `agent` is not given |
 | `instructions` | `str \| None` | `None` | System instructions, when `agent` is not given |
 | `name` | `str` | `"flyte-agent"` | Agent name, when `agent` is not given |
-| `max_turns` | `int` | `10` | Maximum model-to-tool turns before the SDK raises |
+| `max_turns` | `int` | `10` | Maximum model calls before the SDK raises `MaxTurnsExceeded` |
 | `durable` | `bool` | `True` | Record and replay each model turn |
 | `observability` | `bool` | `True` | Render the timeline into the task report |
 | `run_config` | `RunConfig \| None` | `None` | Custom run configuration. Its `model_provider` is wrapped unless `durable=False` |
@@ -146,7 +146,7 @@ Returns the agent's final output as a string. Use `run_agent_sync` with the same
 ## Notes
 
 - Streamed runs via `Runner.run_streamed` are not memoized per turn in this version. Tool calls remain durable.
-- `max_turns` counts model-to-tool turns, not model calls. To bound the whole run in wall-clock terms, set `timeout=` on the enclosing task.
+- `max_turns` counts model calls: each call to the model is one turn, whether or not it requests a tool. To bound the whole run in wall-clock terms, set `timeout=` on the enclosing task.
 
 ## Examples
 

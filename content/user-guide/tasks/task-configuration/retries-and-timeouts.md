@@ -67,15 +67,10 @@ In short:
 {{< variant flyte >}}
 {{< markdown >}}
 > [!NOTE]
-> The open-source Flyte backend doesn't enforce `max_queued_time`. It accepts the setting, but an attempt
-> can wait to run for any length of time. Everything this page says about `max_queued_time` applies only on a Union backend.
-{{< /markdown >}}
-{{< /variant >}}
-{{< variant union >}}
-{{< markdown >}}
-> [!NOTE]
-> `max_queued_time` is enforced only on Union deployments whose control plane records when each attempt was queued.
-> On a deployment with an older control plane, the bound isn't applied.
+> Open-source Flyte enforces `max_queued_time` from v2.0.59. Earlier releases accept the setting, but an
+> attempt can wait to run for any length of time. On the open-source backend, the bound stops once the attempt
+> reaches Initializing, so it covers only Queued and Waiting for resources. The open-source backend reports a queued
+> timeout as the base `flyte.errors.TaskTimeoutError`, not as `flyte.errors.MaxQueuedTimeExceededError` (see below).
 {{< /markdown >}}
 {{< /variant >}}
 
@@ -128,18 +123,86 @@ Finally, configure Flyte and run:
 
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/retries-and-timeouts/retries.py" fragment="run" lang="python" >}}
 
-### System retries
+### User and system failures
 
-`retries=N` covers failures of *your task*: exceptions, non-zero exits, timeouts you've configured.
-Failures caused by the underlying infrastructure (a node disappearing, ephemeral storage running out, a spot instance getting preempted, and so on) are handled separately. The platform retries these on its own and they do not consume your `retries=N` budget. They **do**, however, count against the `deadline` (see below), because the deadline is an absolute bound on total wall-clock regardless of who triggered the retry.
+A failed attempt is either a user failure or a system failure. Each kind has its own retry limit.
+
+| | User failure | System failure |
+| --- | --- | --- |
+| **Causes** | An exception in your code, a non-zero exit, a `max_runtime` or `max_queued_time` timeout, or a task that didn't fit its resources. | A failure of the underlying infrastructure: a lost node, a preempted spot instance, an infrastructure error. |
+| **Retry limit** | `retries`, which defaults to 0. | Set by the platform. The platform retries system failures even when the task sets no `retries`. |
+| **Delay between retries** | The `flyte.Backoff` of the retry strategy. No delay by default. | Set by the platform. |
+
+A task didn't fit its resources when one of these happens:
+
+- It is killed for running out of memory.
+- It is evicted for writing more to local disk than the `disk` value of its `flyte.Resources` allows.
+- It is evicted from a node that ran low on a resource the task was using more of than it requested.
+
+These are user failures, so they use the task's `retries`. An automatic retry runs the task again with the same resources and usually fails the same way. To run the task again with more memory or disk, catch the error in the parent task and call the task with `override`. See [Catching and recovering from errors](../task-programming/error-handling#catching-and-recovering-from-errors).
+
+{{< variant union >}}
+{{< markdown >}}
+A system failure doesn't use one of the task's `retries`, and a user failure doesn't use a system retry. Every retry of either kind starts a new attempt. With `retries=3` and the default limit of 4 system retries, a task can run up to 8 attempts: the 1st one, 3 user retries, and 4 system retries.
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+The open-source Flyte backend retries a system failure within the same attempt, so it doesn't use one of the task's `retries`.
+{{< /markdown >}}
+{{< /variant >}}
+
+Both kinds of retry count against the `deadline` (see below), because the deadline bounds the total wall-clock time of the action.
 
 > [!NOTE]
 > Retries run the task from the beginning, so your task logic should be idempotent.
 > Avoid relying on local state from a previous attempt, and make any external side effects safe to repeat.
 
-The platform does eventually give up, but only after many retries: a persistent infrastructure problem can churn for a while before the run is terminated. If you spot a task repeatedly failing on the same infrastructure error, abort it manually rather than waiting for the system to give up on its own. You don't configure the system retry budget from Python; it's a platform-level concern.
+### Limit system retries
+
+{{< variant union >}}
+{{< markdown >}}
+By default, the platform gives up after 5 attempts that end in a system failure. It waits 2, 4, 8, and 16 seconds before the 4 system retries. A persistent infrastructure problem fails the action after those 30 seconds of backoff plus the time each attempt takes to fail. That time can be minutes: a lost node, for example, is detected only after its heartbeats stop.
+
+To allow fewer system retries for a task, set `on_system_error` on its `flyte.RetryStrategy`. Use it for a task whose attempts are expensive to repeat, for example one that holds GPUs for hours:
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+By default, the open-source Flyte backend allows 3 system failures per attempt, and a 4th fails the task. The limit is the backend's `maxSystemFailures` setting. The example below sets `on_system_error`, which lowers the limit for one task on Union. The open-source backend accepts the setting and doesn't apply it:
+{{< /markdown >}}
+{{< /variant >}}
+
+{{< code file="/unionai-examples/v2/user-guide/task-configuration/retries-and-timeouts/retries.py" fragment="system-retries" lang="python" >}}
+
+`on_system_error` requires `flyte` 2.17.0 or later.
+
+{{< variant union >}}
+{{< markdown >}}
+`on_system_error` only lowers the limit. A value above the platform's limit of 4 system retries has no effect.
+
+To set the delay before each system retry as well, pass a `flyte.RetryStrategy` with a `flyte.Backoff`. It replaces the platform's delays for this task:
+{{< /markdown >}}
+{{< code file="/unionai-examples/v2/user-guide/task-configuration/retries-and-timeouts/retries.py" fragment="system-retries-backoff" lang="python" >}}
+{{< markdown >}}
+`on_system_error=0` turns system retries off. Together with `count=0`, the task runs 1 attempt, whatever the failure:
+{{< /markdown >}}
+{{< code file="/unionai-examples/v2/user-guide/task-configuration/retries-and-timeouts/retries.py" fragment="no-system-retries" lang="python" >}}
+{{< /variant >}}
+
+{{< variant union >}}
+{{< markdown >}}
+An [interruptible](./interruptible-tasks-and-queues) task runs its final attempt on on-demand compute. An attempt is final when the task has neither a user retry nor a system retry left. A task with `count=0` and `on_system_error=0` therefore never runs on spot compute. If an interruptible task fails after repeated preemptions without running on on-demand compute, it still had user retries left: with `retries=3` and no user failure, no attempt is final, and the 5th preemption fails the task.
+{{< /markdown >}}
+{{< /variant >}}
 
 For workloads on spot/preemptible compute, see also [Behavior on preemption](./interruptible-tasks-and-queues#behavior-on-preemption), which describes how preempted interruptible tasks are rescheduled.
+
+### Override retries for one call
+
+`override` sets the retries for a single call of a task. It replaces the task's whole retry strategy, so pass `count` and `on_system_error` together when the call needs both:
+
+{{< code file="/unionai-examples/v2/user-guide/task-configuration/retries-and-timeouts/retries.py" fragment="override-retries" lang="python" >}}
 
 ## Timeouts
 
@@ -176,21 +239,17 @@ stalling indefinitely. It is per-attempt and resets on each retry.
 {{< variant flyte >}}
 {{< markdown >}}
 > [!NOTE]
-> Only a Union backend enforces this bound. On the open-source Flyte backend, an attempt is never
-> failed for exceeding `max_queued_time`, so `MaxQueuedTimeExceededError` is not raised.
-{{< /markdown >}}
-{{< /variant >}}
-{{< variant union >}}
-{{< markdown >}}
-> [!NOTE]
-> On a Union deployment whose control plane is too old to record when an attempt was queued, this bound
-> isn't applied and `MaxQueuedTimeExceededError` is not raised.
+> Open-source Flyte enforces this bound from v2.0.59; earlier releases never fail an attempt for exceeding
+> `max_queued_time`. On the open-source backend, the bound stops once the attempt reaches Initializing. When the
+> bound fires on the open-source backend, the parent task receives the base
+> `flyte.errors.TaskTimeoutError`, not `flyte.errors.MaxQueuedTimeExceededError`, so a handler for
+> `MaxQueuedTimeExceededError` doesn't catch it.
 {{< /markdown >}}
 {{< /variant >}}
 
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/retries-and-timeouts/timeouts.py" fragment="max-queued-time" lang="python" >}}
 
-When the budget runs out, the parent task receives `flyte.errors.MaxQueuedTimeExceededError`. Catch it to try a
+On a Union backend, when the budget runs out, the parent task receives `flyte.errors.MaxQueuedTimeExceededError`. Catch it to try a
 different GPU type instead of failing the whole run; see
 [Falling back when GPU capacity isn't available](../task-programming/error-handling#falling-back-when-gpu-capacity-isnt-available).
 

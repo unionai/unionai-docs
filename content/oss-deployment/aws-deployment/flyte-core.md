@@ -192,6 +192,29 @@ configuration:
 Task pods run in `configuration.kubernetes.namespace`, which defaults to the release
 namespace. If you point it elsewhere, the service account must exist there.
 
+To run each project-domain in its own namespace, set
+`configuration.namespaceMapping` (chart v2.0.59 or later):
+
+- `template`: the namespace name, built from the placeholders `"{{ project }}"`,
+  `"{{ domain }}"`, and `"{{ org }}"`, for example `"{{ project }}-{{ domain }}"`. A run's root
+  action is created in the mapped namespace and its child actions follow it. The default,
+  `""`, runs everything in `configuration.kubernetes.namespace`. A run in a project-domain
+  whose name renders to an invalid namespace name is rejected.
+- `createNamespaces`: defaults to `true`, which creates a mapped namespace the first time a
+  run needs it. Set it to `false` if you provision namespaces yourself; runs mapped to a
+  namespace that doesn't exist then fail.
+
+A namespace Flyte creates is empty. Create the task service account, with its IAM
+binding, and any image pull secrets, quotas, and RBAC in each mapped namespace yourself.
+The Kubernetes secret manager can inject a secret as an environment variable only into pods
+in its own namespace. In a mapped namespace, a task that requests a secret as an environment
+variable (the `flyte.Secret` default) fails unless you mount it as a file
+(`mount="/etc/flyte/secrets"`), use another secret manager, or set
+`configuration.inline.webhook.embeddedSecretManagerConfig.envVarsFromValues: true`, which
+writes the secret's value into the pod spec.
+Don't change `template` while runs are active: their actions are looked up only in the
+namespace the current template renders and in `configuration.kubernetes.namespace`.
+
 ## 5. Expose Flyte with an ingress
 
 By default the chart only creates `ClusterIP` Services. To reach Flyte from outside
@@ -212,13 +235,14 @@ ingress:
     alb.ingress.kubernetes.io/healthcheck-path: /healthz
 ```
 
-That renders one `Ingress` named `flyte-http` carrying fifteen path prefixes (two
-more when `app` is enabled):
+That renders one `Ingress` named `flyte-http` carrying 16 path prefixes (two
+more when `app` is enabled). Charts before v2.0.54 don't route
+`.settings.SettingsService` and render 15:
 
 | Path prefix | Backend |
 |---|---|
 | `/v2` (`console.basePath`) | `flyte-console` |
-| `/flyteidl2.workflow.RunService`, `.task.TaskService`, `.trigger.TriggerService`, `.project.ProjectService`, `.auth.IdentityService` | `flyte-runs` |
+| `/flyteidl2.workflow.RunService`, `.task.TaskService`, `.trigger.TriggerService`, `.project.ProjectService`, `.auth.IdentityService`, `.settings.SettingsService` (v2.0.54 or later) | `flyte-runs` |
 | `/flyteidl2.actions.ActionsService` | `flyte-actions` |
 | `/flyteidl2.workflow.EventsProxyService` | `flyte-events` |
 | `/flyteidl2.cacheservice.v2.CacheService` | `flyte-cache` |
@@ -584,6 +608,45 @@ The `executor` additionally serves Prometheus metrics on
 `configuration.executor.metricsPort` (default `10254`), exposed as the `metrics` port
 on the `flyte-executor` Service.
 
+## Action events as Kubernetes Events
+
+To let systems outside Flyte (alerting, lineage, cost accounting) react to action
+lifecycle changes, set `configuration.executor.k8sEventMode`. The executor then also
+emits each selected action event as a Kubernetes Event (`events.k8s.io/v1`) on the
+action's `TaskAction` resource. Requires Flyte v2.0.58 or later.
+
+| `k8sEventMode` | Events emitted |
+|---|---|
+| `off` (default) | none |
+| `terminal` | terminal phases (succeeded, failed, aborted, timed out, recovered) and system retries |
+| `all` | every phase change |
+
+Any other value stops the executor at startup.
+
+Each Event carries the action's context as annotations:
+
+- Always: `flyte.org/project`, `flyte.org/domain`, `flyte.org/run-name`,
+  `flyte.org/action-name`, `flyte.org/attempt`, `flyte.org/phase`, `flyte.org/version`,
+  and `flyte.org/cluster`.
+- When the event carries error info: `flyte.org/error-kind` and `flyte.org/error-code`.
+- When the `TaskAction` has them: `flyte.org/parent-action-name`, `flyte.org/task-type`,
+  `flyte.org/group`, and `flyte.org/labels` (the run's user labels as a JSON object).
+
+Failures, timeouts, and system retries are `Warning` Events; the rest are `Normal`.
+
+The events stay in the cluster. To route them to Kafka, Loki, or a webhook, deploy a
+Kubernetes event exporter yourself, for example
+[kubernetes-event-exporter](https://github.com/resmoio/kubernetes-event-exporter).
+
+**Delivery.** Each Event is named `<TaskAction UID>.<attempt>.<phase>.<version>`, so
+one action event yields at most one Kubernetes Event, even when the executor
+reconciles the action again. Use that name (the Event's `metadata.name`) to deduplicate
+downstream when your exporter can deliver an Event more than once. The annotations
+don't carry the UID, and an action name isn't unique across runs. An
+Event the API server rejects as invalid or forbidden is logged by the executor and
+dropped. Kubernetes deletes Events after the API server's `--event-ttl` (one hour by
+default), so an exporter that is down longer than that misses them.
+
 ## Configuring passwords from Secrets
 
 When you set `configuration.database.postgres.password`, the chart writes it into a
@@ -623,10 +686,13 @@ On the recommended `authType: iam` path there is no storage secret to manage.
 
 ## Values differences from flyte-binary
 
-The two charts configure the same platform but organize their values differently. A
-`values.yaml` written for `flyte-core` fails loudly on `flyte-binary`, but one written
-for `flyte-binary` installs here and silently ignores every setting in the middle column
-below. The settings that move:
+The two charts configure the same platform but organize their values differently.
+Neither chart rejects the other's keys. A `values.yaml` written for `flyte-binary`
+installs here and silently ignores the middle-column settings below, except those under
+`configuration.inline`, which `flyte-core` passes through to every component. One
+written for `flyte-core` installs on `flyte-binary` and silently ignores its
+`components`, `configuration.runs`, `configuration.executor`, and other `flyte-core`-only
+keys. The settings that move:
 
 | Setting | `flyte-binary` | `flyte-core` |
 |---|---|---|
@@ -646,6 +712,10 @@ below. The settings that move:
 
 Everything else — the `configuration.database`, `configuration.storage`,
 `serviceAccount`, `console`, and `ingress` blocks, including `apiJwtIngress` and
-`wellknownIngress` — is shaped the same in both charts.
+`wellknownIngress` — is shaped the same in both charts, with these exceptions: only
+`flyte-core` has `console.enabled`, `console.autoscaling`, `console.podDisruptionBudget`,
+`console.service.annotations`, and `ingress.apiJwtIngress.keepHttpRoutes` (chart v2.0.54
+or later), and only `flyte-binary` has `serviceAccount.imagePullSecrets` and
+`console.service.nodePort`.
 
 Next: secure the deployment with [Authentication and SSO](../authentication).

@@ -2,7 +2,7 @@
 title: Other features
 description: Advanced patterns that do not fit the other pages in this section.
 icon: three-dots
-weight: 22
+weight: 27
 variants: +flyte +union
 ---
 
@@ -113,20 +113,13 @@ This is useful when the same task is called multiple times with different contex
 
 ## Invoking async functions from sync tasks
 
-When migrating from Flyte 1.x to 2.0, you may have legacy sync code that needs to call async functions. Use `nest_asyncio.apply()` to enable `asyncio.run()` within sync tasks.
+When migrating from Flyte 1.x to 2.0, you may have legacy sync code that needs to call async functions. A sync task's function runs in its own thread with no running event loop, so it can call `asyncio.run()` directly.
 
 ```python
 import asyncio
-import nest_asyncio
 import flyte
 
-env = flyte.TaskEnvironment(
-    "async_in_sync",
-    image=flyte.Image.from_debian_base().with_pip_packages("nest_asyncio"),
-)
-
-# Apply at module level
-nest_asyncio.apply()
+env = flyte.TaskEnvironment("async_in_sync")
 
 async def async_function() -> str:
     await asyncio.sleep(1)
@@ -134,15 +127,8 @@ async def async_function() -> str:
 
 @env.task
 def sync_task() -> str:
-    # Now you can use asyncio.run() in a sync task
     return asyncio.run(async_function())
 ```
-
-**Important**:
-
-- Call `nest_asyncio.apply()` at the module level before defining tasks
-- Add `nest_asyncio` to your image dependencies
-- This is particularly useful during migration when you have mixed sync/async code
 
 ## Async and sync task interoperability
 

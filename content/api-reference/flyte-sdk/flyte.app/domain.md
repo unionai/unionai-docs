@@ -2,7 +2,7 @@
 title: Domain
 description: "Subdomain to use for the domain."
 icon: braces
-version: 2.15.0
+version: 2.17.2
 variants: +flyte +union
 layout: py_api
 ---

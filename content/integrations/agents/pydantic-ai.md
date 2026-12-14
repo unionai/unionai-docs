@@ -8,7 +8,7 @@ variants: +flyte +union
 
 # Pydantic AI
 
-Run [Pydantic AI](https://ai.pydantic.dev/) agents on Flyte. Pydantic AI owns the loop through `Agent.run`. Flyte supplies the runtime: tools become durable child actions, model turns are recorded for replay, and the run renders into the task report.
+Run [Pydantic AI](https://ai.pydantic.dev/) agents on Flyte. Pydantic AI owns the loop through `Agent.run`. Flyte supplies the runtime: tools become durable child actions, and model turns are recorded for replay.
 
 ## Installation
 
@@ -16,7 +16,7 @@ Run [Pydantic AI](https://ai.pydantic.dev/) agents on Flyte. Pydantic AI owns th
 pip install flyteplugins-agents-pydantic-ai
 ```
 
-Requires Python 3.10 or later and `pydantic-ai` 2.x.
+Requires Python 3.11 or later and `pydantic-ai` 2.x.
 
 ## Quick start
 
@@ -60,7 +60,7 @@ Note the import path uses an underscore, `flyteplugins.agents.pydantic_ai`, whil
 
 Both paths are best-effort. If the model cannot be inferred or the agent exposes no accessible `Model`, a warning is logged and the run proceeds without per-turn durability rather than failing. Tool calls stay durable regardless.
 
-**Observability:** The run timeline renders into the task report.
+**Observability:** When the enclosing task has `report=True`, the task report gets a "Pydantic AI agent" heading on its **Agent** tab. Tool calls and model turns are not rendered into the report.
 
 ## Bring your own agent
 
@@ -105,7 +105,7 @@ An explicit `message_history=` in `**run_kwargs` takes precedence over loaded me
 | `agent` | `Any` | `None` | A pre-built Pydantic AI `Agent` with tools attached. Mutually exclusive with `tools` |
 | `name` | `str` | `"pydantic-ai-agent"` | Agent name, used for debugging and observability |
 | `durable` | `bool` | `True` | Record and replay each model turn. Applies on both paths |
-| `observability` | `bool` | `True` | Render the timeline into the task report |
+| `observability` | `bool` | `True` | Write a "Pydantic AI agent" heading to the task report's **Agent** tab (the task needs `report=True`) |
 | `memory_key` | `str \| None` | `None` | Stable user or thread ID for cross-run memory |
 | `**run_kwargs` | | | Forwarded to `agent.run`, including an explicit `message_history=` |
 

@@ -24,10 +24,11 @@ See the sub-pages for detailed guides:
 
 ## HTTP layout
 
-All MCP app environments expose the same HTTP endpoints:
+MCP app environments served over HTTP expose these endpoints, depending on `transport`:
 
 - `GET /health`: Liveness/readiness check (`{"status": "healthy"}`)
-- `POST {mcp_mount_path}/mcp` or `{mcp_mount_path}/sse`: MCP protocol endpoint (default: `/mcp` for generic, `/flyte-mcp` for Flyte)
+- `POST {mcp_mount_path}/mcp`: MCP protocol endpoint with `transport="streamable-http"` (default `mcp_mount_path`: `/mcp` for generic, `/flyte-mcp` for Flyte)
+- With `transport="sse"`: `GET {mcp_mount_path}/sse` opens the event stream, and clients send messages with `POST {mcp_mount_path}/messages/`
 
 ## Quickstart
 

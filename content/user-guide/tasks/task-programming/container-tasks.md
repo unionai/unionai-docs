@@ -20,7 +20,7 @@ A container task is a special type of Flyte task that executes arbitrary contain
 
 ## How data flows in and out
 
-The magic of container tasks lies in Flyte's **copilot sidecar system**. When you execute a container task, Flyte:
+The magic of container tasks lies in Flyte's **copilot sidecar system**. When you execute a container task (unless you set `data_loading=False`, see [ContainerTask parameters](#containertask-parameters)), Flyte:
 
 1. Launches your specified container alongside a copilot sidecar container
 2. Uses shared Kubernetes pod volumes to pass data between containers
@@ -76,7 +76,7 @@ async def say_hello(name: str = "flyte") -> str:
 
 ## Advanced: Passing files and directories
 
-Container tasks can accept `File` and `Dir` inputs. For these types, use path-based syntax (not template syntax) in your commands:
+Container tasks can accept `File` and `Dir` inputs. For these types, use path-based syntax (not template syntax) in your commands. In remote execution, path-based inputs need `data_loading=True` (the default):
 
 ```python
 from flyte.io import File
@@ -226,27 +226,31 @@ async def multi_lang_workflow(iterations: int) -> dict:
 - **command**: Command to execute in the container (list of strings)
 - **inputs**: Dictionary mapping input names to types
 - **outputs**: Dictionary mapping output names to types
-- **input_data_dir**: Directory where Flyte writes input data (default: `/var/inputs`)
-- **output_data_dir**: Directory where Flyte reads output data (default: `/var/outputs`)
+- **input_data_dir**: Directory where Flyte writes input data (default: `/var/inputs`). In remote execution, only when `data_loading` is `True`
+- **output_data_dir**: Directory where Flyte reads output data (default: `/var/outputs`). In remote execution, only when `data_loading` is `True`
 - **arguments**: Additional command arguments (list of strings)
 - **metadata_format**: Format for metadata serialization (`"JSON"`, `"YAML"`, or `"PROTO"`)
-- **local_logs**: Whether to print container logs during local execution (default: `True`)
+- **local_logs**: Whether to log the container's output at debug level after the container exits, during local execution (default: `True`). The Flyte logger defaults to the `WARNING` level, so these logs don't appear unless you lower the log level.
+- **data_loading**: Whether Flyte adds the copilot sidecar to move inputs and outputs (default: `True`). Set it to `False` for a container that reads its inputs from template arguments and writes its outputs itself to `{{.outputPrefix}}`. Flyte then adds no copilot containers to the pod and doesn't use `input_data_dir` or `output_data_dir`, so path-based `File` and `Dir` inputs aren't staged. Only affects remote execution. Requires `flyte` 2.13.3 or later.
 
 ### Supported input/output types
 
-Container tasks support all standard Flyte types:
+Container tasks support these types:
 
 - Primitives: `str`, `int`, `float`, `bool`
 - Temporal: `datetime.datetime`, `datetime.timedelta`
 - File system: `File`, `Dir`
-- Complex types: dataclasses, Pydantic models (serialized as JSON/YAML/PROTO)
+- Complex types: dataclasses and Pydantic models. In local execution, these don't work as outputs. Flyte passes the output file's text to the type's constructor as its only positional argument, which raises an error. The exception is a standard-library dataclass whose constructor accepts one positional argument: its first positional field holds the file's raw text.
+
+In remote execution, the copilot sidecar writes a dataclass or Pydantic input to its input file as MessagePack-encoded bytes.
+It fails on outputs of types other than those listed here, such as `list[int]` or `dict[str, int]`.
 
 ## Best practices
 
 1. **Use specific image tags**: Prefer `alpine:3.18` over `alpine:latest` for reproducibility
 2. **Keep containers focused**: Each container task should do one thing well
 3. **Handle errors gracefully**: Ensure your container commands exit with appropriate status codes
-4. **Test locally first**: Container tasks can run locally with Docker, making debugging easier
+4. **Test locally first**: Container tasks can run locally with Docker, making debugging easier. Dataclass and Pydantic outputs work only in remote execution
 5. **Consider image size**: Smaller images lead to faster task startup times
 6. **Document input/output contracts**: Clearly specify what data flows in and out
 
@@ -256,7 +260,7 @@ Container tasks require Docker to be installed and running on your local machine
 
 1. Pull the specified image (if not already available)
 2. Mount local directories for inputs and outputs
-3. Stream container logs to your console
+3. Log the container's output at debug level after it exits, if `local_logs` is `True`
 4. Extract outputs after container completion
 
 This makes it easy to develop and test container tasks before deploying to a remote cluster.

@@ -116,7 +116,7 @@ Because the run is reported to the control plane, `--tracked` needs an endpoint,
 
 Tracking reports the run's actions and attempts, their phases, and their inputs, outputs, reports and cache status. Logs are not reported: your task's output stays in the terminal where you launched the run.
 
-You can abort a tracked run from the console, but this cannot stop the process running on your machine. Per-organization limits apply to tracked runs: concurrent runs and actions, actions per run, and run creations per month.
+You can abort a tracked run from the console, but this cannot stop the process running on your machine. Tracked runs are unlimited by default. {{< key product_name >}} can set per-organization limits on concurrent runs, concurrent actions, and actions per run.
 
 Reporting is best-effort by design. If the control plane is slow or unreachable, the failure is logged and the local run continues to completion, so tracking never blocks or fails work that would otherwise have succeeded. To debug reporting itself, add `--tracked-strict`, which turns any reporting failure into a loud run failure:
 

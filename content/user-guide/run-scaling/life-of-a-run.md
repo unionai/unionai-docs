@@ -78,9 +78,9 @@ For more details on code packaging, see [Packaging](../tasks/task-deployment/pac
 
 Once the code bundle is created:
 
-1. **Request signed URL**: The SDK sends the bundle checksum and target path to the control plane.
-2. **Control plane obtains URL**: The control plane calls the data plane to obtain a signed URL for that checksum and path.
-3. **Direct upload**: The signed URL is returned to the SDK, which uploads the code bundle directly to the object store.
+1. **Select data plane**: The SDK asks the control plane where to request the upload URL. The control plane returns the data plane's endpoint.
+2. **Request signed URL**: The SDK sends the bundle checksum and target path to that data plane's `dataproxy` service, which returns a signed URL.
+3. **Direct upload**: The SDK uploads the code bundle directly to the object store using the signed URL.
 
 ## Phase 5: Run creation and queuing
 
@@ -122,25 +122,21 @@ sequenceDiagram
     Client->>Client: Analyze code & discover environments
     Client->>Client: Build images (if changed)
     Client->>Client: Bundle code
-    Client->>Control: Request signed URL (checksum, path)
-    Control->>Data: Get signed URL for bundle
-    Data-->>Control: Signed URL
-    Control-->>Client: Signed URL
+    Client->>Control: Select data plane for upload
+    Control-->>Client: Data plane endpoint
+    Client->>Data: Request signed URL (checksum, path)
+    Data-->>Client: Signed URL
     Client->>ObjStore: Upload code bundle (signed URL)
     Client->>Data: Upload inputs (dataproxy)
     Data->>ObjStore: Write inputs
     Client->>Control: CreateRun API (input URI)
     Control->>Data: Queue task (create action a0)
     Data->>Container: Start container
-    Container->>Data: Request code bundle
-    Data->>ObjStore: Read code bundle
-    ObjStore-->>Data: Code bundle
-    Data-->>Container: Code bundle
+    Container->>ObjStore: Download code bundle
+    ObjStore-->>Container: Code bundle
     Container->>Container: Inflate task
-    Container->>Data: Request inputs
-    Data->>ObjStore: Read inputs
-    ObjStore-->>Data: Inputs
-    Data-->>Container: Inputs
+    Container->>ObjStore: Download inputs
+    ObjStore-->>Container: Inputs
     Container->>Container: Execute task
 
     alt Invokes downstream tasks
@@ -151,9 +147,8 @@ sequenceDiagram
         Control-->>Container: Status updates
     end
 
-    Container->>Data: Upload outputs
-    Data->>ObjStore: Write outputs
-    Container->>Control: Complete
+    Container->>ObjStore: Upload outputs
+    Data->>Control: Report action complete
     Control-->>Client: Run complete
 ```
 
@@ -221,10 +216,10 @@ sequenceDiagram
     else No reusable containers
         Executor->>Replica: Create new container
         Replica->>Replica: Execute task
-        Replica->>Executor: Complete & terminate
+        Replica-->>Executor: Pod exits (Executor observes)
     end
 
-    Replica-->>Control: Return results
+    Executor->>Control: Report action complete
 ```
 
 ## State replication and visualization
@@ -235,12 +230,15 @@ sequenceDiagram
 2. **Eventual consistency**: The Run Service may be slightly behind the actual execution state.
 3. **Visualization**: Run Service paints the entire run onto the UI.
 
-### UI limitations
+{{< variant union >}}
+{{< markdown >}}
+### Action limits
 
-- **Current limit**: The UI is currently limited to displaying 200k actions per run. Past that
-  point the run continues to execute, but later actions are no longer tracked and the UI shows a
-  truncation notice.
-- **Future improvements**: This limit will be increased in future releases. Contact the Union team if you need higher limits.
+- **Action limit**: By default, a run is limited to 200,000 actions. Actions past that limit can fail with an error that names the limit.
+- **Tracking limit**: The UI tracks up to 200,000 actions per run. If your organization's limit is higher, actions past that point still run, but the UI doesn't show them.
+- **Higher limits**: Contact the Union.ai team to raise the limit for your organization.
+{{< /markdown >}}
+{{< /variant >}}
 
 ## Optimization opportunities
 
