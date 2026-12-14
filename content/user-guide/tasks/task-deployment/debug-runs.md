@@ -14,7 +14,8 @@ of guessing from logs alone.
 
 There are three ways to debug:
 
-- **From the UI**: open a debugging session for any action with a single click.
+- **From the UI**: relaunch a finished action in debug mode with **Debug action**, then open
+  VS Code on the new run.
 - **From the SDK or CLI**: launch a run in debug mode (`debug=True` / `--debug`) to start a
   browser-based VS Code session on the task pod and step through your code line-by-line.
 - **SSH into the task** (Beta): attach your local terminal or VS Code directly to a running task
@@ -22,12 +23,16 @@ There are three ways to debug:
 
 ## Debug from the UI
 
-Open the run in the UI and select the action you want to debug from the action list. In the action
-details view, click **Debug action** (the button in the top-right of the summary panel).
+Open the run in the UI and select the action you want to debug from the action list. Once the
+action has finished, click **Debug action** in the action details view (the button in the top-right
+of the summary panel). The button appears only for tasks that support debugging. It doesn't appear
+for traces, tasks in a reusable environment, `flyte.extras.ContainerTask` tasks, notebook tasks, or
+PyTorch plugin tasks.
 
-This opens an interactive debugging session for that action, where you can explore the action's
-state directly. Debugging is scoped to the individual action, so you can debug a single nested
-action without affecting the rest of the run.
+**Debug action** starts a new run of that action's task, with the same inputs, in debug mode, and
+takes you to it. When the new run's debugger is ready, click **Open VS Code** to connect. The
+session runs in the new run's pod, not in the original action, so you can debug a single nested
+action without affecting the original run.
 
 ## Debug from the SDK or CLI
 
@@ -38,7 +43,7 @@ especially valuable when a task behaves differently remotely than it does locall
 models, or environment often differ and reproducing the problem on your laptop is impractical.
 
 Unlike **[Debug from the UI](#debug-from-the-ui)**, which you open on an action after it has
-started, debug mode is requested at **launch time**, from your own code or from the CLI.
+finished, debug mode is requested at **launch time**, from your own code or from the CLI.
 
 ### From the SDK
 
