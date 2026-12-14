@@ -45,7 +45,7 @@ Each data plane cluster is configured with one or more object-store buckets in t
 
 The data plane enforces several layers of Kubernetes security to protect workloads and limit blast radius.
 
-**Workload identity federation** eliminates the need for static cloud credentials on data planes on AWS, GCP, and Azure with the documented setup. [Self-Managed data planes on other infrastructure](../../deployment/selfmanaged/infrastructure-recommendations/_index) can use object-storage access keys instead. See [IAM and workload identity](#iam-and-workload-identity) below for details.
+**Workload identity federation** means data planes on AWS, GCP, and Azure need no static cloud credentials. [Self-Managed data planes on other infrastructure](../../deployment/selfmanaged/infrastructure-recommendations/_index) can use object-storage access keys instead. See [IAM and workload identity](#iam-and-workload-identity) below for details.
 
 **Kubernetes RBAC** restricts what each service account can do within the cluster. Platform components have scoped permissions for their specific functions, and task pods run under service accounts with minimal privileges.
 
@@ -73,7 +73,7 @@ On AWS, GCP, and Azure, the data plane uses two cloud identities to separate pla
 
 In a Union-Managed deployment, Union.ai creates them, and their names depend on how the data plane was provisioned: ask Union.ai for the names of yours. In a Self-Managed deployment, they are the identities you create when you provision your cloud resources.
 
-On AWS, GCP, and Azure, with the documented setup, both identities use cloud-native workload identity federation: IRSA (IAM Roles for Service Accounts) on AWS, Workload Identity on GCP, and Azure Workload Identity on Azure. The Kubernetes service account annotations bind each pod to the appropriate IAM role automatically, and no static cloud credentials are created, stored, or rotated. [Self-Managed data planes on other infrastructure](../../deployment/selfmanaged/infrastructure-recommendations/_index) can use object-storage access keys instead, which platform services and task pods share.
+On AWS, GCP, and Azure, both identities use cloud-native workload identity federation: IRSA (IAM Roles for Service Accounts) on AWS, Workload Identity on GCP, and Azure Workload Identity on Azure. The Kubernetes service account annotations bind each pod to the appropriate IAM role automatically, and no static cloud credentials are created, stored, or rotated. [Self-Managed data planes on other infrastructure](../../deployment/selfmanaged/infrastructure-recommendations/_index) can use object-storage access keys instead, which platform services and task pods share.
 
 ## Apps & serving security
 
