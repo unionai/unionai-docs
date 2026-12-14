@@ -89,13 +89,13 @@ ray_env = flyte.TaskEnvironment(
 
 {{< variant flyte >}}
 {{< markdown >}}
-When `shutdown_after_job_finishes` is `False`, the backend ignores `ttl_seconds_after_finished` and uses the Ray plugin's backend configuration instead, which by default shuts the cluster down 3600 seconds after the job finishes.
+When `shutdown_after_job_finishes` is `False`, the backend ignores `ttl_seconds_after_finished` and uses the Ray plugin's backend configuration instead, which by default shuts the cluster down 3600 seconds after the job finishes. When it is `True` and `ttl_seconds_after_finished` is unset, the cluster is deleted as soon as the job finishes.
 {{< /markdown >}}
 {{< /variant >}}
 
 {{< variant union >}}
 {{< markdown >}}
-To control how long the cluster stays up after the job ends, set `shutdown_after_job_finishes=True` together with `ttl_seconds_after_finished`. If you leave either unset, when the cluster is deleted depends on how the Ray plugin is configured on your data plane. For a task with a [reuse policy](#reusable-ray-clusters), see that section instead.
+On Union.ai, the cluster is deleted when the task finishes, whatever you set for `shutdown_after_job_finishes` and `ttl_seconds_after_finished`. For a task with a [reuse policy](#reusable-ray-clusters), see that section instead.
 {{< /markdown >}}
 {{< /variant >}}
 
