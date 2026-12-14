@@ -85,7 +85,7 @@ kubectl get node <node> -o jsonpath='{.spec.taints[?(@.key=="union.ai/gpu-quaran
   kubectl annotate node <node> union.ai/gpu-quarantine-release="<your name or ticket>"
   ```
 
-  The operator clears the condition, removes the taint, and makes the node schedulable again if quarantine cordoned it. If the GPU faults again, the node is quarantined again.
+  The operator clears the condition, removes the taint, and, if quarantine cordoned the node, lets new work land on it again. If the GPU faults again, the node is quarantined again.
 
 - **The taint is there and the GPU isn't fixed.** Drain the node and replace it, for example with `kubectl delete node <node>` under Karpenter, or by terminating the instance in its node group.
 
