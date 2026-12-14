@@ -92,19 +92,19 @@ Once deployed, point your external system at the `/trigger` URL with an HTTP `PO
 {{< /variant >}}
 
 > [!NOTE]
-> When the webhook app submits runs on behalf of incoming requests, it needs valid {{< key product_name >}} credentials. The example above doesn't set this up.
+> When the webhook app submits runs on behalf of incoming requests, it needs valid {{< key product_name >}} credentials.
 >
 > {{< variant union >}}
 > {{< markdown >}}
 >
-> Add passthrough auth (a `FastAPIPassthroughAuthMiddleware` and `flyte.init_passthrough`) so the run is submitted with the caller's identity. See [FastAPI apps](../../apps/native-app-integrations/fastapi-app).
+> {{< key product_name >}} gives the app's pod its own credentials, so the example submits each run as the app, not as the caller. To submit runs with the caller's identity, add passthrough auth (a `FastAPIPassthroughAuthMiddleware` and `flyte.init_passthrough`). See [Flyte webhook](../../apps/native-app-integrations/flyte-webhook#authentication).
 >
 > {{< /markdown >}}
 > {{< /variant >}}
 > {{< variant flyte >}}
 > {{< markdown >}}
 >
-> Passthrough auth (a `FastAPIPassthroughAuthMiddleware` and `flyte.init_passthrough`) submits the run with the caller's identity, but the middleware answers `401` to any request with neither an `Authorization` nor a `Cookie` header. If you add it, callers must send a token your backend accepts. See [FastAPI apps](../../apps/native-app-integrations/fastapi-app).
+> Passthrough auth (a `FastAPIPassthroughAuthMiddleware` and `flyte.init_passthrough`) submits the run with the caller's identity, but the middleware answers `401` to any request with neither an `Authorization` nor a `Cookie` header. If you add it, callers must send a token your backend accepts. See [Flyte webhook](../../apps/native-app-integrations/flyte-webhook#authentication).
 >
 > {{< /markdown >}}
 > {{< /variant >}}
