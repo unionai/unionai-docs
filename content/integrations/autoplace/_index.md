@@ -20,7 +20,7 @@ Install the `flyteplugins-autoplace` package, version 2.16.0 or later, in the im
 
 In every candidate cluster:
 
-- **A flex-start node pool with queued provisioning** for the accelerator the task requests. Create the pool before the first request arrives.
+- **A flex-start node pool with queued provisioning** for the accelerator the task requests, with a minimum of 0 nodes and the location policy `ANY`. Create the pool yourself before the first request arrives, rather than leaving it to node auto-provisioning.
 - **A queue that routes to exactly that cluster, in the same cluster pool as the parent task.** The probe and the placed task are sent to the same queue, so they must land in the same cluster. A cluster in another pool can't read the parent's inputs and code bundle; see [Cluster pools](../../user-guide/clusters-and-queues/cluster-pools). Every registered cluster has a queue with the same name that routes only to it; see [The co-named queue](../../user-guide/clusters-and-queues/clusters#the-co-named-queue).
 - **Permissions for the environment's service account** in each project namespace. The probes create, hand over and delete GKE `ProvisioningRequest` objects and their pod templates, which ordinary task service accounts can't. Grant the account a Kubernetes `Role` that allows `create`, `get`, `patch` and `delete` on `provisioningrequests` in the `autoscaling.x-k8s.io` API group, `create`, `patch` and `delete` on `podtemplates`, and `get` on `pods`. Without `patch`, a won request isn't handed over and is deleted along with its probe's pod.
 

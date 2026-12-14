@@ -595,7 +595,7 @@ Docs: [Caching](../../tasks/task-configuration/caching)
 
 ### Reusable containers
 
-By default each task call gets a fresh pod. A reuse policy keeps the container warm across calls so follow-up invocations skip pod startup and image pull.
+By default each task call gets a fresh pod. On a Union.ai backend, a reuse policy keeps the container warm across calls so follow-up invocations skip pod startup and image pull. Reusable containers aren't available on open-source Flyte.
 
 ```python
 warm_env = flyte.TaskEnvironment(

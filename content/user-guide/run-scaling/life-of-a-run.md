@@ -78,9 +78,9 @@ For more details on code packaging, see [Packaging](../tasks/task-deployment/pac
 
 Once the code bundle is created:
 
-1. **Request signed URL**: The SDK sends the bundle checksum and target path to the control plane.
-2. **Control plane obtains URL**: The control plane calls the data plane to obtain a signed URL for that checksum and path.
-3. **Direct upload**: The signed URL is returned to the SDK, which uploads the code bundle directly to the object store.
+1. **Select data plane**: The SDK asks the control plane where to request the upload URL. The control plane returns the data plane's endpoint.
+2. **Request signed URL**: The SDK sends the bundle checksum and target path to that data plane's `dataproxy` service, which returns a signed URL.
+3. **Direct upload**: The SDK uploads the code bundle directly to the object store using the signed URL.
 
 ## Phase 5: Run creation and queuing
 
@@ -122,10 +122,10 @@ sequenceDiagram
     Client->>Client: Analyze code & discover environments
     Client->>Client: Build images (if changed)
     Client->>Client: Bundle code
-    Client->>Control: Request signed URL (checksum, path)
-    Control->>Data: Get signed URL for bundle
-    Data-->>Control: Signed URL
-    Control-->>Client: Signed URL
+    Client->>Control: Select data plane for upload
+    Control-->>Client: Data plane endpoint
+    Client->>Data: Request signed URL (checksum, path)
+    Data-->>Client: Signed URL
     Client->>ObjStore: Upload code bundle (signed URL)
     Client->>Data: Upload inputs (dataproxy)
     Data->>ObjStore: Write inputs
