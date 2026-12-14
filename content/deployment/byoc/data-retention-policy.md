@@ -12,7 +12,7 @@ Data retention policies determine how long workflow data is kept in the data pla
 
 For the conceptual map of what's in the data plane bucket versus the control plane database, see [Where your data lives](../../user-guide/get-started/core-concepts/where-data-lives). This page describes which data is covered by the retention policy and what happens when data is deleted.
 
-Retention periods are not set by your Union.ai plan. Union.ai sets them for each data plane, and can set a different period for the bucket that holds raw data (offloaded values) than for the rest of the run's data. Retention periods are not adjustable through the UI or CLI.
+Union.ai sets retention periods for each data plane, and can set a different period for the bucket that holds raw data (offloaded values) than for the rest of the run's data. Retention periods are not adjustable through the UI or CLI. Contact Union.ai support to find out the retention period for your data plane.
 
 ## Data categories
 
@@ -20,13 +20,13 @@ A retention period applies to the following data:
 
 - **Workflow execution data**: the per-run artifacts written during task execution:
    - Task inputs and outputs (the `inputs.pb` / `outputs.pb` protobuf payloads written by the platform during run setup and task execution).
-   - Offloaded large values: `flyte.io.File`, `flyte.io.Dir`, `flyte.io.DataFrame`, and other reference-type payloads, in their default location. A custom location you set with `raw_data_path` (see [Separating raw data from metadata](#separating-raw-data-from-metadata)) keeps its own lifecycle rules.
+   - Offloaded large values: `flyte.io.File`, `flyte.io.Dir`, `flyte.io.DataFrame`, and other reference-type payloads, in their default location. A custom location in another bucket, set with `raw_data_path` (see [Separating raw data from metadata](#separating-raw-data-from-metadata)), follows that bucket's lifecycle rules instead.
    - `Deck` and report artifacts.
    - Trace checkpoints.
 
 When the age of the data reaches its bucket's retention period, it is deleted.
 
-**Workflow code**, the code that `flyte deploy` or `flyte run --copy-style all` uploads, is stored in a separate bucket and is not deleted by a retention period.
+**Workflow code**, the code that `flyte deploy` or `flyte run --copy-style all` uploads, is not deleted by a retention period.
 
 ## Attempting to access deleted data
 
