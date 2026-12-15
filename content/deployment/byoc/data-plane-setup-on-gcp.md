@@ -45,11 +45,11 @@ These notifications and the sidebar status appear only in the browser where you 
 
 The size sets how far the cluster's CPU and GPU node pools can grow. You can't change it after launch.
 
-| Size     | CPU nodes (`e2-standard-4`) | GPU node pools                                                        |
-| -------- | --------------------------- | --------------------------------------------------------------------- |
-| Basic    | Up to 20                    | L4: up to 4 nodes                                                     |
-| Standard | Up to 100                   | L4: up to 16 nodes                                                    |
-| Advanced | Up to 500                   | L4: up to 16 nodes; A100: up to 16 nodes; H100: up to 2 nodes of 8 GPUs |
+| Size     | CPU nodes (`e2-standard-4`) | Larger CPU node pools                                  | GPU node pools                                                          |
+| -------- | --------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Basic    | Up to 8                     | `e2-standard-16`: up to 2 nodes; `e2-highmem-16`: up to 1 node   | L4: up to 4 nodes                                                       |
+| Standard | Up to 40                    | `e2-standard-16`: up to 10 nodes; `e2-highmem-16`: up to 5 nodes | L4: up to 16 nodes                                                      |
+| Advanced | Up to 200                   | `e2-standard-16`: up to 50 nodes; `e2-highmem-16`: up to 25 nodes | L4: up to 16 nodes; A100: up to 16 nodes; H100: up to 2 nodes of 8 GPUs |
 
 GPU node pools start from zero nodes. A pod that requests a GPU without naming a type gets an L4. A100 and H100 nodes run only pods that request those types.
 
