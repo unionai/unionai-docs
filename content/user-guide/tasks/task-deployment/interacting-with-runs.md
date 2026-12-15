@@ -259,6 +259,12 @@ flyte get logs my_run_name
 flyte get logs my_run_name a1
 ```
 
+{{< variant union >}}
+{{< markdown >}}
+The console also charts each attempt's CPU, memory, and GPU use on the **Metrics** tab. See [View metrics](./view-metrics).
+{{< /markdown >}}
+{{< /variant >}}
+
 ## Retrieving inputs and outputs
 
 {{< tabs "get-io" >}}

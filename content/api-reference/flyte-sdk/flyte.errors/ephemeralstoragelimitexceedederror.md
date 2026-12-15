@@ -2,7 +2,7 @@
 title: EphemeralStorageLimitExceededError
 description: "This error is raised when the underlying task execution fails because the task wrote more to local disk than an ephemeral storage limit allows, so its pod was evicted."
 icon: exclamation-triangle
-version: 2.17.0
+version: 2.17.2
 variants: +flyte +union
 layout: py_api
 ---

@@ -69,8 +69,8 @@ weight: 3
 
 | Setting            | Type | Description                                                                       |
 | ------------------ | ---- | --------------------------------------------------------------------------------- |
-| `top_menu`         | bool | If `true` the item becomes a tab at the top and its hierarchy goes to the sidebar |
-| `sidebar_expanded` | bool | If `true`, force this section to render expanded in the sidebar even when it is not on the active path. Use sparingly. By default, sections collapse and only the active path expands automatically. |
+| `top_menu`         | bool | If `true`, a top-level section becomes a collapsible root of the left sidebar tree. The root renders expanded when the current page is inside it, and collapsed otherwise until the reader opens it |
+| `sidebar_expanded` | bool | If `true`, force this section to render expanded in the sidebar even when it is not on the active path. Has no effect on a `top_menu` root. Use sparingly. By default, sections collapse and only the active path expands automatically. |
 | `site_root`        | bool | If `true` indicates that the page is the site landing page                        |
 | `toc_max`          | int  | Maximum heading to incorporate in the right navigation table of contents.         |
 
@@ -192,7 +192,7 @@ Annotate the location you want to include it with `{{run-on-union}}`. Like this:
 # And it shall have it.
 ```
 
-The resulting **Run on Union** section in the rendered docs will include the run command and source location,
+The resulting **Run in Union** section in the rendered docs will include the run command and source location,
 specified as `run_command` and `source_location` in the front matter of the corresponding `.md` page.
 
 ## Jupyter notebooks

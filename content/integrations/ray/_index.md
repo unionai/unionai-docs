@@ -8,7 +8,7 @@ variants: +flyte +union
 
 # Ray
 
-The Ray plugin lets you run [Ray](https://www.ray.io/) jobs natively on Kubernetes. Flyte provisions a transient Ray cluster for each task execution using [KubeRay](https://github.com/ray-project/kuberay) and tears it down on completion.
+The Ray plugin lets you run [Ray](https://www.ray.io/) jobs natively on Kubernetes. Flyte provisions a transient Ray cluster for each task execution using [KubeRay](https://github.com/ray-project/kuberay) and deletes it after the job finishes. [`RayJobConfig` parameters](#rayjobconfig-parameters) says when.
 
 ## When to use this plugin
 
@@ -84,8 +84,20 @@ ray_env = flyte.TaskEnvironment(
 | `autoscaler_options` | `AutoscalerOptionsConfig` | Tune the autoscaler sidecar. Has no effect unless `enable_autoscaling` is `True` |
 | `runtime_env` | `dict` | Ray runtime environment (pip packages, env vars, etc.) |
 | `address` | `str` | Address the task passes to `ray.init()`. A Ray cluster is still provisioned for the task |
-| `shutdown_after_job_finishes` | `bool` | Shut down the cluster after the job completes (default: `False`) |
-| `ttl_seconds_after_finished` | `int` | Seconds to keep the cluster after completion before cleanup |
+| `shutdown_after_job_finishes` | `bool` | Shut down the cluster after the job completes (default: `False`). Leaving it `False` doesn't keep the cluster running; see below |
+| `ttl_seconds_after_finished` | `int` | Seconds to keep the cluster after the job completes before cleanup; see below |
+
+{{< variant flyte >}}
+{{< markdown >}}
+When `shutdown_after_job_finishes` is `False`, the backend ignores `ttl_seconds_after_finished` and uses the Ray plugin's backend configuration instead, which by default shuts the cluster down 3600 seconds after the job finishes. When it is `True` and `ttl_seconds_after_finished` is unset, the cluster is deleted as soon as the job finishes.
+{{< /markdown >}}
+{{< /variant >}}
+
+{{< variant union >}}
+{{< markdown >}}
+On Union.ai, the cluster is deleted when the task finishes, whatever you set for `shutdown_after_job_finishes` and `ttl_seconds_after_finished`. For a task with a [reuse policy](#reusable-ray-clusters), see that section instead.
+{{< /markdown >}}
+{{< /variant >}}
 
 ### `WorkerNodeConfig` parameters
 
