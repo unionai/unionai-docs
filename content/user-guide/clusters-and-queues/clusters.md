@@ -538,75 +538,80 @@ queue together.
 ## Monitor a cluster's GPUs
 
 > [!NOTE] Preview
-> The **GPUs** tab of a cluster's page in the console is a preview. It appears
-> only when Union.ai has turned it on for your organization, and only if you
-> have the `view_flyte_executions` action. Without either, the tab is hidden.
-> If your organization doesn't have the tab, ask the Union.ai team whether it's
-> available to you.
->
-> The tab's GPU data is also part of the [Enterprise plan](../../deployment/product-tiers).
-> On the Team plan, Union.ai refuses the data on clusters whose data plane it
-> runs, unless it has made an exception for your organization. The tab then
-> shows **You don't have access to this cluster's GPU nodes** instead. In that
-> case the plan causes the message, not a missing permission, even though it
-> asks for permission to view executions.
+> Union.ai turns on the **GPUs** tab for each organization, and it needs the
+> Enterprise plan. See [Who can use the GPUs tab](#who-can-use-the-gpus-tab).
 
-The **GPUs** tab shows each NVIDIA GPU in the cluster, what holds it, and how
-busy it is, read live from the data plane. Totals at the top give the cluster's
-GPUs, how many are allocated, and their average utilization.
+The **GPUs** tab of a cluster's page shows each NVIDIA GPU in the cluster, what
+holds it, and how busy it is, read live from the data plane. To open it, go to
+**Settings → Clusters**, select the cluster, and select **GPUs**.
 
-Below the totals, a heatmap shows one cell per GPU, grouped by node pool. Each
-pool heading lists its node count and free capacity. Within a pool, gaps
-separate nodes; when a node has several whole GPUs, its cells are outlined as
-one group. The legend gives each cell's state:
+![The GPUs tab of a cluster, with totals above a heatmap that has one cell per GPU, grouped by node pool](../../_static/images/user-guide/clusters/gpus-heatmap.png)
 
-- **Free**: no pod holds the GPU.
-- **Allocated**: a pod holds the GPU. The shade shows its utilization, from 0
-  to 100%.
-- **Stopping / held**: no pod holds the GPU, but it takes no new work, because
-  its node is stopping or takes no new work, or the GPU is unhealthy.
-- **Missing metrics**: a pod holds the GPU, but there is no utilization
-  reading for it.
-- **Allocation unknown**: the node is starting or not ready, or its pods
-  couldn't be listed, so whether the GPU is in use is unknown.
-- **GPU hardware fault**: a red border marks the GPU with the node's latest
-  reported critical hardware fault.
-- **Faulted GPU not identified**: a red exclamation mark beside a node whose
-  latest reported critical hardware fault couldn't be matched to one of its GPUs.
-- **Quarantined · no new work**: a dashed outline marks a whole node that is
-  quarantined, so no new work is scheduled on it.
+### Read the heatmap
+
+Totals at the top give the cluster's GPUs, how many are allocated, and their
+average utilization. The heatmap has one cell per GPU, grouped by node pool, and
+each pool heading lists its node count and free capacity. Gaps separate nodes. An
+outline groups the cells of a node that has several whole GPUs.
+
+| Legend entry | Meaning |
+|---|---|
+| **Free** | No pod holds the GPU. |
+| **Allocated** | A pod holds the GPU. The shade shows its utilization, from 0 to 100%. |
+| **Stopping / held** | No pod holds the GPU, but it takes no new work because its node is stopping or closed to new work, or the GPU is unhealthy. |
+| **Missing metrics** | A pod holds the GPU, but there is no utilization reading for it. |
+| **Allocation unknown** | The node is starting or not ready, or its pods couldn't be listed. |
+| **Node not reporting GPUs** | The node reports no GPU capacity, for example while it scales down. These nodes don't count as GPUs. To see them, select the pool's **Show *n* nodes not reporting GPUs** toggle. |
+| **GPU hardware fault** | The node's latest critical hardware fault was on this GPU, which has a red border. |
+| **Faulted GPU not identified** | The node's latest critical hardware fault couldn't be matched to one of its GPUs. A red exclamation mark appears beside the node. |
+| **Quarantined · no new work** | The node is quarantined, so no new work is scheduled on it. It has a dashed outline. |
 
 GPU fault detection and quarantine are off by default on {{< key product_name >}}
 clusters, so by default the heatmap shows none of these last three states.
 
-Nodes that don't report GPU capacity, such as a node scaling down, aren't
-counted as GPUs. A pool with such nodes has a **Show *n* nodes not reporting
-GPUs** toggle that adds them to the heatmap.
+### See what a GPU is doing
 
-Hover over a cell for its details, or select it to open the node in a drawer.
-From the drawer, open one GPU's metrics: utilization, memory, power,
-temperature, and PCIe charts over a time range you choose. These metrics come
-from the NVIDIA DCGM exporter, which the cluster's Prometheus scrapes. See
-[Turn GPU metrics on or off](#turn-gpu-metrics-on-or-off). Pick an activity,
-the time a pod held the GPU, from the charts or the searchable activity menu
-to see its summary, with separate links to its action and its run where they
-are known. The page URL records the open node, GPU, and activity, so a copied
-link reopens the same drawer.
+Hover over a cell for a summary, or select it to open its node in a drawer. The
+drawer lists the node's GPUs and what holds each one. Select **More metrics** beside
+a GPU to see its utilization, memory, power, temperature, and PCIe charts over a
+time range you choose.
 
-The tab's data, including each GPU's timeline, needs the
-`view_flyte_executions` action across the whole organization. The built-in
-Viewer, Contributor, and Admin policies grant it. A policy that grants it
-only for a project or domain isn't enough, because a GPU's timeline shows
-every project's work on that GPU.
+![One GPU's metrics in the drawer, with charts for utilization and memory over a chosen time range](../../_static/images/user-guide/clusters/gpu-metrics-drawer.png)
 
-On a run's page, **All activity on this GPU** in an attempt's metrics opens
-that attempt's GPU in this drawer, including after the node is gone, for as
-long as the cluster keeps that GPU's metrics. The link appears
-only when the **GPUs** tab is turned on for your organization. Where the plan
-refuses the tab's GPU data, the link still appears, but the drawer shows
-**You can't view this GPU's timeline** instead of the GPU's activity. As on
-the tab, the plan causes this message, not a missing permission, even though
-it asks for permission to view the cluster's configuration.
+An activity is the time that a pod held the GPU. Pick one from a chart or the
+**Activity** menu to see its summary, which links to its action and its run where
+they are known. The page URL records the open node, GPU, and activity, so you can
+share a link to what you see. For help with the charts, see
+[Read the GPU charts](../tasks/task-deployment/view-metrics#read-the-gpu-charts).
+
+You can also start from a run. In an attempt's metrics, **All activity on this GPU**
+opens that attempt's GPU in this drawer. This works after the node is gone, for as
+long as the cluster keeps that GPU's metrics.
+
+The charts need the NVIDIA DCGM exporter, which the cluster's Prometheus scrapes. On
+a Self-Managed data plane, the `dataplane` chart installs the exporter only when
+`dcgm-exporter.enabled` is `true`, and its default is `false`. To turn it on or off, see
+[Turn GPU metrics on or off](#turn-gpu-metrics-on-or-off).
+
+### Who can use the GPUs tab
+
+Union.ai turns on the preview for your organization. If you don't have it, ask the
+Union.ai team whether it's available to you.
+
+You also need the `view_flyte_executions` action across the whole organization, which
+the built-in Viewer, Contributor, and Admin policies grant. A policy that grants it
+only for a project or domain isn't enough, because a GPU's timeline shows every
+project's work on that GPU.
+
+The GPU data is part of the [Enterprise plan](../../deployment/product-tiers). On the
+Team plan, Union.ai refuses it on clusters whose data plane it runs, unless it has
+made an exception for your organization.
+
+| What you see | Cause |
+|---|---|
+| No **GPUs** tab | The preview is off, or you don't have the `view_flyte_executions` action. |
+| No **All activity on this GPU** link on runs | The preview is off. |
+| **You don't have access to this cluster's GPU nodes**, or **You can't view this GPU's timeline** | On the Team plan, the plan causes this, even though the message asks for a permission. |
 
 ### Turn GPU metrics on or off
 
