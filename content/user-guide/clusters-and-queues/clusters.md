@@ -538,8 +538,8 @@ queue together.
 ## Monitor a cluster's GPUs
 
 > [!NOTE] Preview
-> Union.ai turns on the **GPUs** tab for each organization, and it needs the
-> Enterprise plan. See [Who can use the GPUs tab](#who-can-use-the-gpus-tab).
+> Union.ai turns on the **GPUs** tab for each organization. The GPU data on the
+> tab is part of the Enterprise plan. See [Who can use the GPUs tab](#who-can-use-the-gpus-tab).
 
 The **GPUs** tab of a cluster's page shows each NVIDIA GPU in the cluster, what
 holds it, and how busy it is, read live from the data plane. To open it, go to
@@ -611,7 +611,7 @@ made an exception for your organization.
 |---|---|
 | No **GPUs** tab | The preview is off, or you don't have the `view_flyte_executions` action. |
 | No **All activity on this GPU** link on runs | The preview is off. |
-| **You don't have access to this cluster's GPU nodes**, or **You can't view this GPU's timeline** | On the Team plan, the plan causes this, even though the message asks for a permission. |
+| **You don't have access to this cluster's GPU nodes**, or **You can't view this GPU's timeline** | On the Team plan, on a cluster whose data plane Union.ai runs, the plan causes this unless Union.ai made an exception for your organization, even though the message asks for a permission. Otherwise, you have `view_flyte_executions` only for a project or domain, not for the whole organization. |
 
 ### Turn GPU metrics on or off
 

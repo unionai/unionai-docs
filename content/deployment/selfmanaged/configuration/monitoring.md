@@ -62,9 +62,11 @@ On a data plane connected from the Union.ai UI, use the
 
 - **Run only one DCGM exporter on each GPU.** If the cluster runs the NVIDIA GPU Operator, which has its own exporter,
   keep the chart's exporter off. Two exporters on one GPU conflict.
-- **Check where the exporter runs.** It must run on GPU nodes only. The chart's `values.aws.yaml`, `values.gcp.yaml`,
-  and `values.azure.yaml` set `dcgm-exporter.affinity` for their cloud. On another platform, set it to match your GPU
-  nodes.
+- **Check where the exporter runs.** It must run on GPU nodes only. Install with the cloud values file of the chart
+  release that you install: `values.aws.yaml` and `values.azure.yaml` set `dcgm-exporter.affinity`, and so does
+  `values.gcp.yaml` from the release that adds the GKE exporter settings. If you upgrade with values saved from an
+  earlier release, or on another platform, set `dcgm-exporter.affinity` to match your GPU nodes. Without an affinity,
+  the exporter runs on every node that it tolerates, also on nodes without GPUs.
 - **Add tolerations for your taints.** If your GPU nodes have taints, set `dcgm-exporter.tolerations` to match them.
 - **The exporter adds access.** While it is on, the operator proxy can list and watch nodes and pods in all namespaces,
   also in single-namespace mode. The **GPUs** tab needs this access.
