@@ -51,6 +51,7 @@ The size sets how far the cluster's CPU and GPU node pools can grow. You can't c
 | Standard | Up to 40                    | `e2-standard-16`: up to 10 nodes; `e2-highmem-16`: up to 5 nodes | L4: up to 16 nodes                                                      |
 | Advanced | Up to 200                   | `e2-standard-16`: up to 50 nodes; `e2-highmem-16`: up to 25 nodes | L4: up to 16 nodes; A100: up to 16 nodes; H100: up to 2 nodes of 8 GPUs |
 
+Each size's CPU node pools add up to 80, 400, or 2,000 vCPUs. The size cards in the console count that capacity in 4-vCPU nodes: 0 to 20, 0 to 100, or 0 to 500 CPU nodes.
 GPU node pools start from zero nodes. A pod that requests a GPU without naming a type gets an L4. A100 and H100 nodes run only pods that request those types.
 
 The **Size & region** step shows an estimate of the Google Cloud cost for each size. Google Cloud bills the infrastructure to your project.
