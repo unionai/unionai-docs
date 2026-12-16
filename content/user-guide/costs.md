@@ -67,7 +67,7 @@ The tiles at the top of the page all cover the same time range.
 
 With the action across the whole organization, **Workloads**, **System**, and **Unallocated** split **Cost** at the organization level, the list price of all your nodes in the range. Once you open a project, the tiles cover only that project. From the organization page's map, they add up all its domains. On the project's own Costs page, they cover the selected domain only. **Cost** is the cost of its pods, and **Workloads**, **System**, and **Unallocated** are no longer shown, since nodes don't belong to a project.
 
-In a console that shows each part's share of **Cost** on the organization page, the total for the previous period shows only when your organization's cost data reaches back to the start of that period, on the organization page and in a project alike. Until it does, for example in an organization newer than the previous period, **Cost** and **Workloads** show no previous total.
+The total for the previous period shows only when your organization's cost data reaches back to the start of that period, on the organization page and in a project alike. If it doesn't, for example because your organization was created after that period began, **Cost** and **Workloads** show no previous total.
 
 The memory peak is measured against the memory a pod requested, not its limit. A pod that uses more memory than it requested, up to its limit, shows a peak above 100%. A peak of 1344% means that a pod used about 13 times the memory it requested.
 
