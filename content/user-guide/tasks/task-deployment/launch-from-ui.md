@@ -84,7 +84,10 @@ To edit all inputs as JSON instead, switch the toggle at the top right of the ta
 ### Choose a queue
 
 On the **Settings** tab, **Queue override** picks the queue the run is routed to.
+It lists your active queues and, once [Union On-Demand Compute](../../clusters-and-queues/on-demand) is enabled for your organization, `union-ondemand`, whatever the project's default queue is.
 Leave it empty to use the default routing.
+The picker needs the `view_flyte_inventory` action, and listing `union-ondemand` also needs `view_flyte_executions` (see [User management](../../user-management)).
+When you rerun a run or an action, the form starts with the queue recorded on the original. Keep it, pick another, or clear it to use the default routing.
 For how queues route work, see [Managing queues](../../clusters-and-queues/queues).
 
 The same tab sets the **Run name**. Leave it empty to have one generated.
