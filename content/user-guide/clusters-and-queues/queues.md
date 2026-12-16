@@ -383,8 +383,6 @@ queue's limits:
 - **Runs in flight** and **Actions in flight**, against `run_concurrency` and
   `action_concurrency`.
 
-Some Consoles label the first two counts **Total depth** and **Waiting**.
-
 When the action at the head of a `strict_fifo` queue is waiting for resources,
 **Overview** shows a banner saying how long it has waited and whether the
 queue's cap or cluster capacity is holding it, with links to its run and to the
