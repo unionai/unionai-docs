@@ -138,7 +138,7 @@ jobs:
 
       - name: Post / update preview comment on PR
         if: success()
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: gha-build-and-deploy-preview
           # workflow_run runs detached from any PR, so the comment target must
