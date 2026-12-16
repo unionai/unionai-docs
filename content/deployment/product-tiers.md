@@ -51,11 +51,17 @@ In the tables below, ✓ means included and – means not included.
 | Concurrent actions | 10,000 | Custom |
 | Fanout (actions per run) | 200,000 | Custom |
 | Apps | ✓ | Custom |
+| Deploys (task, app, and trigger deploy requests per second) | 10 by default | 200 by default |
+| Run creation (run creation requests per second) | 50 by default | 1,000 by default |
+| Runtime (action enqueue and watch requests per second) | 100 by default | 100,000 by default |
 | Secrets per organization on Union-Managed data planes, not counting those Union.ai provisions | 100 | 1,000 by default |
 | Named artifacts | Unlimited. Each version is billed as an action. | Unlimited. Each version is billed as an action. |
 | Tracked runs | Unlimited. Each finished action of a tracked run is billed at the action ladder's rates, counted on a separate ladder and invoice line. | Unlimited. Each finished action of a tracked run is billed at the action rate, on its own invoice line. |
 | Retention | 30 days, with 90-day trends. Runs that finished longer ago are hidden, not deleted. Stopped apps and inactive triggers last changed longer ago are hidden from lists. | Custom, contractual. Runs, stopped apps, and inactive triggers past it are hidden the same way. |
 | Extended retention or deletion terms beyond 30 days | – | ✓ |
+
+The Deploys, Run creation, and Runtime rate limits apply per organization.
+The control plane refuses a request over its limit with `RESOURCE_EXHAUSTED`.
 
 ### Identity and security
 
