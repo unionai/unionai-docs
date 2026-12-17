@@ -62,7 +62,7 @@ System images pulled from public registries funnel through one or a few NAT-gate
 Rapid scale-up exposes this to per-IP rate limits.
 
 **Detection**: `ImagePullBackOff` / `ErrImagePull` during rapid node scale-up, especially
-affecting system components (operator, executor) after a rollout.
+affecting system components (operator, leaseworker) after a rollout.
 
 **Resolution**:
 
@@ -113,15 +113,13 @@ Kubernetes objects (pods, events, CRDs).
 | Healthy | < 4 GB | < 200K | |
 | Warning | 4–6 GB | 200K–500K | Investigate object churn and prune what you can |
 | Critical | > 6 GB | > 500K | Imminent risk; defer non-essential runs |
-| Hard limit (EKS) | ~8 GB | ~1M (perf degrades) | New runs rejected |
+| Hard limit (EKS) | ~8 GB | ~1M (perf degrades) | New pods can't be created; actions wait or fail, depending on the error the API server returns |
 
 **Detection**: monitor `apiserver_storage_size_bytes` and `apiserver_storage_objects:total`.
 Alert at 6 GB / 500K.
 
 **Resolution at the hard limit**:
 
-- Union.ai pauses accepting new runs at the safety threshold (~7 GB) to avoid
-  cluster brickage.
 - **EKS Ultra clusters** offer 16 GB etcd at additional cost — doubles the per-cluster
   ceiling.
 - Engage cloud-provider support to investigate object churn and identify what is dominating
@@ -138,22 +136,23 @@ particularly unreliable.
 - Diversify instance types per pool to maximize spot availability.
 - Pin production-critical pools and GPU workloads to on-demand.
 
-## Queue and executor action limits
+## Action concurrency limits
 
 V2 execution has a chain of configurable limits. The most common binding constraint is the
-data plane's **executor**, which caps how many actions can be in flight at once.
+data plane's **leaseworker**, whose `leaseworker.capacity` setting caps how many actions can be
+in flight at once.
 
 The exact configuration keys, defaults, and override paths live in the chart's `values.yaml`
 and may shift between releases. Refer to the published chart sources for current settings:
 
-- **Data plane executor**: [`charts/dataplane/values.yaml`](https://github.com/unionai/helm-charts/blob/main/charts/dataplane/values.yaml)
-  — search for `executor`.
+- **Data plane leaseworker**: [`charts/dataplane/values.yaml`](https://github.com/unionai/helm-charts/blob/main/charts/dataplane/values.yaml)
+  — search for `leaseworker`.
 
 **Resolution**:
 
-- Raise the executor's action limit to match expected concurrency.
-- Monitor executor health and tune it vertically (CPU/memory limits) if it becomes the
-  bottleneck.
+- Raise `leaseworker.capacity` to match expected concurrency.
+- Monitor leaseworker health and tune it vertically (`leaseworker.resources` CPU/memory
+  limits) if it becomes the bottleneck.
 
 ## Related
 

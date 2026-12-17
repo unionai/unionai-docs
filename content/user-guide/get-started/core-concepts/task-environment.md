@@ -28,7 +28,7 @@ With just a `name`, you get Flyte's default container image and resource allocat
 
 ## What a task environment controls
 
-A task environment specifies two things:
+A task environment specifies two main things:
 
 **Hardware environment** - The compute resources allocated to each task:
 
@@ -41,6 +41,8 @@ A task environment specifies two things:
 - Base image (Python version, OS)
 - Installed packages and dependencies
 - Environment variables
+
+A task environment also sets other configuration for its tasks. This includes `secrets`, `env_vars`, `cache`, `reusable`, `queue`, `interruptible`, `pod_template`, `service_account`, `plugin_config` and `depends_on`. Use `env_vars` to set environment variables without changing the image.
 
 ## Configuring resources
 

@@ -150,12 +150,27 @@ flyte create secret openai_api_key --value <YOUR_OPENAI_API_KEY>
 flyte create secret finnhub_api_key --value <YOUR_FINNHUB_API_KEY>
 ```
 
-Then [clone the repo](https://github.com/unionai/unionai-examples), navigate to the `v2/tutorials/trading_agents` directory, and run the following commands:
+Then [clone the repo](https://github.com/unionai/unionai-examples) and navigate to the `v2/tutorials/trading_agents` directory.
+
+{{< variant union >}}
+{{< markdown >}}
+
+Run the following commands:
 
 ```
-flyte create config --endpoint <FLYTE_OR_UNION_ENDPOINT> --project <PROJECT_NAME> --domain <DOMAIN_NAME> --builder remote
+flyte create config --endpoint <UNION_ENDPOINT> --project <PROJECT_NAME> --domain <DOMAIN_NAME> --builder remote
 uv run main.py
 ```
+
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+
+Run `flyte create config --endpoint <FLYTE_ENDPOINT> --project <PROJECT_NAME> --domain <DOMAIN_NAME> --builder local --registry <REGISTRY>`, then `uv run main.py`. Flyte has no remote image builder, so images are built on your machine and pushed to `<REGISTRY>`, a container registry your cluster can pull from. You need Docker running and logged in to that registry; see [Set up local Docker](../../../user-guide/get-started/run-modes/running-remote#set-up-local-docker).
+
+{{< /markdown >}}
+{{< /variant >}}
 
 If you'd like to run the `reflect_on_decisions` task instead, comment out the `main` function call and uncomment the `reflect_on_decisions` call in the `__main__` block:
 

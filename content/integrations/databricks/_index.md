@@ -99,7 +99,7 @@ The `Databricks` config extends the [Spark](../spark/_index) config with Databri
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `databricks_conf` | `Dict[str, Union[str, dict]]` | Databricks [run-submit](https://docs.databricks.com/api/workspace/jobs/submit) job configuration. Must contain either `existing_cluster_id` or `new_cluster` |
+| `databricks_conf` | `Optional[Dict[str, Any]]` | Databricks [run-submit](https://docs.databricks.com/api/workspace/jobs/submit) job configuration. Must contain either `existing_cluster_id` or `new_cluster` |
 | `databricks_instance` | `str` | Your workspace domain (e.g., `myaccount.cloud.databricks.com`). Can also be set via the `FLYTE_DATABRICKS_INSTANCE` env var on the connector |
 | `databricks_token` | `str` | Name of the Flyte secret containing the Databricks API token |
 

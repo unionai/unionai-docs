@@ -139,7 +139,7 @@ The command prints a link to the run when it starts. Tracking covers the run's a
 
 Reporting never gets in the way of the run itself: if the control plane is unreachable, the failure is logged and your local run finishes normally.
 
-You can abort a tracked run from the console, but this cannot stop the process running on your machine. Per-organization limits apply to tracked runs: concurrent runs and actions, actions per run, and run creations per month.
+You can abort a tracked run from the console, but this cannot stop the process running on your machine. Tracked runs are unlimited by default. {{< key product_name >}} can set per-organization limits on concurrent runs, concurrent actions, and actions per run.
 
 If you do not have a workflow to hand yet, `hello` runs a built-in one and needs no files at all:
 

@@ -34,7 +34,9 @@ The `on_phase` parameter accepts a single phase or a tuple of phases from `flyte
 
 ## Template variables
 
-All message fields support template variables substituted at delivery time:
+The backend substitutes template variables at delivery time only in the fields listed under [Template variables](../../triggers/trigger-notifications#template-variables) on the Notifications page. A variable in a webhook's `url` or `headers` value isn't replaced: the backend uses it as written.
+
+The available variables:
 
 | Variable | Description |
 |----------|-------------|

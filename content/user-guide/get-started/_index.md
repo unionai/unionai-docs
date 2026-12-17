@@ -17,6 +17,12 @@ This guide covers how to build AI applications, data pipelines, and ML workflows
 
 Programs written using the Flyte 2 SDK can run on either a Union.ai or Flyte OSS back-end. This guide applies to both.
 
+{{< variant union >}}
+{{< markdown >}}
+To try Union.ai on infrastructure you control, [run it on your machine](../../deployment/selfhosted-base/try-locally) with `flyte start onebox`, or install [Self-Hosted Base](../../deployment/selfhosted-base/_index) in your own Kubernetes cluster.
+{{< /markdown >}}
+{{< /variant >}}
+
 ## Pure Python, no DSL
 
 Flyte lets you write workflows in standard Python: no domain-specific language, no special syntax, no restrictions.
@@ -96,10 +102,9 @@ This persistence happens automatically. You don't need to add logging or manuall
 
 ## Reproducibility
 
-Flyte ensures that runs can be reproduced exactly:
+Flyte helps you reproduce runs:
 
-- **Deterministic execution**: same inputs produce same outputs
-- **Caching**: task results are cached and reused when inputs match
+- **Caching**: tasks with caching enabled reuse earlier results when inputs match
 - **Versioned containers**: code runs in the same environment every time
 
 Caching is configurable per task:
@@ -111,13 +116,13 @@ async def expensive_computation(data: str) -> str:
     ...
 ```
 
-When you rerun a workflow, Flyte serves cached results for unchanged tasks rather than recomputing them.
+When you rerun a workflow, Flyte serves cached results for unchanged tasks that have caching enabled.
 
 ## Recoverability
 
 When something fails, Flyte doesn't make you start over. Failed workflows can resume from where they left off:
 
-- **Completed tasks are preserved**: successful outputs remain cached
+- **Completed tasks are preserved**: tasks with caching enabled keep their successful outputs cached
 - **Retry from failure point**: no need to re-execute what already succeeded
 - **Fine-grained checkpoints**: the `@flyte.trace` decorator creates checkpoints within tasks
 
@@ -129,8 +134,8 @@ Flyte handles the hard parts of distributed execution:
 
 - **Parallel execution**: express parallelism with `asyncio.gather()`, Flyte handles the rest
 - **Dynamic workflows**: construct workflows based on runtime data, not just static definitions
-- **Fast scheduling**: reusable containers achieve millisecond-level task startup
-- **Resource management**: specify CPU, memory, and GPU requirements per task
+{{% variant union %}}- **Fast scheduling**: reusable containers achieve millisecond-level task startup
+{{% /variant %}}- **Resource management**: specify CPU, memory, and GPU requirements per task
 
 ## What this means in practice
 
@@ -138,7 +143,7 @@ Consider a data pipeline that processes thousands of files, trains a model, and 
 
 - If file processing fails on item 847, you fix the issue and resume from item 847
 - If training succeeds, but deployment fails, you redeploy without retraining
-- If you rerun next week with the same data, cached results skip redundant computation
+- If you rerun next week with the same data, tasks with caching enabled skip redundant computation
 - If you need to audit what happened, every step is recorded
 
 Flyte gives you the flexibility of Python scripts with the reliability of a production system.

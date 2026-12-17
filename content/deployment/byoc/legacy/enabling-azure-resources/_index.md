@@ -11,6 +11,7 @@ variants: -flyte +union
 > [!NOTE] Legacy instructions
 > These are the earlier instructions, in which the Union.ai team provisions the data plane from details you send.
 > They remain for data planes that were set up this way. To create a data plane, use the [Add a cluster wizard](../../data-plane-setup-on-azure) instead.
+> For a data plane created with the wizard, see [Task access to cloud resources](../../task-access-to-cloud-resources) instead.
 
 Components of your Union.ai data plane will need to connect to and communicate with other resources in your Azure cloud environment, such as Azure [Blob Storage](https://azure.microsoft.com/en-ca/products/storage/blobs/) and [Container Registry](https://azure.microsoft.com/en-us/products/container-registry).
 
@@ -69,7 +70,7 @@ Please work directly with the Union.ai team if you have requirements that involv
 
 ## Globally-scoped access
 
-Union.ai creates a managed identity prefixed with `flyteuser` within the resource group that contains the other Union.ai-managed data plane Azure resources. Navigate to [Azure portal Managed Identities](https://portal.azure.com/#view/HubsExtension/BrowseResource/resourceType/Microsoft.ManagedIdentity%2FuserAssignedIdentities) to find respective managed identity details.
+Union.ai creates a managed identity prefixed with `userflyterole` within the resource group that contains the other Union.ai-managed data plane Azure resources. Navigate to [Azure portal Managed Identities](https://portal.azure.com/#view/HubsExtension/BrowseResource/resourceType/Microsoft.ManagedIdentity%2FuserAssignedIdentities) to find respective managed identity details.
 
 Follow [Azure's official assigned roles documentation](https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-portal) to assign an appropriate role to scope.
 

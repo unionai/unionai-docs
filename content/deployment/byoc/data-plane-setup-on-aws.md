@@ -47,10 +47,10 @@ The size sets how far the cluster's CPU and GPU node pools can grow. You can't c
 | Size     | CPU capacity     | GPU capacity | GPU types                                         |
 | -------- | ---------------- | ------------ | ------------------------------------------------- |
 | Basic    | Up to 80 vCPU    | Up to 4 GPUs  | A10G (`g5`)                                       |
-| Standard | Up to 400 vCPU   | Up to 16 GPUs | L4 (`g6`), A10G (`g5`)                            |
-| Advanced | Up to 2,000 vCPU | Up to 64 GPUs | L4 (`g6`), A10G (`g5`), A100 (`p4d`), H100 (`p5`) |
+| Standard | Up to 400 vCPU   | Up to 32 GPUs | L4 (`g6`), A10G (`g5`)                            |
+| Advanced | Up to 2,000 vCPU | Up to 112 GPUs | L4 (`g6`), A10G (`g5`), A100 (`p4d`), H100 (`p5`) |
 
-GPU nodes start from zero and run only pods that request a GPU.
+GPU nodes start from zero and run only pods that request a GPU. A100 and H100 nodes run only pods that request those types.
 
 The **Size & region** step shows an estimate of the AWS cost for each size. AWS bills the infrastructure to your AWS account.
 

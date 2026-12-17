@@ -48,13 +48,15 @@ These notifications and the sidebar status appear only in the browser where you 
 
 The size sets how far the cluster's CPU and GPU node pools can grow. You can't change it after launch.
 
-| Size     | CPU nodes (`Standard_D4s_v5`) | GPU node pools                                                  |
-| -------- | ----------------------------- | --------------------------------------------------------------- |
-| Basic    | 2 to 20                       | T4: up to 4 nodes                                               |
-| Standard | 2 to 100                      | T4: up to 16 nodes                                              |
-| Advanced | 2 to 500                      | T4: up to 16 nodes; A100: up to 16 nodes; H100: up to 16 nodes |
+| Size     | CPU node pools                                                                                  | GPU node pools                                                  |
+| -------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Basic    | `Standard_D4s_v5`: up to 8 nodes; `Standard_D16s_v5`: up to 2 nodes; `Standard_E16s_v5`: up to 1 node    | T4: up to 4 nodes                                               |
+| Standard | `Standard_D4s_v5`: up to 40 nodes; `Standard_D16s_v5`: up to 10 nodes; `Standard_E16s_v5`: up to 5 nodes | T4: up to 16 nodes                                              |
+| Advanced | `Standard_D4s_v5`: up to 200 nodes; `Standard_D16s_v5`: up to 50 nodes; `Standard_E16s_v5`: up to 25 nodes | T4: up to 16 nodes; A100: up to 16 nodes; H100: up to 16 nodes |
 
-Each GPU node has one GPU, and GPU node pools start from zero nodes.
+Each GPU node has one GPU. The CPU and GPU node pools in the table start from zero nodes.
+Every size also has a system node pool of 2 to 6 `Standard_D4s_v5` nodes and an image builder node pool of one `Standard_D4s_v5` node.
+Each size's CPU node pools in the table add up to 80, 400, or 2,000 vCPUs. The size cards in the console count that capacity in 4-vCPU nodes: 2 to 20, 2 to 100, or 2 to 500 CPU nodes.
 A pod that requests a GPU without naming a type gets a T4. A100 and H100 nodes run only pods that request those types.
 A GPU node pool is created only if your subscription can use its VM size in the cluster's region.
 

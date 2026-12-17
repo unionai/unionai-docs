@@ -140,7 +140,7 @@ Group clusters that share a data plane. Create and manage pools, or stay on the 
 {{< /link-card >}}
 
 {{< link-card target="clusters" icon="cloud" title="Clusters" >}}
-Register execution clusters into a pool and inspect their state, capacity, and bound queues.
+Register execution clusters into a pool, inspect their state, capacity, and bound queues, and read their component config and system logs.
 {{< /link-card >}}
 
 {{< link-card target="queues" icon="list-task" title="Managing queues" >}}
@@ -153,6 +153,10 @@ Share clusters across teams with per-queue CPU, memory, and GPU caps, and choose
 
 {{< link-card target="node-groups" icon="server" title="Node groups" >}}
 Inspect and update the node groups a cluster declares, the node shapes it can schedule onto.
+{{< /link-card >}}
+
+{{< link-card target="on-demand" icon="gpu-card" title="Union On-Demand" >}}
+Run tasks on GPUs and CPUs that Union.ai provisions, operates, and bills by the minute, by sending runs to the union-ondemand queue.
 {{< /link-card >}}
 
 {{< /grid >}}

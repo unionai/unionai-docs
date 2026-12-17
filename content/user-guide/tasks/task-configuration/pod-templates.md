@@ -24,7 +24,7 @@ The `pod_template` parameter in `TaskEnvironment` allows you to:
 When you define a pod template:
 
 1. **Primary container**: Flyte automatically injects your task code into the container specified by `primary_container_name` (default: `"primary"`)
-2. **Automatic monitoring**: Flyte watches the primary container and exits the entire pod when it completes
+2. **Completion**: If the pod has more than one container, the task completes only after every container has exited. A sidecar that keeps running keeps the task running (see [Important notes](#important-notes))
 3. **Image handling**: The image for your task environment is built automatically by Flyte; images for sidecar containers must be provided by you
 4. **Local execution**: When running locally, only the task code executes; additional containers are not started
 
@@ -196,6 +196,9 @@ async def task_with_metrics() -> str:
     return "Task completed with metrics"
 ```
 
+> [!WARNING]
+> The task completes only after every container in the pod has exited. Long-running services like the Pushgateway above, service proxies, databases and caches don't exit on their own, so as written this task keeps running after `task_with_metrics` returns. Arrange for each sidecar to exit when the task's work is done, and set a `timeout` on the task as a backstop. See [Important notes](#important-notes).
+
 ## Image pull secrets
 
 Configure private registry access:
@@ -241,7 +244,7 @@ pod_template = flyte.PodTemplate(
 
 3. **Primary container**: Your task code is automatically injected into the container matching `primary_container_name`. This container must be defined in the `pod_spec.containers` list.
 
-4. **Lifecycle management**: Flyte monitors the primary container and terminates the entire pod when it exits, ensuring sidecar containers don't run indefinitely.
+4. **Lifecycle management**: If the pod has sidecar containers, the task completes only after every container has exited. Make each sidecar exit when the task's work is done. A sidecar that keeps running keeps the task running until the task's `timeout` expires, or indefinitely if no timeout is set (the default).
 
 ## Best practices
 

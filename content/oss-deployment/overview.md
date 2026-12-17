@@ -51,7 +51,7 @@ flowchart TB
 
     client -->|Connect over HTTP| ingress
     ingress -->|/v2| console
-    ingress -->|flyteidl2.* + auth| binary
+    ingress -->|flyteidl2.*| binary
     console -.->|API on same origin| ingress
 
     runs --> db
@@ -70,17 +70,24 @@ under a base path (default `/v2`, configurable via `console.basePath`).
 ### Networking
 
 Flyte clients (the SDK and CLI) speak [buf Connect](https://connectrpc.com/) **over
-HTTP**, so a **single HTTP ingress** serves the console, the API, and the
-auth-discovery endpoints. There is no separate gRPC port to expose. The single
-ingress routes, by path, to two backends:
+HTTP**, so a **single HTTP ingress** serves the console and the API. There is no
+separate gRPC port to expose. In the `flyte-binary` chart, the single ingress routes,
+by path, to two backends:
 
 - **Console Service**: `console.basePath` (default `/v2`, and `/v2/*`)
-- **Flyte HTTP Service**: this service consists of:
-  - The `flyteidl2.*` Connect service paths, for example:
-    `/flyteidl2.project.ProjectService`, `/flyteidl2.workflow.RunService`,
-    `/flyteidl2.task.TaskService`, `/flyteidl2.dataproxy.DataProxyService`
-  - The auth-discovery paths, for example:
-    `/.well-known/oauth-authorization-server`, `/flyteidl2.auth.*`
+- **Flyte HTTP Service**: the `flyteidl2.*` Connect service paths, for example:
+  `/flyteidl2.project.ProjectService`, `/flyteidl2.workflow.RunService`,
+  `/flyteidl2.task.TaskService`, `/flyteidl2.dataproxy.DataProxyService`
+
+In `flyte-binary`, if you enable `ingress.apiJwtIngress`, the API paths move to that separate Ingress
+and this one serves only the console.
+
+In the `flyte-binary` chart, the auth-discovery paths (`/.well-known/oauth-authorization-server`
+and `/flyteidl2.auth.AuthMetadataService`) are not on this ingress. That chart routes
+them only through a separate Ingress, which it creates when you set
+`ingress.wellknownIngress.enabled` (default `false`). The `flyte-core` chart routes
+them on its main ingress unless you enable `ingress.wellknownIngress`. See
+[Authentication and SSO](./authentication).
 
 ## External dependencies
 

@@ -15,7 +15,7 @@ variants: +flyte +union
 Reach for `MCPAppEnvironment` when:
 
 - You have domain-specific logic (database lookups, internal APIs, business rules, retrieval over your own corpus) that you want to package as MCP tools.
-- You want an LLM client like Claude Code, Claude Desktop, or OpenCode to call those tools over a stable, authenticated HTTP endpoint.
+- You want an LLM client like Claude Code, Claude Desktop, or OpenCode to call those tools over a stable HTTP endpoint.
 - You want the tool server to run on {{< key product_name >}} infrastructure, with the same image, secrets, resources, and autoscaling story as any other app.
 
 If instead you want assistants to *operate your {{< key product_name >}} cluster* (run tasks, inspect runs, read logs, search docs), use [`FlyteMCPAppEnvironment`](./flyte_mcp_server). It ships those tools for you. The two can also run side by side as separate apps.
@@ -104,5 +104,15 @@ Replace `<YOUR_HOST>` with the hostname from `handle.endpoint`. If you deployed 
 1. **Write clear docstrings**: The docstring on each `@mcp.tool()` function is what the LLM sees when deciding whether and how to call it. Treat it as the tool's API contract: describe the purpose, arguments, and return value.
 2. **Use precise type hints**: FastMCP derives the tool's input schema from your function signature, so accurate types lead to better-formed tool calls.
 3. **Keep tools focused**: Prefer several small, single-purpose tools over one tool with many modes. LLMs select narrowly-scoped tools more reliably.
-4. **Require auth in production**: Keep `requires_auth=True` (the default) so only authenticated clients can reach your tools.
-5. **Right-size resources**: Start small (1 CPU, 512Mi) and scale up only if profiling shows you need to.
+4. **Right-size resources**: Start small (1 CPU, 512Mi) and scale up only if profiling shows you need to.
+
+{{< variant union >}}
+{{< markdown >}}
+5. **Require auth in production**: Keep `requires_auth=True` (the default) so only authenticated clients can reach your tools.
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+5. **Authenticate at the ingress**: In open-source Flyte, apps are public by default and `requires_auth=True` doesn't restrict who can reach your tools. Put ingress authentication in front of a deployed server that validates your clients' bearer tokens. The browser login in [Enable app serving](../../../oss-deployment/app-serving) doesn't do this.
+{{< /markdown >}}
+{{< /variant >}}

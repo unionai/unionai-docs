@@ -37,10 +37,12 @@ To notify on multiple phases with the same notification:
 
 The backend substitutes template variables at delivery time in these fields:
 
-- `notify.Slack`: `message` and `blocks`
-- `notify.Teams`: `title`, `message`, and `card`
-- `notify.Email`: `subject`, `body`, and `html_body`
-- `notify.Webhook`: `body`
+- `flyte.notify.Slack`: `message` and `blocks`
+- `flyte.notify.Teams`: `title`, `message`, and `card`
+- `flyte.notify.Email`: `subject`, `body`, and `html_body`
+- [Custom webhooks](#custom-webhook-notifications): `body`
+
+Other fields aren't substituted. In particular, a variable in a webhook's `url` or `headers` value isn't replaced: the backend uses it as written.
 
 The available variables:
 

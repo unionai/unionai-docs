@@ -157,7 +157,7 @@ Add the entry point to your `pyproject.toml`:
 name = "my_transformer"
 version = "0.1.0"
 description = "Custom type transformer"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 
 [project.entry-points."flyte.plugins.types"]

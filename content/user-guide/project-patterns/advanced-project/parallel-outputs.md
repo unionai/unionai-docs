@@ -16,15 +16,15 @@ within a task.
 
 The pipeline generates three outputs: markdown, HTML, and an executive summary.
 Only `generate_summary` uses `@flyte.trace` because it makes an LLM call.
-The markdown and HTML functions are simple, deterministic transformations that
-don't benefit from checkpointing:
+The markdown and HTML functions are simple local transformations that don't
+benefit from checkpointing:
 
 {{< code file="/unionai-examples/v2/user-guide/advanced-project/generate.py" lang="python" fragment="format-functions" >}}
 
 ### When to trace and when not to
 
 Use `@flyte.trace` for operations that are expensive, non-deterministic, or
-call external APIs (like `generate_summary`). Skip it for cheap, deterministic
+call external APIs (like `generate_summary`). Skip it for cheap, local
 transformations (like `format_as_markdown` and `format_as_html`) where
 re-running on retry is trivial.
 
@@ -79,14 +79,15 @@ with flyte.group("formatting"):
     markdown, html, summary = await asyncio.gather(...)
 ```
 
-In the Flyte UI, the traced call within the group is visible:
+In the Flyte UI, the traced calls within the group are visible. `call_llm`, which
+`generate_summary` calls, is also traced and appears next to it. The markdown and
+HTML functions are plain async functions, so they don't appear:
 
 ```
 format_outputs
 └── formatting
-    ├── format_as_markdown
-    ├── format_as_html
-    └── generate_summary (traced)
+    ├── generate_summary (traced)
+    └── call_llm (traced)
 ```
 
 ## Collecting outputs in a directory
@@ -114,8 +115,7 @@ artifact storage, making it available to downstream tasks or applications.
 
 ## The batch pipeline
 
-The batch pipeline processes multiple topics in parallel, demonstrating where
-`ReusePolicy` truly shines:
+The batch pipeline processes multiple topics in parallel:
 
 {{< code file="/unionai-examples/v2/user-guide/advanced-project/generate.py" lang="python" fragment="batch-pipeline" >}}
 
@@ -123,10 +123,28 @@ The batch pipeline processes multiple topics in parallel, demonstrating where
 
 1. **Fan out refine_all**: Process all topics in parallel using `asyncio.gather`
 2. **Fan out format_all**: Format all reports in parallel
-3. **Return list of Dirs**: Each directory contains one report's outputs
+3. **Collect into one Dir**: Download each report's directory into a subdirectory named for
+   its topic, and return the parent as a single `Dir`
 
-With 5 topics, each making ~7 LLM calls, the reusable container pool handles
-~35 LLM calls efficiently without cold starts.
+The pipeline returns one `Dir` rather than `list[Dir]` so that the [serving app](./serving-app)
+can read it: an app's `RunOutput` parameter resolves to a single string, file, or directory.
+
+{{< variant union >}}
+{{< markdown >}}
+
+With 5 topics, each making ~7 LLM calls, the pipeline makes ~35 LLM calls. The
+reusable container pool serves them from warm containers, without cold starts.
+
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+
+The `ReusePolicy` on `llm_env` takes effect only when the pipeline runs on a Union
+backend. See [Reusable containers](../../tasks/task-configuration/reusable-containers).
+
+{{< /markdown >}}
+{{< /variant >}}
 
 ## Running the pipeline
 
@@ -142,7 +160,7 @@ The pipeline will:
 
 1. Process all topics in parallel (each with iterative refinement)
 2. Format all reports in parallel
-3. Return a list of directories, each containing a report's outputs
+3. Return one directory with a subdirectory per topic, each holding that report's outputs
 
 ## Cost optimization tips
 
@@ -183,6 +201,9 @@ llm_env = flyte.TaskEnvironment(
 )
 ```
 
+{{< variant union >}}
+{{< markdown >}}
+
 ### 4. Scale the batch
 
 The batch pipeline already processes topics in parallel. To handle larger batches,
@@ -198,6 +219,9 @@ reusable=flyte.ReusePolicy(
 
 With 4 replicas × 4 concurrency = 16 slots, you can process 16 topics' refinement
 tasks concurrently.
+
+{{< /markdown >}}
+{{< /variant >}}
 
 ## Next steps
 

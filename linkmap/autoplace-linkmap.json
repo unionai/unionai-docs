@@ -1,0 +1,27 @@
+{
+  "packages": {
+    "flyteplugins.autoplace": "/api-reference/integrations/autoplace/"
+  },
+  "identifiers": {
+    "flyteplugins.autoplace.AutoPlaceEnvironment": "/api-reference/integrations/autoplace/autoplaceenvironment/",
+    "AutoPlaceEnvironment": "/api-reference/integrations/autoplace/autoplaceenvironment/",
+    "flyteplugins.autoplace.AutoPlaceSettings": "/api-reference/integrations/autoplace/autoplacesettings/",
+    "AutoPlaceSettings": "/api-reference/integrations/autoplace/autoplacesettings/",
+    "flyteplugins.autoplace.AutoPlaceTaskTemplate": "/api-reference/integrations/autoplace/autoplacetasktemplate/",
+    "AutoPlaceTaskTemplate": "/api-reference/integrations/autoplace/autoplacetasktemplate/",
+    "flyteplugins.autoplace.CapacityProvider": "/api-reference/integrations/autoplace/capacityprovider/",
+    "CapacityProvider": "/api-reference/integrations/autoplace/capacityprovider/",
+    "flyteplugins.autoplace.NoCapacityError": "/api-reference/integrations/autoplace/nocapacityerror/",
+    "NoCapacityError": "/api-reference/integrations/autoplace/nocapacityerror/",
+    "flyteplugins.autoplace.PodSet": "/api-reference/integrations/autoplace/podset/",
+    "PodSet": "/api-reference/integrations/autoplace/podset/",
+    "flyteplugins.autoplace.Reservation": "/api-reference/integrations/autoplace/reservation/",
+    "Reservation": "/api-reference/integrations/autoplace/reservation/"
+  },
+  "methods": {
+    "flyteplugins.autoplace.podset_from_resources": "/api-reference/integrations/autoplace/#podset_from_resources",
+    "flyteplugins.autoplace.register_provider": "/api-reference/integrations/autoplace/#register_provider",
+    "flyteplugins.autoplace.reservation_name": "/api-reference/integrations/autoplace/#reservation_name",
+    "flyteplugins.autoplace.resolve_provider": "/api-reference/integrations/autoplace/#resolve_provider"
+  }
+}

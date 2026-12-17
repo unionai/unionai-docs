@@ -14,11 +14,14 @@ Union.ai's **Zero Trust security** architecture rests on a foundational division
 In the Union-Managed model, Union.ai manages the data plane over a private connection. In the Self-Managed model, the customer manages the data plane themselves. In both cases, the same security controls apply, and the same [data residency guarantees](../data-protection/classification-and-residency) hold.
 
 The control plane stores only orchestration metadata: run IDs, schedules, phase transitions, task
-definitions, error messages, and the RBAC graph, all encrypted at rest. Bulk data is referenced by
-signed URI only and never touches it. The data plane runs entirely in the customer's cloud account,
-holds all computation and all customer data, and uses workload identity federation (IRSA, Workload
-Identity, Azure Workload Identity) rather than static credentials, so no long-lived access keys are
-stored there.
+definitions, error messages, and the RBAC graph, all encrypted at rest. Bulk data never touches it:
+the control plane records only the storage URI of each input and output. The data plane runs
+entirely in the customer's cloud account or on-premises infrastructure and holds all computation
+and all customer data. On AWS, GCP, and Azure, it accesses the customer's cloud resources through
+workload identity federation (IRSA, Workload Identity, Azure Workload Identity) rather than static
+cloud credentials, so no long-lived cloud access keys are stored there. [Self-Managed data planes on other
+infrastructure](../../deployment/selfmanaged/infrastructure-recommendations/_index) can use
+object-storage access keys instead.
 
 All communication runs outbound-only over direct gRPC. Customer-data requests reach the data plane
 through the Direct-to-Data-Plane tunnel and terminate at an Envoy router inside the customer's

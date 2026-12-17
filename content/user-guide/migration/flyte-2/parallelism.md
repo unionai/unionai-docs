@@ -34,10 +34,10 @@ See the [Asynchronous model](./overview#asynchronous-model) guide for the concep
 |---|---|---|
 | Syntax | `list(flyte.map(fn, items))` | `await asyncio.gather(*tasks)` |
 | Concurrency limit | Built-in `concurrency=N` | Use `asyncio.Semaphore` |
-| Streaming / as-completed | No | Yes, via `asyncio.as_completed()` |
+| Streaming results | Yes, in input order | Yes, in completion order via `asyncio.as_completed()` |
 | Error handling | `return_exceptions=True` | Check return type |
 
-Use **`flyte.map`** for the smallest change from Flyte 1 `map_task`, or when you're stuck in synchronous code. Use **`asyncio.gather`** for new code where you want streaming results or fine-grained concurrency control.
+Use **`flyte.map`** for the smallest change from Flyte 1 `map_task`, or when you're stuck in synchronous code. Use **`asyncio.gather`** for new code where you want fine-grained concurrency control, and `asyncio.as_completed()` when you want results in completion order.
 
 ### Concurrency control and error handling
 

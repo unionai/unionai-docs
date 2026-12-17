@@ -2,7 +2,7 @@
 title: WebhookPluginError
 description: "Base class for all errors raised by this plugin."
 icon: exclamation-triangle
-version: 2.15.0
+version: 2.17.2
 variants: +flyte +union
 layout: py_api
 ---

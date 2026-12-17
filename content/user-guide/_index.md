@@ -93,6 +93,18 @@ Durable, self-healing agents built from tasks and apps, with sandboxing and MCP.
 
 {{< variant union >}}
 
+{{< grid >}}
+
+{{< link-card target="vm-sandboxes" icon="shield-lock" title="Sandbox VMs" >}}
+Run untrusted code in fast, isolated microVMs on your own Kubernetes clusters, with disks and memory you can save, fork, and restore.
+{{< /link-card >}}
+
+{{< /grid >}}
+
+{{< /variant >}}
+
+{{< variant union >}}
+
 {{< markdown >}}
 
 ## Artifacts and factories
@@ -149,6 +161,10 @@ Group clusters into pools, register clusters, and create queues that route and r
 
 {{< link-card target="costs" icon="currency-dollar" title="Costs" >}}
 See what the compute behind your tasks, environments, and apps costs, from the whole organization down to a single action.
+{{< /link-card >}}
+
+{{< link-card target="plan-and-usage" icon="pie-chart" title="Plan and usage" >}}
+See your organization's plan, its limits, and how close your work has come to each limit.
 {{< /link-card >}}
 
 {{< /grid >}}

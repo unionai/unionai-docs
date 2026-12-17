@@ -54,9 +54,7 @@ To run an agent built with Google ADK on Vertex AI, use `flyteplugins-agents-goo
 
 ## Route calls through the Inference Gateway
 
-To add budgets, fallbacks, and guardrails, [add Google Vertex AI to the Inference Gateway](../inference-gateway/providers#add-a-hosted-provider), then [point your client at the gateway](../inference-gateway/use-from-tasks-and-apps). See [Choose direct calls or the gateway](./_index#choose-direct-calls-or-the-gateway).
-
-The gateway can use only org-wide secrets, so it doesn't list the project-scoped secret you created above. To have the gateway authenticate with this service account, store the key again as an org-wide secret: run the same `flyte create secret` command without `--project` and `--domain`. If your organization has more than one cluster pool, add `--cluster-pool` with the gateway's pool.
+To add budgets, fallbacks, and guardrails, [add Google Vertex AI to the Inference Gateway](../inference-gateway/providers#add-a-hosted-provider), then [point your client at the gateway](../inference-gateway/use-from-tasks-and-apps). The gateway can't use the project-scoped secret created above, so to have the gateway authenticate with this service account, store the key file again: run the same `flyte create secret` command without `--project` and `--domain`. If your organization has more than one cluster pool, also pass `--cluster-pool` with the gateway's pool. See [Org-wide secrets in a multi-cluster deployment](../../tasks/task-configuration/secrets#org-wide-secrets-in-a-multi-cluster-deployment) and [Choose direct calls or the gateway](./_index#choose-direct-calls-or-the-gateway).
 
 {{< /markdown >}}
 {{< /variant >}}

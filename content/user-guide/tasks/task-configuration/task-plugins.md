@@ -102,7 +102,7 @@ Most compute plugins are enabled by default on Union or can be enabled upon requ
 
 Beyond compute plugins, Flyte also supports **integrations** with external SaaS services and internal systems through **connectors**. These allow you to interact with:
 
-- **Data warehouses**: Snowflake, BigQuery, Redshift
+- **Data warehouses**: Snowflake, BigQuery
 - **Data platforms**: Databricks
 - **Custom services**: Your internal APIs and services
 

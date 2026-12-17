@@ -51,7 +51,7 @@ You can further partition your deployment so that each Flyte domain-project pair
 
 In addition, clusters are grouped into cluster pools. Each cluster pool will have its own metadata bucket. You can group your clusters into pools based on your own criteria, for example, by the type of workloads that will run on them, or by region (Enterprise plan).
 
-See [Multi-cluster](../multi-cluster) for more information.
+Tell the Union.ai team which domains or domain-project pairs each cluster serves, and how to group the clusters into pools.
 
 ## Account ID
 
@@ -70,8 +70,9 @@ If you are provisioning your own VPC, provide the VPC ID.
 
 Each cluster has its own internal object store that is used to store data used in the execution of workflows.
 This includes task input-output metadata, task input-output raw data, Flyte Decks data, and fast registration data.
-The data retention policy defines the maximum time this data is stored, after which it is automatically deleted.
-The retention period is set by your Union.ai plan.
+The data retention policy defines the maximum time task input-output metadata, task input-output raw data, and Flyte Decks data are stored, after which they are automatically deleted.
+On AWS and GCP, fast registration data is kept in a separate bucket and is not deleted by a retention period.
+Union.ai sets the retention period for each data plane.
 See [Data retention policy](../data-retention-policy) for more details.
 
 ## Worker node groups
@@ -206,9 +207,9 @@ Values provided by you are in single quotes (').
 
 ## After deployment
 
-Once Union.ai has configured and deployed your cluster(s), you will be able to see your data plane setup in **Usage > Compute**.
+Once Union.ai has configured and deployed your cluster(s), you can see your data plane setup in **Settings → Clusters**.
 
 ## Adjusting your configuration
 
 To make changes to your cluster configuration, go to the [Union.ai Support Portal](https://support.union.ai).
-This portal also accessible from **Usage > Compute** through the **Adjust Configuration** button.
+You can also request changes from **Settings → Clusters** through the **Adjust configuration** button, which opens a node group configuration form.

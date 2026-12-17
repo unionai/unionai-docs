@@ -11,7 +11,6 @@ variants: -flyte +union
 Union.ai has two plans, **Team** and **Enterprise**. Every self-service sign-up starts on Team.
 To see your plan, go to **Settings → Plan & Invoices**.
 
-A feature is either in a plan or it isn't. There are no add-ons.
 For rates per action, vCPU, memory, and GPU, see [Union.ai pricing](https://www.union.ai/pricing).
 
 | | Team | Enterprise |
@@ -28,10 +27,9 @@ In the tables below, ✓ means included and – means not included.
 
 | Feature | Team | Enterprise |
 |---|---|---|
-| How you pay | $950 monthly minimum, charged on the 1st and issued back as a $950 usage credit. Unused credit expires at the end of the month. Renews automatically. | Annual commit, paid up front and fully credited. The rate card continues as overage after the commit is consumed. |
+| How you pay | $950 monthly minimum, charged each billing month and issued back as a $950 usage credit. Unused credit expires at the end of the billing month. Renews automatically. | Annual commit, paid up front and fully credited. The rate card continues as overage after the commit is consumed. |
 | Usage rates | The four published monthly ladders | One rate per meter (the bottom of each ladder), with no bands |
 | Monthly action ceiling | None | None |
-| Single-tenant control plane | – | ✓ |
 | Guided Install (one-time) | Standard $5,000, Advanced from $15,000 | Standard $5,000, Advanced from $15,000 |
 
 ### Deployment
@@ -53,10 +51,18 @@ In the tables below, ✓ means included and – means not included.
 | Concurrent actions | 10,000 | Custom |
 | Fanout (actions per run) | 200,000 | Custom |
 | Apps | ✓ | Custom |
+| Deploys (`inventory_rps`): requests per second to deploy tasks and triggers, and to create or update apps | 10 by default | 200 by default |
+| Run creation (`create_run_rps`): requests per second to create runs, including tracked runs | 50 by default | 1,000 by default |
+| Runtime (`runtime_rps`): requests per second to enqueue actions and watch them for updates | 100 by default | 100,000 by default |
+| Secrets per organization on Union-Managed data planes, not counting those Union.ai provisions | 100 | 1,000 by default |
 | Named artifacts | Unlimited. Each version is billed as an action. | Unlimited. Each version is billed as an action. |
-| Tracked runs | Unlimited. Each run is billed as an action. | Unlimited. Each run is billed as an action. |
-| Retention | 30 days, with 90-day trends | Custom, contractual |
+| Tracked runs | Unlimited. Each finished action of a tracked run is billed at the action ladder's rates, counted on a separate ladder and invoice line. | Unlimited. Each finished action of a tracked run is billed at the action rate, on its own invoice line. |
+| Retention | 30 days, with 60-day trends. Runs that finished longer ago are hidden, and stopped apps and inactive triggers last changed longer ago are hidden from lists. 30 days after that, they are deleted, along with the runs' actions and cache entries written longer ago. | Custom, contractual. Runs, stopped apps, and inactive triggers past it are hidden the same way. |
+| Analytics data | Dashboards and trends read from an analytics copy of your runs, apps, and triggers. Anything deleted, whether by you or by retention, is removed from that copy within about a week. | Same as Team |
 | Extended retention or deletion terms beyond 30 days | – | ✓ |
+
+The Deploys, Run creation, and Runtime rate limits apply per organization.
+The control plane refuses a request over its limit with `RESOURCE_EXHAUSTED`.
 
 ### Identity and security
 

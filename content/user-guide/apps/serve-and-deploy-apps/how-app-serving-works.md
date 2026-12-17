@@ -58,8 +58,8 @@ Where `app` is the variable name of the `AppEnvironment` object.
 
 `flyte.serve()` returns an `App` object with:
 
-- `url`: The app's URL
-- `endpoint`: The app's endpoint URL
+- `url`: The URL of the app's page in the console
+- `endpoint`: The app's public URL, where the app itself is served
 - `deployment_status`: Current status of the app
 - `name`: App name
 

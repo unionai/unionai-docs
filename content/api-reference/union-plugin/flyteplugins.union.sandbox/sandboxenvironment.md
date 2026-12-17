@@ -2,7 +2,7 @@
 title: SandboxEnvironment
 description: "A sandbox definition: secrets, env vars, resources, network and lifetime."
 icon: braces
-version: 0.26.2
+version: 0.26.3
 variants: -flyte +union
 layout: py_api
 ---
@@ -130,6 +130,7 @@ def connect(
     create: bool = True,
     volume: SessionVolume = None,
     volumes: SessionMounts = None,
+    snapshot: Optional[SandboxSnapshot] = None,
     ready_timeout: Union[int, timedelta] = 120,
     on_exit: OnExit = 'detach',
     keep: Union[int, timedelta] = datetime.timedelta(seconds=600),
@@ -187,6 +188,18 @@ its disk is, not committed as a version of the volume), so the
 sandbox carries on with what it wrote. ``sb.volumes`` lists them on
 every connect, as the sandbox's node says.
 
+``snapshot`` (a committed `SandboxSnapshot`, from
+`Sandbox.snapshot` or `Sandbox.suspend`, instead of
+``volume``) has a sandbox this call creates restored from it: its
+memory and processes run on from that instant, on a copy of its disk,
+with the volumes the snapshot took. It is how a running sandbox is
+forked into a named, resumable one. A restore needs the snapshot's cpu
+and memory (``snapshot.vcpus``, ``snapshot.mem_mib``) on this
+environment, and a node like the one it was taken on. A sandbox of
+that name that exists already is connected to as it is (check
+``sb.connected == "created"``); ``snapshot`` goes with neither
+``volumes`` nor ``create=False``.
+
 Leaving the block does ``on_exit`` to it: ``"detach"`` (the default)
 leaves it running, for the next connect; ``"suspend"`` pauses it for
 ``keep`` (seconds or a ``timedelta``, at most an hour; 0 ends it once
@@ -216,6 +229,7 @@ connect's own loop, and should return at once.
 | `create` | `bool` | |
 | `volume` | `SessionVolume` | |
 | `volumes` | `SessionMounts` | |
+| `snapshot` | `Optional[SandboxSnapshot]` | |
 | `ready_timeout` | `Union[int, timedelta]` | |
 | `on_exit` | `OnExit` | |
 | `keep` | `Union[int, timedelta]` | |

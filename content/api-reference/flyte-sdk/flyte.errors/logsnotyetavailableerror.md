@@ -2,7 +2,7 @@
 title: LogsNotYetAvailableError
 description: "This error is raised when the logs are not yet available for a task."
 icon: exclamation-triangle
-version: 2.15.0
+version: 2.17.2
 variants: +flyte +union
 layout: py_api
 ---

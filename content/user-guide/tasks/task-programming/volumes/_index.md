@@ -187,6 +187,9 @@ to get your hands on a volume is the first one: it needs no cluster.
 - Artifact publication: `Volume.new(artifact=...)`, `fork(artifact=...)`, and
   `publish_artifact=` / `artifact_version=` on `commit()` and `finalize()` -
   see [Tracking versions as artifacts](./versions#tracking-versions-as-artifacts).
+- Copying and promotion: `flyteplugins.union.io.Volume.clone()` with `since=`,
+  `artifact=`, and `publish_artifact=` - see
+  [Copy a volume to another bucket](./versions#copy-a-volume-to-another-bucket).
 - Reporting: `vol.report = True` or `$UNION_VOLUME_REPORT` - see
   [Debugging a mount](./performance#debugging-a-mount).
 - Caching: `allow_volumes(cache_size=...)` and

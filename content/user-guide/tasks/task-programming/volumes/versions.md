@@ -3,15 +3,16 @@ title: Versions, artifacts and lineage
 icon: diagram-3
 weight: 3
 variants: -flyte +union
-description: Publish each sealed Volume version to the artifact registry with a stable name and parent edges, and pin a specific version from an unrelated run by locator.
+description: Publish each sealed Volume version to the artifact registry with a stable name and parent edges, pin a specific version from an unrelated run by locator, and copy versions into another bucket.
 ---
 
 # Versions, artifacts and lineage
 
 A volume's version history is durable on its own. This page is about reaching
 it from outside: publishing versions to the artifact registry so they have
-stable names and visible parent edges, and addressing one exact version from
-somewhere that has no task input to receive it.
+stable names and visible parent edges, addressing one exact version from
+somewhere that has no task input to receive it, and copying versions into
+another bucket.
 
 ## Tracking versions as artifacts
 
@@ -21,7 +22,8 @@ sealed version to the artifact registry, where it has a stable name, is
 searchable across runs, and carries an explicit parent edge to the version it
 came from.
 
-Declare the identity once, when the volume is created:
+Declare the identity once, when the volume is created, and set
+`produces_artifacts=True` on every task that returns the volume:
 
 ```python
 @env.task(produces_artifacts=True)
@@ -33,6 +35,10 @@ async def build_index() -> RWVolume:
 
     return vol    # the committed version is published as artifact "search-index"
 ```
+
+Both are needed. A task without `produces_artifacts=True` registers nothing and
+raises no error, so the volume is missing from `flyte get volumes` and the
+console. See [Task outputs as artifacts](../../../artifacts/task-outputs).
 
 `artifact=True` publishes under the volume's own name. Pass a string to publish
 under a different name, or a `flyte.artifacts.Metadata` when you want a
@@ -99,8 +105,12 @@ the versions you chose to publish.
 A published version defaults to the seal's **identity hash**, which covers the
 committed index and where its chunks live. Every seal writes a new index, so
 every seal is its own version; publishing the *same* seal twice is idempotent
-rather than duplicating it. Pass `artifact_version="v3"` to `commit()` or
-`finalize()` to choose the version string yourself.
+rather than duplicating it. To choose the version string yourself, pass
+`artifact_version="v3"` with `publish_artifact=True` to `commit()` or
+`finalize()`. A version published by returning the volume uses the identity
+hash, unless the caller declares the output with
+[`flyte.artifacts.produces`](../../../artifacts/declared-artifacts): the
+caller's declaration sets the name and version.
 
 Each version records a parent edge pointing at the previous *published* version
 of the same artifact, so the registry mirrors the branching shape of the
@@ -111,10 +121,15 @@ every published version carries:
 | Attribute | What it holds |
 |---|---|
 | `volume/name` | The volume's name |
-| `volume/locator` | The locator for this exact version, for `Volume.from_locator()` |
+| `volume/locator` | The locator of this version, for `Volume.from_locator()`, except as noted below |
 | `volume/used_bytes` | Bytes used at the seal |
 | `volume/inode_count` | Files, directories and symlinks at the seal |
 | `volume/metadata_store` | The metadata store backing the volume |
+
+When a task returns a mounted `RWVolume` and it's finalized as the task's
+output, these attributes are read before that final seal. `volume/locator`,
+`volume/used_bytes` and `volume/inode_count` then describe the volume's previous
+commit, or are missing if it was never committed.
 
 ### Branching under a different artifact
 
@@ -132,8 +147,10 @@ candidate = await base.fork(
 )
 ```
 
-Pass `artifact=None` to detach a branch from the registry entirely: it still
-commits durable versions, it just publishes none of them.
+Pass `artifact=None` to give a branch no artifact identity: returning it
+publishes nothing, unless the caller declares the output with
+`flyte.artifacts.produces`. `publish_artifact=True` on `commit()` or
+`finalize()` still publishes a version, under the volume's name.
 
 > [!NOTE]
 > Publishing is best-effort by design. If the registry is unreachable the seal
@@ -175,6 +192,124 @@ async def consume(addr: str) -> int:
 The locator stays resolvable as long as the producing run's outputs are
 retained. `locator` is `None` for a freshly created volume that hasn't been
 committed yet: there's no published version to point at.
+
+## Copy a volume to another bucket
+
+`flyteplugins.union.io.Volume.clone()` copies a committed version into another
+bucket, for example to promote an index you built in a development bucket into
+staging. The copy is a volume of its own: its data lives only in the
+destination, so the source can expire, be deleted, or lose access without
+affecting it. Requires `flyteplugins-union` 0.19.1 or later.
+
+```python
+import flyte
+from flyteplugins.union.io import ROVolume, allow_volumes
+
+env = flyte.TaskEnvironment(
+    name="promote-index",
+    # boto3 copies between two S3 buckets
+    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union", "boto3"),
+    pod_template=allow_volumes(),
+)
+
+@env.task
+async def promote(dev: ROVolume) -> ROVolume:
+    return await dev.clone(
+        "s3://staging-bucket/volumes",
+        artifact="search-index-staging",
+        publish_artifact=True,
+    )
+```
+
+`clone()` copies the version's index and the data it references, nothing else.
+The object store copies the data server-side (S3 `CopyObject`, a GCS rewrite,
+an Azure blob copy), so none of it passes through the task. The clone has the
+same type as the source: an `ROVolume` clones to an `ROVolume`, and a
+[block volume](./block-volumes) to a block volume of the same size. Mount or
+fork it like any other volume.
+
+To write to a clone or its forks, make the clone with `flyteplugins-union`
+0.26.3 or later. Writes to a clone made with an earlier version fail. Clone it
+again with 0.26.3 or later to get a writable copy.
+
+### Promote later versions
+
+Keep iterating in the development bucket and promote each version you want:
+version 10 today, version 15 next week. Clones of one volume, its versions, and
+its forks share data in a destination, so promoting version 15 copies only the
+data that version 10 didn't already bring. Both versions stay available in the
+destination.
+
+To find what the destination already holds, `clone()` compares the version
+with an earlier clone there, the **baseline**. By default the baseline is the
+last clone of the volume into that destination. Pass `since=` to choose it, for
+example the latest version of the destination's artifact:
+
+```python
+from flyte.remote import Artifact
+
+@env.task
+async def promote_since(dev: ROVolume, staged: ROVolume) -> ROVolume:
+    return await dev.clone(
+        "s3://staging-bucket/volumes",
+        artifact="search-index-staging",
+        since=staged,
+        publish_artifact=True,
+    )
+
+flyte.init_from_config()
+run = flyte.run(
+    promote_since,
+    dev=Artifact.get("search-index"),
+    staged=Artifact.get("search-index-staging"),
+)
+```
+
+- `since=` must be a clone of the same volume into the same destination.
+  Anything else raises `flyteplugins.union.errors.VolumeCloneUnsupported`.
+- If the destination holds no earlier clone, or its index can't be read,
+  `clone()` lists the destination's data instead. The result is the same, but
+  the clone is slower.
+- An older baseline can make `clone()` copy more than it needs to, never less.
+
+### Clone options
+
+| Parameter | What it sets |
+|---|---|
+| `destination` | The bucket URI to copy into, such as `s3://staging-bucket/volumes`. |
+| `name` | The clone's name. Defaults to the source's name. |
+| `artifact` | The clone's artifact identity, with the same values as on `fork()`. Defaults to the source's identity. |
+| `publish_artifact`, `artifact_version` | Publish the clone to the artifact registry, as on `commit()`. |
+| `since` | The baseline. Defaults to the last clone of the volume into `destination`. |
+| `metadata_prefix` | Where the clone's index is written. Not inherited from the source. |
+| `region` | The destination bucket's region (S3). Defaults to the source's region. |
+| `concurrency` | Copy requests in flight. Defaults to `64`. |
+
+### Copy behavior
+
+- **Committed versions only.** `clone()` copies the last committed version. If
+  the source is mounted, writes since its last `commit()` aren't included. A
+  volume that has never been committed can't be cloned.
+- **Destinations.** A destination in the source's bucket works on S3, GCS, and
+  Azure. Copying between two S3 buckets needs `boto3` in the task image. Any
+  other pair, including two GCS buckets, two Azure containers, or two different
+  storage backends, raises `flyteplugins.union.errors.VolumeCloneUnsupported`.
+- **Where the data lands.** As for every volume, the data is stored at the
+  root of the destination bucket, not under the path in `destination`. That
+  path holds the clone's bookkeeping.
+- **Permissions.** The task's credentials need read and list access to the
+  source bucket, and read, list, and write access to the destination bucket.
+- **Where the index lives.** Inside a task, the clone's index is written with
+  the task's outputs, like any version the task commits, and stays readable as
+  long as that run's outputs are retained. Outside a task, it defaults to
+  `<destination>/versions`. To write it elsewhere, pass `metadata_prefix=` an
+  object-store prefix.
+- **Artifacts.** Without `artifact=`, the clone keeps the source's artifact
+  identity, so `publish_artifact=True` publishes it as a version of the
+  source's artifact. Pass `artifact=` to publish under the destination's own
+  name. See [Tracking versions as artifacts](#tracking-versions-as-artifacts).
+- **Retries.** A failed clone publishes nothing and leaves only unreferenced
+  data in the destination. Run it again.
 
 ## Next
 

@@ -179,7 +179,7 @@ For other providers, use a framework that supports several model providers, such
 
 ## Choose direct calls or the gateway
 
-Calling a provider directly needs the fewest moving parts. The [Inference Gateway](../inference-gateway/_index) supports all of the providers above, including Fireworks, behind one endpoint.
+Calling a provider directly needs the fewest moving parts. The [Inference Gateway](../inference-gateway/_index) puts providers behind one endpoint. In the console, you can add OpenAI, Anthropic, Amazon Bedrock, Vertex AI, Fireworks, TypeSafe, and Gemini. The console lists other providers but greys them out, with the tooltip "Coming soon. Ask Union for access."
 
 | | Direct call | Inference Gateway |
 |---|---|---|
@@ -189,7 +189,7 @@ Calling a provider directly needs the fewest moving parts. The [Inference Gatewa
 | **Prompt and answer checks** | Write them into each task or app | Global guardrails on every call |
 | **Spend across teams** | One view per provider account | One view per virtual key |
 
-To move to the gateway, [add the provider](../inference-gateway/providers#add-a-hosted-provider), which stores the key as an organization-wide secret, then [point your client at the gateway](../inference-gateway/use-from-tasks-and-apps).
+To move to the gateway, [add the provider](../inference-gateway/providers#add-a-hosted-provider) with an organization-wide secret, then [point your client at the gateway](../inference-gateway/use-from-tasks-and-apps).
 
 {{< /markdown >}}
 {{< /variant >}}

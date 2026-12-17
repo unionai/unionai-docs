@@ -18,7 +18,7 @@ Everything else is still a Volume: it lives in object storage, `commit()` record
 immutable versions, forks are copy-on-write and share unchanged data, and you
 pass it between tasks like any other Volume. What changes is the trade-off:
 block volumes are much faster on workloads made of many small files, in return
-for a size limit, a single writer, and a cluster-level opt-in.
+for a size limit and a single writer.
 
 ## When to use a block volume
 
@@ -29,8 +29,10 @@ files**, and the same state should carry over from one run to the next:
 - **Package caches and environments.** pip and uv caches, virtualenvs,
   `node_modules`, Cargo and Maven repositories.
 - **Source trees and workspaces.** Checkouts that a build or agent churns through
-  file by file, when the code that writes them is trusted. An agent sandbox that
-  runs model-written code belongs on a regular Volume.
+  file by file, when the code that writes them is trusted. An agent workspace in a
+  task pod that runs model-written code belongs on a regular Volume.
+- **Data for Sandbox VMs.** A sandbox mounts block volumes only. See
+  [Mount volumes](../../../vm-sandboxes/volumes).
 
 These workloads are dominated by per-file metadata operations, which is exactly
 where a regular Volume pays the most. Measured on the same cluster:
@@ -62,7 +64,7 @@ Stay with a **regular Volume** when:
 | **Immutable version type** | `ROVolume` | `ROBlockVolume` (an `ROVolume`) |
 | **Read-only mounts** | Yes, any number at once | No: fork, then mount the fork |
 | **Browse files without mounting** | Yes (`flyte explore volume`) | No |
-| **Cluster setup** | Mount broker | Mount broker **and** an administrator opt-in |
+| **Cluster setup** | Mount broker | Mount broker; allowed by default, an administrator can restrict it |
 
 ## Setup
 
@@ -86,7 +88,7 @@ task controls. The mount broker therefore allows block volumes only for the
 workloads the cluster administrator permits, by namespace, by service account,
 or both. By default, a single-namespace cluster allows only pods in the data
 plane's own namespace, and a multi-namespace cluster allows every pod. If a task
-isn't allowed, its `mount()` fails with the broker's reason. On a self-managed cluster, see
+isn't allowed, its `mount()` fails with the broker's reason. On a Self-Managed cluster, see
 [Enable block volumes](../../../../deployment/selfmanaged/configuration/volumes#enable-block-volumes).
 
 > [!NOTE]
@@ -267,6 +269,10 @@ bytes and files, with headroom. Pass `size=` to choose it yourself. Both
 methods return the new volume already mounted, so you can keep working in it
 before you finalize it. The source isn't modified.
 
+A [Sandbox VM](../../../vm-sandboxes/volumes) mounts block volumes only. To use
+a regular Volume's files in a sandbox, convert it with `from_volume` first. See
+[Mount a regular volume](../../../vm-sandboxes/volumes#mount-a-regular-volume).
+
 ## Trade-offs
 
 - **A size limit.** Choose a generous `size`: an unused size costs nothing. Grow
@@ -288,6 +294,7 @@ before you finalize it. The source isn't modified.
 - Trimming: `$UNION_VOLUME_EARLY_TRIM_S`, `$UNION_VOLUME_COMMIT_TRIM_INTERVAL_S`
   and `$UNION_VOLUME_TRIM`. See
   [Checkpoint while you work](#checkpoint-while-you-work).
-- The rest of the Volume model (forking, artifacts, locators and the chunk
-  cache) works the same way. See [Volumes](./_index).
+- The rest of the Volume model (forking, artifacts, locators, the chunk
+  cache, and [copying to another bucket](./versions#copy-a-volume-to-another-bucket))
+  works the same way. See [Volumes](./_index).
 - Cluster setup: [Enable block volumes](../../../../deployment/selfmanaged/configuration/volumes#enable-block-volumes).

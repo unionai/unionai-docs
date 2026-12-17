@@ -131,8 +131,8 @@ a single-cluster deployment needs no further pool setup.
 
 When upgrading to newer Helm chart versions, CRDs must be updated out-of-band using server-side apply. See [Upgrade the data plane](../upgrade) for complete upgrade and migration instructions.
 
-## GPU cloud deployment guides
+## Provider deployment guides
 
-CoreWeave, Crusoe, and Nebius have their own deployment guides, with provider-specific GPU, storage, and registry steps:
+CoreWeave, Crusoe, and Nebius have their own deployment guides, with provider-specific GPU, storage, and registry steps. Red Hat OpenShift has its own page for the chart's OpenShift overlay:
 
 {{< subpage-cards >}}

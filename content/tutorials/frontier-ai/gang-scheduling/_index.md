@@ -61,7 +61,12 @@ collects them into a report that draws one timeline per worker and runs two chec
 - `flyte>=2.11.2` and a Flyte config pointing at that cluster.
 - A GPU pool that can fit one job but not two: `GANG_WORKERS ≤ GPUs < 2 × GANG_WORKERS`, within both
   the node pool's capacity and the Kueue quota behind that LocalQueue. If both jobs fit, they run side by side and the
-  report says so. If one job cannot fit at all, it is rejected as infeasible.
+  report says so. Union's scheduler fails a job as `INFEASIBLE` when its workers together exceed the Union queue's
+  resource cap, or when no cluster the queue routes to could ever run it, a check it makes only when it has the
+  configuration of every one of those clusters (see
+  [Infeasible requests fail fast](../../../user-guide/clusters-and-queues/resource-caps-and-scheduling#infeasible-requests-fail-fast)).
+  Running out of room in one node pool isn't enough. A job that passes those checks but exceeds the Kueue quota
+  doesn't fail: Kueue holds it unadmitted, and the task stays at *waiting for gang admission*.
 
 ## Run it
 

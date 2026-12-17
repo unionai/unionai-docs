@@ -1,328 +1,199 @@
 ---
-title: Durable agentic RL with SkyRL and Harbor
-icon: arrow-repeat
-description: Make SkyRL/Harbor-style agentic RL rollouts durable — trials that survive driver crashes, judges that are never re-billed, and training steps that apply exactly once.
+title: Train an analyst agent with SkyRL
+icon: briefcase
+description: Make the rollout tier of agentic RL durable. SkyRL trains unchanged while each Harbor trial runs in its own Sandbox VM as a Flyte action, so a trainer crash, a dead sandbox, or a failed judge call costs one retry instead of the step.
 weight: 5
-variants: +flyte +union
+variants: -flyte +union
 ---
 
-# Durable agentic RL with SkyRL and Harbor
+# Train an analyst agent with SkyRL
 
-Reinforcement learning for LLM agents has a different shape than classic RLHF. In frameworks like [SkyRL](https://github.com/NovaSky-AI/SkyRL) and agentic environment suites like [Harbor](https://github.com/laude-institute/harbor), each training sample is a *trial*: the policy is dropped into a sandboxed environment with a filesystem and tools, takes many turns to attempt a task, and is then scored by a deterministic verifier plus an LLM judge. A training step fans out dozens or hundreds of these trials, collects the rewards, and updates the policy.
+> [!NOTE] Early access
+> This tutorial uses [Sandbox VMs](../../../user-guide/vm-sandboxes/_index), which are in early access. The example runs them as microVMs by default, which need a microVM node pool in your data plane; without one, set `SANDBOX_RUNTIME=gvisor` to run them as [gVisor sandboxes](../../../user-guide/vm-sandboxes/runtimes) instead. The example pins `flyteplugins-union` 0.26.2.
+>
+> Full code is [on GitHub](https://github.com/unionai/unionai-examples/tree/main/v2/tutorials/agentic_rl_sandboxes), with a README.
 
-This inverts where the wall-clock time and the money go. SkyRL's own benchmarks show that rollout scheduling, not gradient computation, is the lever on agentic workloads: trials are long (minutes of tool calls), heterogeneous (some finish in 3 turns, some in 30), and flaky (sandboxes die, judge APIs rate-limit and time out). And the failure economics are brutal:
+Reinforcement learning (RL) for tool-using agents runs many multi-turn rollouts per training step. Each rollout works against its own stateful environment: files, MCP tools, and a verifier that checks the end state. Many rollouts are also scored by an LLM judge, which costs money per call. The trainer is the well-understood part, and the rollout tier is where runs fail: sandboxes are preempted or time out, judge APIs rate-limit or return errors, and a driver crash mid-step throws away every rollout in flight, including judge calls already paid for. Retries inside the trainer process die with that process, and nothing records which rollouts finished, with what reward, under which policy.
 
-- A **driver crash** at step 40 of 50 loses every completed rollout in flight — hours of GPU inference regenerated from scratch.
-- A **flaky sandbox** that kills one trial shouldn't kill the step, but in a monolithic training loop it often does.
-- A **judge retry** that re-calls the LLM re-bills you for tokens you already paid for.
-- Wanting to **re-score old rollouts with a new rubric** — the cheapest experiment in agentic RL — usually means regenerating everything, because trajectories and scores are entangled in the trainer's process.
+This tutorial keeps [SkyRL](https://github.com/NovaSky-AI/SkyRL)'s training loop unchanged and moves the rollout tier onto Union.ai. A custom SkyRL generator dispatches each [Harbor](https://github.com/laude-institute/harbor) trial as a Flyte action, and each trial runs in its own Sandbox VM, a copy-on-write fork of a world disk built once. Every trial and every judge call is a recorded action with its inputs, outputs, and lineage. A failure costs a retry of that one action, and a finished action never runs again.
 
-SkyRL itself has no fault-tolerance or Kubernetes story; that's the layer this tutorial builds. We take a Harbor-shaped agentic RL loop — per-trial sandboxes, verifier + LLM judge, a bandit trainer standing in for the GPU trainer — and structure it so that **every trial, judgment, and training step is a durable, independently retryable unit**. The training here is a toy multi-armed bandit so the whole thing runs on CPU, but every structural decision is the real one.
+The example injects each of these failures, and [Durability, measured](#durability-measured) gives what each one cost:
 
-{{< variant flyte >}}
-{{< markdown >}}
+- A trainer crash gets its finished trials back from Flyte's record; only the trials in flight run again.
+- A dead sandbox costs one trial retry, not the step: every killed sandbox's trial was retried, and none were lost.
+- A judge call is billed once, even when its task is retried.
+- A new rubric re-scores stored rollouts without regenerating them, or retrains and reuses step 1's trials.
 
-> [!NOTE]
-> Full code available [on GitHub](https://github.com/unionai/unionai-examples/tree/main/v2/tutorials/skyrl/agentic_rl_durable_oss.py).
-> The same folder contains a [Union-backend variant](https://github.com/unionai/unionai-examples/tree/main/v2/tutorials/skyrl/agentic_rl_durable.py)
-> that additionally uses reusable containers, copy-on-write volumes, and run forking.
+[How the analyst example works](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md), next to the code, has the internals and every measurement in detail.
 
-{{< /markdown >}}
-{{< /variant >}}
-{{< variant union >}}
-{{< markdown >}}
+## The task
 
-> [!NOTE]
-> Full code available [on GitHub](https://github.com/unionai/unionai-examples/tree/main/v2/tutorials/skyrl/agentic_rl_durable.py),
-> alongside the design document and measured experiments behind it.
+The task is an enterprise analyst's: the agent gets a company's files, spread across a PDF report, a budget spreadsheet, an inbox, and a slide deck, and a question whose right answer needs the sources reconciled. The agent searches and reads the files through tools served inside its sandbox, and submits a memo with the answer and its sources, which a verifier checks. The tutorial trains Qwen3-4B, with its thinking mode on, on these tasks with GRPO.
 
-{{< /markdown >}}
-{{< /variant >}}
+A **task** is one question about one company's files, plus the verifier that checks its answer. The example has three fictional companies, each a **world** with its own tasks. The model trains on two worlds and is evaluated on the third, which it never sees in training. Each training step picks 4 training tasks and runs each one 4 times. The files and tools are in [The worlds and tools](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#the-worlds-and-tools).
 
-## Overview
+For example: "What was the Q3 gross margin in the East region, using the most recent figures?" The PDF has one cost figure, but the CFO corrected it by email after the report went out. A memo that stops at the PDF gets the margin wrong and fails the check ([the arithmetic](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#the-worlds-and-tools)).
 
-The loop is the standard agentic RL loop:
+## How it fits together
 
-1. **Generate**: for each trial, the policy explores a private copy of a "world" (a filesystem of documents, one of which contains a secret) using its current weights.
-2. **Verify and judge**: a deterministic verifier checks correctness; a (simulated) LLM judge scores the trajectory against a *rubric* — correctness, efficiency, tidiness.
-3. **Train**: rewards update the policy, and the next step's trials use the new weights.
+![One training step: the SkyRL trainer's generator sends each trial to a Flyte action on a CPU pod. One group is shown, 4 trials of one question, each driving its own Sandbox VM over tool calls, and every sandbox is forked from a world disk built once. Stacked cards behind the group stand for the other questions: 4 questions make 16 trials per step. The trials return tokens to the trainer, and a judge action scores each memo and returns the reward.](../../../_static/images/tutorials/agentic-rl-skyrl/architecture.svg)
 
-What makes it durable is how the loop maps onto Flyte's execution model:
+A few RL terms, each in one sentence:
 
-{{< variant union >}}
-{{< markdown >}}
+- A **policy** is the model being trained.
+- A **trial** is one try at a task by the policy, from the first tool call to the memo. Its record, the model's turns and the tools' replies, is a **rollout**.
+- A **reward** is the trial's score, from 0 to 1.
+- A **group** is the 4 trials of the same task in one step; GRPO compares them with each other.
+- A trial's **advantage** is how much better it scored than its group's average.
+- **GRPO** (Group Relative Policy Optimization) is the training rule used here: it makes the choices in high-advantage trials more likely and the choices in low-advantage trials less likely.
 
-| Failure mode | What handles it |
-|---|---|
-| Driver crash mid-run | Every completed action is durably recorded; the retried driver **replays** completed steps in ~0.07 s each and resumes where it left off — on the *same warm Ray cluster*, because the cluster's lifetime is scoped to the run, not the driver attempt |
-| Flaky sandbox kills a trial | Each trial is its own task with `retries=1` and a timeout; a trial that fails after retries is **skipped, never fatal** to the step |
-| Judge task fails after the LLM call | The judge call is wrapped in `@flyte.trace`, so the retry **replays** the recorded result instead of re-billing the API |
-| Training step re-executes | The trainer actor tracks applied steps, so an update is applied **exactly once** |
-| New rubric, old rollouts | `flyte.rerun(recover=True, rubric=new)` **forks** the finished run: step 0's rollouts are recovered; judging, training, and later steps' rollouts re-run |
+Each training step runs 16 trials: 4 tasks, 4 trials each. Here is what runs where:
 
-Three of these lean on Union-backend capabilities — [reusable containers](../../../user-guide/tasks/task-configuration/reusable-containers) for the warm Ray cluster, [volumes](../../../user-guide/tasks/task-programming/volumes/_index) for instant per-trial world copies, and [run forking](../../../user-guide/tasks/task-deployment/fork-runs) for rubric re-scoring. The rest is core Flyte 2.
+| Piece | Where it runs | What it does |
+| --- | --- | --- |
+| Trainer | The run's root Flyte task, on one GPU node (4× L40S), as a Ray job | SkyRL's training loop: FSDP training, vLLM serving the policy, a checkpoint after every step |
+| Generator | Inside the trainer | Turns SkyRL's batch into 16 trials and sends each one to a Flyte action |
+| Trial | A Flyte action on a small CPU pod | Runs a Harbor trial: the agent loop calls vLLM for each turn and runs tools in the sandbox |
+| Sandbox | A Sandbox VM, a child action of the trial | Holds the files and the tool server. No network, no secrets. The verifier runs here after the agent stops |
+| Judge | A Flyte action on a CPU pod | Calls an LLM to grade the memo against a rubric. The only place an API key exists |
 
-{{< /markdown >}}
-{{< /variant >}}
-{{< variant flyte >}}
-{{< markdown >}}
+The agent loop runs in the trial's pod, not in the sandbox. The sandbox has no network, so it can't reach the model, and it never holds a key. The trial reaches the tool server through the sandbox's port URL.
 
-| Failure mode | What handles it |
-|---|---|
-| Driver crash mid-run | Every completed action is durably recorded; the retried driver **replays** completed trials and steps from the record instead of re-executing them, and resumes from the last completed step's checkpointed weights |
-| Flaky sandbox kills a trial | Each trial is its own task with `retries=1` and a timeout; a trial that fails after retries is **skipped, never fatal** to the step |
-| Judge task fails after the LLM call | The judge call is wrapped in `@flyte.trace`, so the retry **replays** the recorded result instead of re-billing the API |
-| Training step re-executes | The training step is a **pure, deterministic function** of its inputs, so re-execution recomputes the identical update |
-| New rubric, old rollouts | Rollout generation is cached with `cache="auto"`; a new run with a new rubric **reuses** step 0's rollouts from the cache; judging, training, and later steps' rollouts re-run |
-
-{{< /markdown >}}
-{{< /variant >}}
-
-The result: in a run with a driver crash injected after step 1, 25% of sandboxes failing, and 30% of judge tasks failing *after* the judge call, all 18 trials completed, the judge was called exactly once per trial, and the bandit still learned (mean turns to find the secret dropped from 3.83 to 1.5, mean reward rose from 1.62 to 2.36).
-
-## Implementation
-
-### Environments: one failure domain per tier
-
-Each tier of the loop — sandboxed rollouts, judging, training, and the driver — gets its own `flyte.TaskEnvironment`, so its resources, retries, and timeouts are independent.
-
-{{< variant union >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable.py" fragment="envs" lang="python" >}}
-{{< markdown >}}
-
-Two things to notice:
-
-- **The trainer runs on one long-lived Ray cluster.** `reusable=flyte.ReusePolicy(replicas=1, idle_ttl=600, scope="run")` keeps the same Ray head alive for the whole run. Every training step is a separate Flyte task *submitted to that same cluster* — so the step is a durable boundary, but the expensive state (in real training: FSDP shards and optimizer state; here: the bandit's priors) never leaves GPU/memory between steps. Critically, the cluster's lifetime is scoped to the **run**, not the driver attempt: a driver crash does not tear it down.
-- **The sandbox environment allows FUSE** (`flyte.PodTemplate().allow_fuse()`) so each trial pod can mount a forked volume — more on that below.
-
-{{< /markdown >}}
-{{< /variant >}}
-{{< variant flyte >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable_oss.py" fragment="envs" lang="python" >}}
-{{< markdown >}}
-
-The separation is the point: a trial pod that OOMs takes down one trial, not the step; the judge tier's retry policy is independent of the sandbox tier's; and the driver is a cheap CPU pod whose only job is orchestration — all the expensive work happens in child actions that outlive it.
-
-{{< /markdown >}}
-{{< /variant >}}
-
-### Weights travel as inputs (pull-based sync)
-
-{{< variant union >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable.py" fragment="types" lang="python" >}}
-{{< /variant >}}
-{{< variant flyte >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable_oss.py" fragment="types" lang="python" >}}
-{{< /variant >}}
-
-The `Weights` model *is* the policy, and it flows from the trainer to every rollout as an ordinary task **input**. This is the pull-based weight-sync shape that fits LoRA adapters and small models: the rollout tier needs no NCCL group, no engine control plane, and no connection back to the trainer — which is exactly what lets a rollout be retried on a fresh pod minutes later with no coordination.
-
-Just as important: `Rubric` is an input to judging, not a constant baked into the code. Every input is part of an action's content-hashed identity, and that identity is what makes selective re-execution possible later.
-
-### Worlds: built once, private copy per trial
-
-Each world is a small filesystem of documents; one document contains a (hashed) secret the agent must find. Agent trials mutate their environment, so every trial needs its **own** copy — stale state from a previous attempt is how you get silently corrupted training data.
-
-{{< variant union >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable.py" fragment="build-world" lang="python" >}}
-{{< markdown >}}
-
-The world is built once per run (the task is cached) and sealed as a read-only volume. Each trial then forks it:
-
-{{< /markdown >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable.py" fragment="generate" lang="python" >}}
-{{< markdown >}}
-
-`world.fork(...)` is a copy-on-write fork of the volume — about 0.1 s to fork plus 0.55 s to mount for a 1 GB world, versus 6+ s to download the same world from blob storage, and the gap widens with world size. The trial writes freely into its private copy; reset is free because the parent volume never changes. The pod is the sandbox, the forked volume is the world.
-
-The task itself carries the trial-level durability contract: `retries=1`, a 300 s timeout, and idempotency by construction (the trajectory is seeded by `trial_id`, so a retry is a clean regeneration, not a replay of half-mutated sandbox state). The `flaky_rate` parameter injects sandbox failures on attempt 0 so you can watch the retries work.
-
-{{< /markdown >}}
-{{< /variant >}}
-{{< variant flyte >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable_oss.py" fragment="build-world" lang="python" >}}
-{{< markdown >}}
-
-The world is built once (the task is cached) and uploaded as a `flyte.io.Dir`. Each trial downloads its own private copy:
-
-{{< /markdown >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable_oss.py" fragment="generate" lang="python" >}}
-{{< markdown >}}
-
-The pod's own filesystem is the sandbox: the downloaded copy is private, writes never leak between trials, and everything vanishes with the pod. (On a Union backend, `Volume.fork()` replaces the download with a sub-second copy-on-write fork — worth knowing about when worlds get large.)
-
-The task carries the trial-level durability contract: `retries=1`, a 300 s timeout, and idempotency by construction (the trajectory is seeded by `trial_id`, so a retry is a clean regeneration, not a replay of half-mutated sandbox state). It's also cached with `cache="auto"` — that's what powers rubric re-scoring later. The `flaky_rate` parameter injects sandbox failures on attempt 0 so you can watch the retries work.
-
-{{< /markdown >}}
-{{< /variant >}}
-
-### The judge is memoized: retried, never re-billed
-
-Scoring is two things fused into one task: a deterministic verifier (in Harbor terms, the environment's `test.sh`) and an LLM judge that scores the trajectory against the rubric.
-
-{{< variant union >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable.py" fragment="judge" lang="python" >}}
-{{< /variant >}}
-{{< variant flyte >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable_oss.py" fragment="judge" lang="python" >}}
-{{< /variant >}}
-
-The `@flyte.trace` decorator is the important line. The judge call's result is durably recorded the moment it returns. If the surrounding task then fails — the injected `judge_flake_rate` failure simulates a post-judge upload error — the retry **replays** the recorded result instead of calling the judge again. In the failure-injected runs, retried judge tasks show `JUDGE CALLED` exactly once in their attempt-0 logs and zero times on the retry.
-
-At scale this is real money: a judge pass over hundreds of long trajectories is a substantial LLM bill, and infrastructure flakiness shouldn't multiply it. Keep your vendor judge; just never re-bill it.
-
-### Training steps that can't double-apply
-
-{{< variant union >}}
-{{< markdown >}}
-
-The trainer's state lives in a **detached, namespaced Ray actor** on the reusable cluster — the stand-in for GPU-resident FSDP shards and optimizer state. Each training step is a Flyte task that re-attaches to the actor by name:
-
-{{< /markdown >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable.py" fragment="trainer" lang="python" >}}
-{{< markdown >}}
-
-Two details make this crash-safe:
-
-- **The actor is `detached` and `namespaced`.** Each Flyte task on the reusable cluster is a new Ray job in a new process; module globals don't survive between steps. A detached, namespaced actor does — across steps, across step retries, and across driver crashes. In the failure-injected run, all three training steps report the same actor PID even though the driver died between steps 1 and 2.
-- **Updates are exactly-once by construction.** The actor records which step indices it has applied (`self.applied`). A re-executed step task — a retry after the actor already applied the update, or a driver replay — gets the recorded result back instead of applying the gradient twice.
-
-{{< /markdown >}}
-{{< /variant >}}
-{{< variant flyte >}}
-{{< markdown >}}
-
-The trainer is a **pure function**: current weights and rewards in, new weights out.
-
-{{< /markdown >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable_oss.py" fragment="train-step" lang="python" >}}
-{{< markdown >}}
-
-The returned weights are the checkpoint. Every step's output is durably recorded as the action's result, so a driver crash resumes from the last completed step with no checkpoint-restore code at all. And because the function is deterministic, re-execution is harmless: a replayed step recomputes the identical update, so there's no double-apply to guard against.
-
-This is the trade against keeping trainer state resident in a long-lived process (as the Union-backend variant does with a detached Ray actor on a reusable cluster): weights must be small enough to serialize every step — the LoRA/small-model shape — in exchange for a trainer with no state to lose.
-
-{{< /markdown >}}
-{{< /variant >}}
-
-### The driver: a durable log of the training run
-
-{{< variant union >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable.py" fragment="driver" lang="python" >}}
-{{< /variant >}}
-{{< variant flyte >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable_oss.py" fragment="driver" lang="python" >}}
-{{< /variant >}}
-
-The driver reads as a plain Python training loop, but every call in it is a durable action. That has three consequences worth spelling out:
-
-- **Pipelined, not batched.** Trials are launched concurrently and judged the moment each one lands (`asyncio.as_completed`), so a 30-turn straggler doesn't hold up scoring for the trials that finished in 3. A trial that fails after its retries is logged and skipped — `skip_failed_rollouts`, as SkyRL calls it — never fatal to the step.
-- **A driver crash is a replay, not a restart.** When the driver task is retried (the example injects a `RuntimeSystemError` after a chosen step to demonstrate), completed child actions are not re-executed: the retry replays them from the durable record and picks up at the first incomplete action. Notice there is no checkpointing code, no state file, no resume flag anywhere in the loop.
-- **Canonicalize step inputs.** The one subtle line is `rewards = sorted(..., key=lambda r: r.trial_id)`. The first version of this example didn't sort, and a driver replay collected the same rewards in a different `as_completed` order — so the training step's inputs hashed differently, the step re-ran instead of replaying, and (in the stateful-trainer version) the update applied twice. If a replayed step's inputs must hash identically, make them order-independent. This bug cost a debugging session; the fix is one `sorted()`.
-
-`flyte.durable.now()` records the wall-clock start once and replays it on retry — so even the report's timestamps are stable across driver attempts. Progress streams to a live report tab in the UI as the run executes.
-
-### Re-scoring old rollouts with a new rubric
-
-Rubric iteration is the cheapest experiment in agentic RL — *if* you can re-judge existing trajectories without regenerating them. Because the rubric is an input to judging (not to generation), changing it should invalidate only judging and everything downstream.
-
-{{< variant union >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable.py" fragment="fork" lang="python" >}}
-{{< markdown >}}
-
-`flyte.rerun(run_name, recover=True, rubric=new)` forks the finished run with one changed input. Recovery walks the action graph by content-hashed identity: worlds, trainer setup, and every step-0 `generate` action are **recovered** (reused as-is); `verify_and_judge` re-runs everywhere because its rubric input changed; and — correctly — steps 1 and 2 regenerate too, because the new rewards changed the policy after step 0, so later rollouts depend on different weights. Nothing in the driver knows about forks; content-hashed identity finds that invalidation frontier by itself.
-
-In the measured fork, step-0 rollouts were re-scored from 1.62 to 2.41 mean reward on *identical* trajectories — the new rubric valued efficiency more, and the judging cost was the only cost paid for them.
-
-{{< /markdown >}}
-{{< /variant >}}
-{{< variant flyte >}}
-{{< code file="/unionai-examples/v2/tutorials/skyrl/agentic_rl_durable_oss.py" fragment="rescore" lang="python" >}}
-{{< markdown >}}
-
-Here the reuse comes from **caching** rather than run recovery: `build_world` and `generate` are cached with `cache="auto"`, worlds and initial weights are deterministic, so a new run with a new rubric hits the cache for every step-0 rollout — identical spec, weights, and world — and reuses it. Judging re-runs (its rubric input changed), the new rewards change the weights after step 0, so later steps' `generate` inputs differ, miss the cache, and regenerate. Same invalidation frontier, found by cache-key identity instead of fork recovery.
-
-(A Union backend adds [run forking]({{< docs_home union v2 >}}/user-guide/tasks/task-deployment/fork-runs) — `flyte.rerun(run_name, recover=True, rubric=new)` — which reuses *non-cached* actions too and links the fork to its parent run in the UI.)
-
-{{< /markdown >}}
-{{< /variant >}}
+The trainer is a one-node Ray cluster: [Flyte's Ray plugin](../../../integrations/ray/_index) starts a head pod on the GPU node through `flyteplugins.ray.RayJobConfig`, and SkyRL's training workers and vLLM engines share it. To train across more GPU nodes, add worker nodes with the config's `worker_node_config` and raise SkyRL's node counts in `make_config`. The trials, sandboxes, and judge stay the same.
 
 ## Run it
 
-{{< variant union >}}
-{{< markdown >}}
+You need:
 
-The example needs a Union backend with the FUSE device plugin (for volumes) and KubeRay (for the Ray environment):
+- A Union.ai data plane with Sandbox VMs and a microVM node pool, with more sandbox slots than the trials you run at once ([sizing](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#scaling-the-trial-tier)). Without microVM nodes, set `SANDBOX_RUNTIME=gvisor` to run every sandbox, world builds included, as a [gVisor sandbox](../../../user-guide/vm-sandboxes/runtimes).
+- One GPU node with 4× L40S and 300 GiB of local disk for checkpoints, exported weights, and caches. The held-out evaluation runs on it too: before training on SkyRL's inference engines, and after training on the final checkpoint, served with vLLM.
+- An Anthropic API key for the judge, in a [secret](../../../user-guide/tasks/task-configuration/secrets) named `anthropic-api-key`. For a secret with another name, `export JUDGE_SECRET=<its name>` before you run.
 
-```bash
-# clean run
-flyte --config <your-config> run agentic_rl_durable.py train
-
-# same run with every failure path exercised: driver crash after step 1,
-# 25% flaky sandboxes, 30% judge tasks that fail after the judge call
-flyte --config <your-config> run agentic_rl_durable.py train \
-    --crash_driver_at_step 1 --flaky_trial_rate 0.25 --judge_flake_rate 0.3
-
-# fork a finished run with a new rubric
-FLYTE_CONFIG=<your-config> python agentic_rl_durable.py fork <run-name>
-```
-
-In the fully failure-injected run (3 steps × 3 worlds × 2 samples):
-
-| | count | note |
-|---|---|---|
-| `generate` succeeded / retried | 18 / 6 | 6 injected sandbox failures, each retried once, none fatal |
-| `verify_and_judge` succeeded / retried | 18 / 6 | retried actions log `JUDGE CALLED` once on attempt 0 and never on the retry |
-| `train_step` | 3 | all on the same actor PID across the driver crash |
-| driver | 2 attempts | crashed after step 1; attempt 2 replayed steps 0–1 (~0.07 s each) and ran step 2 |
-| learning | ✓ | mean turns 3.83 → 1.33 → 1.50; mean reward 1.62 → 2.35 → 2.36 |
-
-Despite a driver crash, a third of sandboxes flaking, and a third of judge tasks failing, the run completed with zero lost rollouts and zero re-billed judge calls.
-
-{{< /markdown >}}
-{{< /variant >}}
-{{< variant flyte >}}
-{{< markdown >}}
+Install the pinned packages, then run from the example's folder:
 
 ```bash
-# clean run
-flyte --config <your-config> run agentic_rl_durable_oss.py train
+uv venv -p 3.12 && source .venv/bin/activate
+uv pip install "flyte==2.15.1" "flyteplugins-union==0.26.2" "flyteplugins-ray==2.15.1" "harbor==0.27.0" \
+  "mcp==2.3.0" "transformers==5.16.1" "anthropic==2.15.0"
 
-# same run with every failure path exercised: driver crash after step 1,
-# 25% flaky sandboxes, 30% judge tasks that fail after the judge call
-flyte --config <your-config> run agentic_rl_durable_oss.py train \
-    --crash_driver_at_step 1 --flaky_trial_rate 0.25 --judge_flake_rate 0.3
+# 1. Everything but the GPU: worlds, sandboxes, tools, verifier, and judge, with a scripted policy.
+flyte run --copy-style all ops.py smoke
 
-# re-score with a new rubric (caching reuses worlds + step-0 rollouts)
-flyte --config <your-config> run agentic_rl_durable_oss.py rescore
+# 2. Train for 20 steps, with an evaluation on the held-out world before and after.
+flyte run --copy-style all train.py train --steps 20
+
+# 3. The same, with failures injected.
+flyte run --copy-style all train.py train --steps 20 --failures '{"crash_at_step": 2, "crash_after_trials": 10,
+  "crash_mode": "raise", "kill_sandbox_rate": 0.2, "judge_flake_rate": 0.3, "crash_before_checkpoint_at": 3}'
+
+# 4. Re-score a finished run with a new rubric. No trial runs again.
+flyte run --copy-style all ops.py rescore --run_name <run-name>
+
+# 5. Or train again under the new rubric, reusing the first step's trials.
+python ops.py fork <run-name>
 ```
 
-In the failure-injected run, watch three things in the UI:
+Twenty steps is 5 passes over the training tasks: about 70 minutes and $12 of GPU node time, not counting the microVM nodes, the CPU pods, and the judge. That keeps the run cheap. The durability behavior is the same in longer runs, and real post-training runs are far longer.
 
-- **Retried `generate` actions** — each injected sandbox failure retries once and succeeds; the step completes with all trials.
-- **Retried `verify_and_judge` actions** — their attempt-0 logs show `JUDGE CALLED`; their retry logs don't. The trace replayed.
-- **The driver's second attempt** — completed trials and steps replay from the durable record; only work after the crash point actually executes.
+By default, `train` uses Qwen3-4B with thinking on: the configuration whose baseline gave GRPO mixed rewards in every group. [Choosing the model](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#choosing-the-model) has the baselines.
 
-{{< /markdown >}}
-{{< /variant >}}
+`--copy-style all` ships the whole folder: the trial pods import modules the entry points load only when they need them. In the UI, the `train` action has one `trial` child per trial and one `judge` child per judged trial. Each `trial` has its sandbox session under it.
 
-## What this means for real training
+## What Union.ai adds
 
-The bandit stands in for a GPU trainer, but the structure transfers directly to a SkyRL/Harbor-scale stack:
+What a team running SkyRL with Harbor gets from moving the trial tier onto Union.ai:
 
-- **The trial is the unit of durability.** Generation and judging are separate actions per trial, so the blast radius of any single failure — sandbox, network, judge API — is one trial, and the recovery cost is one retry.
-- **Weights-as-inputs is the LoRA/small-model sync path.** For full-parameter training with NCCL-based weight broadcast, the inner loop stays inside the training framework; the durable boundary moves up to the step level.
-{{< variant union >}}
-{{< markdown >}}
-- **Steps-as-tasks on a reusable cluster** gives you a durable training log without paying cluster spin-up per step (~18 s of Ray job submission overhead per step is the price; a fresh cluster per step would be minutes). The expensive in-memory state lives in the cluster; the *record* of training lives in Flyte.
-- **Fork is the experiment multiplier.** Any finished (or crashed) run can be forked with changed inputs — a new rubric, a new judge model, a fixed bug — and recovery reuses everything the change doesn't invalidate.
-{{< /markdown >}}
-{{< /variant >}}
-{{< variant flyte >}}
-{{< markdown >}}
-- **Checkpoint-as-output scales down gracefully.** Threading weights through step tasks costs a serialization per step but makes the trainer stateless — the strongest possible recovery story. When trainer state gets too big to serialize per step, keep it in the training framework's own checkpoint format and pass a reference (`flyte.io.File`/`Dir`) between steps instead.
-- **Caching is the experiment multiplier.** Cache generation on its true inputs and any re-run — new rubric, new judge, fixed bug downstream — reuses every rollout the change doesn't invalidate.
-{{< /markdown >}}
-{{< /variant >}}
+| Situation | In a typical SkyRL and Harbor setup | With Union.ai |
+| --- | --- | --- |
+| The trainer process crashes mid-step | Trials run inside the generator or as tasks the trainer owns. After SkyRL resumes from its last checkpoint, the step's trials run again, unless you store trial results outside the process yourself. | Finished trials come back from Flyte's record, and only the trials in flight run again. See [the trainer crashes](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#the-trainer-crashes-in-the-middle-of-a-step). |
+| One sandbox dies or times out | The generator retries the trial in process, and the retries die with the trainer. | One trial action retries on a fresh fork, and the step continues. See [a sandbox dies](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#a-sandbox-dies-mid-trajectory). |
+| The judge fails after the API returned | When the judge runs in the verifier, a retried trial calls it again and is billed again, unless you cache verdicts yourself. | The traced call replays, with no second API call. See [the judge fails](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#the-judge-fails-after-its-api-call). |
+| A step runs again after a crash | SkyRL runs the update again from its checkpoint, and the step's trials and judge calls run again too. | SkyRL runs the update again; the step's trials come back from Flyte in under a second. See [a training step runs again](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#a-training-step-runs-again). |
+| You change the rubric | Comparing rubrics means generating the rollouts again, unless you built your own rollout store. | `rescore` judges stored rollouts again, or a recovered run retrains and reuses step 1's trials. See [re-score with a new rubric](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#re-score-with-a-new-rubric). |
+| You debug one trial | Harbor writes each trial's agent and verifier logs to a trials directory on the machine that ran it, and the sandbox provider keeps its own logs, unless you ship both to shared storage. | Each trial is an action with its inputs, outputs, and logs, and its sandbox is a child action, in the UI and through `flyte.remote`. |
+| You want a counterfactual from turn 3 | Run the trial again up to turn 3 in a new sandbox for each alternative. | `branch_trial` rebuilds the trial's sandbox once and forks the running sandbox per alternative, each fork ready in a few seconds. See [a trial forked mid-trajectory](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#a-trial-forked-mid-trajectory). |
+| Each trial needs its world | The sandbox provider starts each trial's sandbox from the world's container image. | The world disk is built once and forked per trial, with the sandbox ready in about a second. See [a world built once](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#a-world-built-once-forked-per-trial). |
 
-The pattern generalizes beyond RL: any loop of *expensive, flaky, independently-scoreable work items* — evaluation harnesses, synthetic data generation, agent benchmarking — gets the same durability for the same restructuring.
+Two classes change. `UnionTrialGenerator` is a SkyRL `GeneratorInterface` that sends each trial to a Flyte action instead of running it in the trainer, and the same class serves SkyRL's synchronous and fully asynchronous trainers. `UnionSandboxEnvironment` is a Harbor environment provider that starts each trial on a fork of a world disk. Your agent keeps returning token-in, token-out output, and the masking rule for failed trials stays as it is.
+
+## Durability, measured
+
+Each injection is an input to `train` or `smoke`, off by default, and fires once: sandbox and judge failures on an action's first attempt, trainer crashes once per run. [Failures in detail](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#what-we-broke-and-what-happened) has each one.
+
+| Failure injected | What happened | Measured |
+| --- | --- | --- |
+| The trainer raises in the middle of a step | The retry resumes from the last checkpoint. Finished trials come back from Flyte; trials in flight run again under new names | Only the 4 trials in flight ran again |
+| A trial's sandbox is killed mid-trial | The trial retries on a fresh fork of the world, and the step goes on | Every killed sandbox's trial retried, none lost |
+| A `judge` task fails after its API call returned | The retry replays the traced call | No second API call, across 56 retried judge tasks |
+| The trainer raises after a step's update, before its checkpoint | SkyRL runs the step again; its trials come back from Flyte | The step's 16 trials came back in under a second |
+| A new rubric for a finished run | `rescore` judges every stored trial again; a recovered run retrains | 384 trials re-judged, none run again |
+| A trial forked mid-trajectory, one copy per alternative | The trial's sandbox is rebuilt once and forked per alternative | Each fork ready in a few seconds |
+
+![The failures run in the Union.ai console, with its Succeeded status outlined. Attempt 1 of 3 ended with the error "driver crash at step 2", and attempt 2 of 3 with "crash after step 3's update". Each attempt's selector and error card are outlined.](../../../_static/images/tutorials/agentic-rl-skyrl/ui-crash-attempts.png)
+
+The failures run succeeded after both injected trainer crashes, each of which ended one attempt.
+
+![The run that retrains under the new rubric, in the Union.ai console, with a Recover badge next to its status. Its build_world and trial actions are grey and took 0 seconds, and the selected trial shows "Recovered from" with the source run's name. The Recover badge and the Recovered from field are outlined.](../../../_static/images/tutorials/agentic-rl-skyrl/ui-recovered-trials.png)
+
+In the run that retrains under the new rubric, the world builds and the first step's trials were reused from the source run, not run again.
+
+## Results
+
+After 20 steps, the held-out score rose from 0.37 to 0.46 over 128 trials, a small gain that isn't statistically significant at this size. [Results in detail](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#results-in-detail) has the per-task numbers.
+
+## The code
+
+This section shows the essential pieces. [How the analyst example works](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md) has the rest: the agent, the generator, a trial's identity, and masking.
+
+### A trial in a sandbox
+
+A trial is a Harbor trial whose environment is a Union.ai sandbox, through one class: `UnionSandboxEnvironment` in `harbor_union.py`, a Harbor `BaseEnvironment` provider. Its options name the world disk and the runtime. Its `start` gets the world disk, sizes the sandbox from the task's config, and opens one session on a copy-on-write fork of the disk. A session that doesn't start raises `InfrastructureError`:
+
+{{< code file="/unionai-examples/v2/tutorials/agentic_rl_sandboxes/harbor_union.py" fragment="provider-start" lang="python" >}}
+
+### The trial task
+
+The `trial` task runs a Harbor trial with this provider. A sandbox failure that reaches it is raised again as `InfrastructureError`, so Flyte retries the trial:
+
+{{< code file="/unionai-examples/v2/tutorials/agentic_rl_sandboxes/trial.py" fragment="trial-decorator" lang="python" >}}
+
+### The trainer
+
+SkyRL's training loop is unchanged. The `train` task is the run's root. At its core, it builds the world disks, sets up SkyRL with the example's experiment and generator, runs SkyRL's loop in a worker thread, and scores the final checkpoint on the held-out world:
+
+{{< code file="/unionai-examples/v2/tutorials/agentic_rl_sandboxes/train.py" fragment="train-flow" lang="python" >}}
+
+### Reruns after a trainer crash
+
+When the trainer raises, Flyte aborts its trials in flight, and an aborted action can't run again under the same name. `survive_abort` in `trial.py` wraps every `trial` and `judge` call and gives an aborted one a new name:
+
+{{< code file="/unionai-examples/v2/tutorials/agentic_rl_sandboxes/trial.py" fragment="survive-abort" lang="python" >}}
+
+### The judge
+
+The judge runs in its own task, the only one with the API key. It scores the memo, then weights the verifier's reward and the judge's score by the rubric:
+
+{{< code file="/unionai-examples/v2/tutorials/agentic_rl_sandboxes/judge.py" fragment="judge-trace" lang="python" >}}
+
+`@flyte.trace` replays the recorded call on a retry, the cache keys each verdict on the trial and the rubric, and a memo with no answer scores 0 without a call. [Judging](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#judging) explains each.
+
+### A new rubric
+
+Trying a new rubric costs only judge calls if the old trials can be read back instead of run again. `rescore` in `ops.py` reads every finished trial back from a run's actions with `flyte.remote.Action` and calls `judge` on each with the new rubric:
+
+{{< code file="/unionai-examples/v2/tutorials/agentic_rl_sandboxes/ops.py" fragment="rescore" lang="python" >}}
+
+## Limits
+
+- Sessions don't take custom images, so the provider takes a world disk where a Harbor task would name a Docker image. See [Bring your own world](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md#bring-your-own-world).
+- Sandboxes are CPU-only. The model runs on the trainer's GPUs, and the trial reaches it over the network.
+- The runs train Qwen3-4B, which fits training and serving on one GPU node. Nothing in the trial tier depends on the model's size: a larger model needs more trainer GPUs, and the trials, sandboxes, and judge calls stay the same.
+- With Flyte's Ray plugin, a trainer whose process dies without raising (an out-of-memory kill or a lost node) fails the run instead of using its retries: the plugin treats a failed Ray job as permanent unless the task left a recoverable error, and a raised error leaves one. The failures run therefore makes the trainer raise.
+- The numbers on this page come from short training runs and a load test; see [How the analyst example works](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md) for their sizes.
+
+## Related
+
+- [How the analyst example works](https://github.com/unionai/unionai-examples/blob/main/v2/tutorials/agentic_rl_sandboxes/how-it-works.md): the internals and every measurement in detail.
+- [Sandbox VMs](../../../user-guide/vm-sandboxes/_index): sessions, networks, and runtimes.
+- [Harness evals and trace audits for agentic RL](../agentic-rl-evals/_index): check the harness before you train.
+- [Error handling](../../../user-guide/tasks/task-programming/error-handling) and [Retries and timeouts](../../../user-guide/tasks/task-configuration/retries-and-timeouts).

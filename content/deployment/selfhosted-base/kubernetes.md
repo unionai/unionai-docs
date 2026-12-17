@@ -13,7 +13,7 @@ This guide installs Self-Hosted Base on any conformant Kubernetes cluster, on-pr
 ## Prerequisites
 
 - A Kubernetes cluster, and `kubectl` and [Helm](https://helm.sh) 3 configured for it.
-- A PostgreSQL database the cluster's pods can reach, with a user that owns it. For thousands of tasks at once, give it a connection limit of at least 300; see [Sizing](./_index#sizing).
+- A PostgreSQL database the cluster's pods can reach, with a user that owns it. For thousands of tasks at once, give it a connection limit of at least 300; see [Sizing](./sizing).
 - A bucket in an S3-compatible store, and an access key that can read, write, list, and delete objects in it.
 
 ## Make the store reachable
@@ -154,10 +154,10 @@ The proxy in front must:
 | `database.sslMode` | `require` | `disable` for a database without TLS on a network you trust; `verify-full` to check the server certificate. |
 | `database.maxOpenConnections` | `40` | Keep it under your database's connection limit. `100` for thousands of tasks at once. |
 | `storage.region` | `us-east-1` | Set the region your store expects; most S3-compatible stores accept any value. |
-| `resources` | 1 CPU, 2 GiB requested | 2 CPUs to accept more than about 32 runs a second quickly. The defaults run 4,000 tasks at once. See [Sizing](./_index#sizing). |
+| `resources` | 1 CPU, 2 GiB requested | 2 CPUs to accept more than about 32 runs a second quickly. The defaults run 4,000 tasks at once. See [Sizing](./sizing). |
 | `extraConfig.leaseworker.capacity` | `500` | You want more than 500 tasks running at once. Set it to what your cluster can run. |
 | `networkPolicy.enabled` | On when `authz.enabled` is | Needs a CNI that enforces NetworkPolicy. See [Authorization](./authorization#network-policy). |
-| `caBundle` | Unset | Your store, database, or identity provider uses a certificate from a private CA. See [A private CA, extra mounts and proxies](./_index#a-private-ca-extra-mounts-and-proxies). |
+| `caBundle` | Unset | Your store, database, or identity provider uses a certificate from a private CA. See [A private CA, extra mounts and proxies](./operations#a-private-ca-extra-mounts-and-proxies). |
 | `taskPods.extraEnv` | Unset | Task pods reach the internet through an outbound proxy (`HTTPS_PROXY`, `NO_PROXY`). |
 
 ## Troubleshooting
@@ -167,5 +167,5 @@ The proxy in front must:
 | `flyte run` fails while uploading the code bundle | The SDK can't reach `storage.endpoint` from your machine. Use an endpoint that resolves outside the cluster too. |
 | Tasks fail reading their inputs | The pods can't reach `storage.endpoint`, or the access key can't read the bucket. |
 | The Self-Hosted Base pod restarts with TLS errors from the database | The database doesn't offer TLS. Set `database.sslMode: disable`, only on a network you trust. |
-| The Self-Hosted Base pod restarts with `OOMKilled` | Its memory limit is too small for the actions in flight; 2 GiB holds about 13,000. Raise `resources`; see [Sizing](./_index#sizing). Self-Hosted Base before 2026.11.14 needs about 1 GiB plus 1 MiB for each action queued or running. |
-| Tasks stay queued while the cluster has room for them | Self-Hosted Base runs at most 500 tasks at once. Raise `extraConfig.leaseworker.capacity`; see [Sizing](./_index#sizing). |
+| The Self-Hosted Base pod restarts with `OOMKilled` | Its memory limit is too small for the actions in flight; 2 GiB holds about 13,000. Raise `resources`; see [Sizing](./sizing). Self-Hosted Base before 2026.11.14 needs about 1 GiB plus 1 MiB for each action queued or running. |
+| Tasks stay queued while the cluster has room for them | Self-Hosted Base runs at most 500 tasks at once. Raise `extraConfig.leaseworker.capacity`; see [Sizing](./sizing). |

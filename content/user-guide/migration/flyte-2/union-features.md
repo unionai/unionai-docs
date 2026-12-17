@@ -117,7 +117,7 @@ app_env = flyte.app.AppEnvironment(
 
 if __name__ == "__main__":
     flyte.init_from_config()
-    app = flyte.serve(app_env)   # or flyte.deploy(app_env) for production
+    app = flyte.serve(app_env)
     print(app.url)
 ```
 {{< /markdown >}}
