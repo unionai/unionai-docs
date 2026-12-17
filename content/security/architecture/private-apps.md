@@ -33,15 +33,16 @@ By default, the control plane publishes those hostnames: it creates a public DNS
 [Internal load balancer]              ─ created by the data plane Helm chart,
         │                               reachable only from your private network
         ▼
-[Envoy router (data plane)]           ★ terminates TLS with your certificate,
-        │                               authenticates the request against Union identity
+[Kourier gateway (Envoy)]             ★ in your cluster: terminates TLS with your
+        │                               certificate, then authenticates the request
+        │                               against Union.ai identity
         ▼
-[Kourier gateway → app pods]          ─ inside your cluster
+[App pods]                            ─ inside your cluster
 ```
 
 ## What stays the same
 
-- **Authentication and authorization.** The Envoy router authenticates and authorizes every app request the same way as on the default path: SSO for browsers and API keys for programmatic access. Being on the private network is necessary but not sufficient.
+- **Authentication and authorization.** The Kourier gateway authenticates and authorizes every app request the same way as on the default path: SSO for browsers and API keys for programmatic access. Being on the private network is necessary but not sufficient.
 - **Deploying apps.** You deploy and manage apps with the same SDK, CLI and UI.
 - **Everything other than app traffic.** Private apps changes how app endpoints are reached and nothing else. Access to run data, logs and uploads at `<cluster>.dp.<tenant-host>` keeps its existing path. To restrict that path to your network as well, see [Sovereign Data Plane](./sovereign-data-plane).
 
