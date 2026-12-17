@@ -1,7 +1,7 @@
 ---
 title: Can a LoRA screen pick the right RL ablation?
 icon: sliders
-description: Train the same GRPO loss-aggregation arms as LoRA adapters and at full weight, one cached action per arm, and check whether the two rankings agree.
+description: Train the same GRPO loss-aggregation arms as LoRA adapters and at full weight, one durable action per arm, and check whether the two rankings agree.
 weight: 7
 variants: -flyte +union
 ---
@@ -76,7 +76,7 @@ flyte.init_from_config()
 print(flyte.run(m.probe_settings, cfgs=[m.ScreenConfig(base_model="Qwen/Qwen3-4B")]).url)
 ```
 
-## One arm, one cached action
+## One arm, one durable action
 
 `train_arm` runs a whole arm on one GPU. Each step samples a batch with vLLM and scores it. It keeps the prompt groups whose samples don't all score the same, and samples more prompts until it has 16, in at most four rounds. Then it takes one GRPO step with the arm's aggregation. After the last step, the arm is evaluated greedily on the validation and test problems.
 
