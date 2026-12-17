@@ -611,7 +611,9 @@ made an exception for your organization.
 |---|---|
 | No **GPUs** tab | The preview is off, or you don't have the `view_flyte_executions` action. |
 | No **All activity on this GPU** link on runs | The preview is off. |
-| **You don't have access to this cluster's GPU nodes**, or **You can't view this GPU's timeline** | On the Team plan, on a cluster whose data plane Union.ai runs, the plan causes this unless Union.ai made an exception for your organization, even though the message asks for a permission. Otherwise, you have `view_flyte_executions` only for a project or domain, not for the whole organization. |
+| **This organization's plan doesn't include the GPUs tab** | On the Team plan, on a cluster whose data plane Union.ai runs, unless Union.ai made an exception for your organization. |
+| **You don't have access to this cluster's GPU nodes** | You have `view_flyte_executions` only for a project or domain, not for the whole organization. |
+| **You can't view this GPU's timeline** | Either cause above. For the plan, the message asks for a permission anyway. |
 
 ### Turn GPU metrics on or off
 
@@ -632,12 +634,14 @@ To change it:
 The switch needs the `manage_cluster` action. It appears only for a data plane
 that is connected from the Union.ai UI. For one that you install with Helm, see
 [GPU metrics](../../deployment/selfmanaged/configuration/monitoring#gpu-metrics).
+The switch is on the **GPUs** tab, so you also need the preview and
+`view_flyte_executions` (see [Who can use the GPUs tab](#who-can-use-the-gpus-tab)).
 
 Before you turn it on:
 
 - **Check for another exporter.** Leave the switch off if the cluster runs the
   NVIDIA GPU Operator or another DCGM exporter. Two exporters on one GPU conflict.
-- **Upgrade the data plane.** The console refuses the change if the cluster's
+- **Upgrade the data plane.** The console refuses to turn it on if the cluster's
   chart is too old to place the exporter only on GPU nodes.
 - **On AWS, check the node labels.** Without Karpenter or EKS Auto Mode, each GPU
   node needs the label `nvidia.com/gpu.present=true`, which NVIDIA GPU Feature

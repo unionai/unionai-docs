@@ -70,6 +70,11 @@ On a data plane connected from the Union.ai UI, use the
 - **Add tolerations for your taints.** If your GPU nodes have taints, set `dcgm-exporter.tolerations` to match them.
 - **The exporter adds access.** While it is on, the operator proxy can list and watch nodes and pods in all namespaces,
   also in single-namespace mode. The **GPUs** tab needs this access.
+- **The chart adds a ResourceQuota.** With the exporter on, the chart creates `union-dcgm-exporter-critical`, which GKE
+  needs. If the namespace already has one, or you can't create ResourceQuotas, set
+  `dcgm-exporter.priorityClassQuota.create: false`.
+- **If you override `dcgm-exporter.customMetrics`**, keep `DCGM_FI_DEV_POWER_VIOLATION`, `DCGM_FI_DEV_THERMAL_VIOLATION`,
+  and `DCGM_FI_DEV_ECC_DBE_VOL_TOTAL`, or the **Throttling** and **Memory Errors** charts stay empty.
 
 ### Recording rules
 
