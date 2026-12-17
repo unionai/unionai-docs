@@ -145,6 +145,8 @@ flyte edit settings --domain production --from-file settings.yaml
 
 The file should be a plain YAML mapping of dot-notation keys to values. Changes are printed and applied immediately without a confirmation prompt.
 
+The file replaces every override at that scope. Any key it leaves out reverts to inheriting from the parent scope. To keep the existing overrides, write the scope to a file with `flyte get settings --domain production -o settings.yaml`, edit that file, and apply it.
+
 ## Edit settings from Python
 
 The same scopes can be read and written from Python with `flyte.remote.Settings`: useful for scripted setup, audits, or wiring configuration into your own tooling. Fetch a scope with `get_settings_for_edit()`, inspect its values, then write them back with `update_settings()`.
@@ -213,7 +215,7 @@ settings.update_settings({
 {{< variant flyte >}}
 {{< markdown >}}
 
-Flyte applies these settings when it creates a run:
+Flyte v2.0.56 or later applies these settings when it creates a run. The `task_resource.*` keys need v2.0.58 or later.
 
 | Key | Type | Description |
 |-----|------|-------------|
@@ -224,9 +226,9 @@ Flyte applies these settings when it creates a run:
 | `security.service_account` | string | Kubernetes service account for task pods |
 | `pod_template_name` | string | Name of the Kubernetes PodTemplate used as the base for task pods |
 | `task_resource.min.cpu` | quantity | Default CPU request for task pods (for example, `500m`, `2`) |
-| `task_resource.min.gpu` | quantity | Default GPU request for task pods (for example, `1`) |
+| `task_resource.min.gpu` | quantity | Has no effect: a task that requests GPUs uses its own count |
 | `task_resource.min.memory` | quantity | Default memory request for task pods (for example, `256Mi`, `4Gi`) |
-| `task_resource.min.storage` | quantity | Default ephemeral storage request for task pods (for example, `10Gi`) |
+| `task_resource.min.storage` | quantity | Default ephemeral storage request and limit for task pods (for example, `10Gi`) |
 | `task_resource.max.cpu` | quantity | Maximum CPU request and limit for task pods |
 | `task_resource.max.gpu` | quantity | Maximum GPU request and limit for task pods |
 | `task_resource.max.memory` | quantity | Maximum memory request and limit for task pods |
@@ -263,7 +265,7 @@ task_resource.max.memory: "2Gi"
 task_resource.default_accelerator: nvidia-l4
 ```
 
-Apply the file, then check the result:
+Apply the file, then check the result. The file replaces the project's existing overrides, so if it has any, add them to the file first (see [Apply settings from a file](#apply-settings-from-a-file)).
 
 ```bash
 flyte edit settings --domain development --project flytesnacks --from-file resources.yaml
@@ -283,12 +285,15 @@ With the settings above:
 | Task resources | Pod request and limit |
 |----------------|-----------------------|
 | None | `cpu: 500m`, `memory: 512Mi` |
+| `Resources(cpu="250m", memory="256Mi")` | `cpu: 250m`, `memory: 256Mi` |
 | `Resources(cpu=1, memory="1Gi")` | `cpu: 1`, `memory: 1Gi` |
 | `Resources(cpu=4, memory="8Gi")` | `cpu: 2`, `memory: 2Gi` |
 
-Every row also gets an `ephemeral-storage` request of `1Gi` from `task_resource.min.storage`.
+`task_resource.min.*` is a default, not a floor: a task that asks for less than the minimum gets what it asks for.
 
-GPUs follow the same order, but only for a task that requests GPUs. `task_resource.min.gpu` never adds a GPU to a task that asks for none.
+Every row also gets `ephemeral-storage: 1Gi` as both request and limit from `task_resource.min.storage`. Kubernetes evicts a pod that writes more than its ephemeral-storage limit to local disk, so set this no lower than your tasks' scratch space.
+
+GPUs follow the same order, but only for a task that requests GPUs, and that task's own count always applies. So `task_resource.min.gpu` has no effect: it never adds a GPU to a task that asks for none.
 
 A task asking for more than the maximum still runs, with the maximum. It does not fail validation.
 
@@ -296,7 +301,7 @@ If `task_resource.min.*` is above `task_resource.max.*` for the same resource, F
 
 `task_resource.default_accelerator` applies only to a task that requests GPUs and does not set an accelerator. A task that names its own accelerator, for example with `Resources(gpu="A100:1")`, keeps it. The value is one accelerator name, such as `nvidia-l4` or `nvidia-a100`.
 
-Default task resources require Flyte 2.0.58 or later. Setting `task_resource.default_accelerator` from the CLI requires `flyte` 2.10.1 or later.
+Default task resources require Flyte v2.0.58 or later. Setting `task_resource.default_accelerator` from the CLI requires `flyte` 2.10.1 or later.
 
 {{< /markdown >}}
 {{< /variant >}}
