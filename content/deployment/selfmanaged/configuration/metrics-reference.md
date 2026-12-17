@@ -10,8 +10,8 @@ variants: -flyte +union
 
 This page lists the metrics that the leaseworker, the component that executes your runs in your data
 plane, exposes, what each one measures, and which readings mean something is wrong. It also lists the
-[queue metrics](#queues) the operator publishes for the queues routed to your cluster. Metric names and label
-values are as of release 2026.11.2 and can change between releases.
+[queue metrics](#queues) the operator publishes for the queues routed to your cluster. Leaseworker metric names
+and label values are as of release 2026.11.2 and can change between releases.
 
 | Component | Runs in | Metric prefix | Scraped by |
 | --- | --- | --- | --- |
@@ -47,7 +47,8 @@ carrying the `grafana_dashboard: "1"` label (`monitoring.dashboards.enabled`, on
 label with `monitoring.dashboards.label` and `labelValue`), which a Grafana dashboard sidecar picks up.
 Point each dashboard's `$datasource` variable at the Prometheus that scrapes the cluster. On the data plane
 Prometheus, set `$namespace` to **All**: its leaseworker series have no `namespace` label, so the default
-selection leaves the leaseworker panels empty.
+selection leaves the leaseworker panels empty. The same applies to the Executions Overview dashboard, whose
+queue series come from the same `union-services` job and have no `namespace` label either.
 
 | Dashboard | Row | Panels |
 | --- | --- | --- |
@@ -58,11 +59,12 @@ selection leaves the leaseworker panels empty.
 | | **Actions on this cluster — leaseworker** | Running actions, Actions started, Actions terminated (by phase) |
 
 The Executions Overview dashboard has `Cluster pool` and `Queue` variables to narrow every queue panel.
-Its queue rows show "No data" until the [queue metrics exporter](#queues) is enabled.
+It ships with dataplane chart <X.Y.Z> or later. Its queue rows show "No data" until the
+[queue metrics exporter](#queues) is enabled.
 
-Dataplane chart 2026.11.4 or later includes these panels. Earlier charts ship a Dispatcher queue depth
-panel that reads a metric the leaseworker does not emit, and none of the Actions terminated, System
-errors, or Control-plane link panels; if you alert on them, add panels for `actions_terminated`,
+Dataplane chart 2026.11.4 or later includes the Union Dataplane Overview's **V2 — leaseworker** panels.
+Earlier charts ship a Dispatcher queue depth panel that reads a metric the leaseworker does not emit, and
+none of the Actions terminated, System errors, or Control-plane link panels; if you alert on them, add panels for `actions_terminated`,
 `system_errors`, `system_errors_exhausted`, `heartbeater:request_errors`, and `stream:reconnections`
 from the tables below.
 
@@ -208,6 +210,8 @@ name for running work regardless of execution path.
 
 ## Queues
 
+Requires dataplane chart <X.Y.Z> or later. Earlier charts ignore `config.operator.queueMetrics`.
+
 Queues are scheduled in the control plane: it decides when a queued action may start and only then
 hands it to your cluster's leaseworker. The leaseworker metrics above therefore start once an action
 has left its queue. The queue metrics exporter fills that gap. When enabled, the operator reads the
@@ -223,6 +227,12 @@ config:
       enabled: true
 ```
 
+> [!WARNING]
+> The exporter also needs an operator image at <X.Y.Z> or later. The operator decodes its config
+> strictly, so an older image rejects `queueMetrics` as an unknown key and exits on startup. The
+> operator image tag defaults to the chart's `appVersion`. If you set `image.union.tag` to an older
+> image, update it before you enable the exporter.
+
 Two optional keys sit next to `enabled`: `interval`, how often the operator reads a snapshot (default
 `15s`), and `queueRefreshInterval`, how often it re-lists the queues and their limits (default `1m`).
 
@@ -236,18 +246,19 @@ pool, aggregate with `max by (queue, cluster_pool)`, not `sum`.
 
 ### Queue state
 
-Every metric lives under `union_operator:queue:` and carries the labels `queue` and `cluster_pool`.
+Every metric lives under `union_operator:queue:`. The `union-services` job adds no `namespace` or `pod`
+label, so a queue series carries only `queue`, `cluster_pool`, `job`, and `instance`.
 
 | Metric | Type | What it measures | What to watch |
 | --- | --- | --- | --- |
-| `waiting_actions` | gauge | Actions the queue accepted that have not been dispatched yet | Your backlog. A level that keeps growing means work arrives faster than it starts. Read it with `actions_in_flight`: in flight at the limit means the queue is throttling as configured; in flight below the limit means actions are waiting on something else, so check `head_blocked` and then the leaseworker. Absent when the control plane does not report it; use `depth` minus `actions_in_flight` as an approximation. |
+| `waiting_actions` | gauge | Actions the queue accepted that have not been dispatched yet | Your backlog. A level that keeps growing means work arrives faster than it starts. Read it with `actions_in_flight`: in flight at the limit means the queue is throttling as configured; in flight below the limit means actions are waiting on something else, so check `head_blocked` and then the leaseworker. |
 | `depth` | gauge | Actions the queue holds: waiting plus in progress | Compare with `depth_limit`. A queue at its depth limit rejects new submissions. |
 | `actions_in_flight` | gauge | Actions holding the queue's action capacity | Pinned at `action_concurrency_limit` for long periods with `waiting_actions` above 0 means the limit is the bottleneck. |
 | `runs_in_flight` | gauge | Runs holding the queue's run capacity | Pinned at `run_concurrency_limit` means new runs wait for a running one to finish. |
 | `depth_limit` | gauge | The queue's configured `depth`. 0 means unlimited | Changes only when the queue is reconfigured. |
 | `action_concurrency_limit` | gauge | The queue's configured `action_concurrency`. 0 means unlimited | Divide `actions_in_flight` by it for utilization, after filtering out 0: `actions_in_flight / (action_concurrency_limit > 0)`. |
 | `run_concurrency_limit` | gauge | The queue's configured `run_concurrency`. 0 means unlimited | As above, with `runs_in_flight`. |
-| `head_blocked` | gauge | 1 while the action at the head of the queue is held and is holding the actions behind it, else 0 | Brief blocks are normal on a queue with a resource cap and strict ordering. A block that lasts means the head action does not fit the queue's remaining cap and nothing behind it can start. |
+| `head_blocked` | gauge | 1 while the action at the head of the queue is held and is holding the actions behind it, else 0 | Brief blocks are normal on a queue with a resource cap and strict ordering. A block that lasts means the head action does not fit the queue's remaining cap, or the cluster has no room for it, and nothing behind it can start. |
 | `head_blocked_since_seconds` | gauge | Unix time the current head block began. Present only while `head_blocked` is 1 | `time() - head_blocked_since_seconds` is how long the queue has been blocked. Alert on the duration, not on `head_blocked` itself. |
 | `observed_at_seconds` | gauge | Unix time of the control plane snapshot the other gauges were read from | `time() - observed_at_seconds` is the age of the data and should stay near 15 seconds. When the operator cannot reach the control plane the other gauges keep their last value, so a growing age is the only sign that they are stale. The raw value is a large number that Prometheus prints in scientific notation; always read it as an age. |
 
@@ -259,28 +270,33 @@ queue's series disappear.
 | Metric | Type | What it measures | What to watch |
 | --- | --- | --- | --- |
 | `union_operator:queue_metrics_exporter:runs` | counter | Refreshes the exporter attempted | Should advance once per interval. |
-| `union_operator:queue_metrics_exporter:run_errors` | counter | Refreshes that failed | Zero in a healthy cluster. Every refresh failing, with no queue series at all, means the operator is not allowed to read queue metrics: look for `PermissionDenied` in the operator log and contact Union.ai support. |
+| `union_operator:queue_metrics_exporter:run_errors` | counter | Refreshes that failed | Zero in a healthy cluster. If every refresh fails and no queue series appear, read the operator log. A `PermissionDenied` error means the operator's app isn't allowed to view the organization's queues; contact Union.ai support. |
 
 ### Example alerts
 
 ```yaml
 - alert: QueueBacklog
-  expr: union_operator:queue:waiting_actions{queue="my-queue"} > 50
+  expr: max by (queue, cluster_pool) (union_operator:queue:waiting_actions{queue="<your-queue>"}) > 50
   for: 10m
 
 - alert: QueueHeadBlocked
-  expr: time() - union_operator:queue:head_blocked_since_seconds > 900
+  expr: max by (queue, cluster_pool) (time() - union_operator:queue:head_blocked_since_seconds) > 900
 
 - alert: QueueActionsSaturated
   expr: >
-    union_operator:queue:actions_in_flight
-      >= (union_operator:queue:action_concurrency_limit > 0)
+    max by (queue, cluster_pool) (union_operator:queue:actions_in_flight)
+      >= max by (queue, cluster_pool) (union_operator:queue:action_concurrency_limit > 0)
   for: 30m
 
 - alert: QueueMetricsStale
   expr: time() - union_operator:queue:observed_at_seconds > 120
   for: 5m
 ```
+
+Replace `<your-queue>` with the name of the queue to watch. The queue alerts aggregate with
+`max by (queue, cluster_pool)` so that a queue served by several clusters fires once. `QueueMetricsStale`
+stays per series, because each cluster's operator reads its own snapshot and a stale series points at that
+cluster's operator.
 
 Pick the backlog threshold and durations from your own workload: a batch queue that is meant to hold
 thousands of waiting actions needs a different threshold than an interactive one.
