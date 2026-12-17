@@ -90,13 +90,16 @@ What moves the cost per token:
 - **Calls that skip the gateway.** Only tokens routed through this gateway are counted. If callers also reach the app directly, the cost per token reads higher than it is.
 - **Providers that share an app.** Providers that serve from the same app show one figure: the app's cost divided by the tokens of all of them.
 
-The period is counted in whole hours, up to the start of the current hour. It never starts before the provider was added, so a provider added less than an hour ago shows no figure yet.
+The period is counted in whole hours, up to the start of the current hour. It never starts before the provider was added, so a figure appears only once a whole clock hour has passed since then.
 
-In three cases the console shows no cost per token:
+In two cases the console shows no cost per token:
 
 - No tokens went through the gateway in the period.
-- No price is known for the app's instance type. **GPU hours** still appear, without dollars.
-- You don't have permission to view costs.
+- No price is known for an instance type the app ran on during the period. **GPU hours** still appear, without dollars.
+
+The line and the **Actual cost to run** section appear only if you can view costs and the gateway's usage, which needs permission to manage its virtual keys (see [Usage](./usage)).
+
+On [Self-Hosted Base](../../../deployment/selfhosted-base/_index), the actual cost isn't shown. You can still change the budget price.
 
 ## Change the budget price of a self-hosted model
 
@@ -110,7 +113,7 @@ To change the price budgets count a self-hosted model at, you need permission to
 
    To price input and output tokens separately, select **Set different prices for input and output tokens**.
 
-3. Save the price.
+3. Click **Save**.
 
 The price applies to new requests. Spend already recorded doesn't change.
 
