@@ -481,6 +481,13 @@ plugin = "flyteplugins.omlx"
 title = "oMLX"
 name = "omlx"
 
+[[plugins]]
+# auto-registered 2026-12-09: check title, name and output_folder before merging, then drop this comment
+package = "flyteplugins-autoplace"
+plugin = "flyteplugins.autoplace"
+title = "Autoplace"
+name = "autoplace"
+
 [plugin_discovery]
 repo = "flyteorg/flyte-sdk"
 ref = "main"

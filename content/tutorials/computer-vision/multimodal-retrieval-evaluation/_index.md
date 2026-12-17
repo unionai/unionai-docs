@@ -1,7 +1,7 @@
 ---
 title: Multimodal retrieval evaluation
 icon: images
-description: Benchmark ColPali, SigLIP, and OCR+BM25 visual document retrieval on ViDoRe with warm GPU containers, dynamic batching, and an interactive report.
+description: Benchmark ColPali, SigLIP, and OCR+BM25 visual document retrieval on ViDoRe with GPU tasks, dynamic batching, and an interactive report.
 weight: 2
 variants: +flyte +union
 ---
@@ -21,9 +21,9 @@ Three approaches are compared:
 
 Each experiment is one `ExperimentConfig`; the pipeline fans them out as concurrent Flyte tasks and returns a ranked comparison table with an interactive HTML report. It's a strong showcase of several Flyte features working together:
 
-- **`ReusePolicy`** keeps warm GPU containers (with the ~7 GB ColPali weights already in VRAM) alive across task calls.
-- A process-level **`DynamicBatcher`** aggregates queries from all concurrent search tasks into single GPU batches.
-- **`cache="auto"`** so a model's index is built at most once per corpus and shared across experiments.
+- On a Union backend, **`ReusePolicy`** keeps GPU containers warm across task calls, with the ~7 GB ColPali weights already in VRAM. Reusable containers aren't available on open-source Flyte, where each task call gets a fresh container.
+- A process-level **`DynamicBatcher`** aggregates queries from all concurrent search tasks that share a warm container into single GPU batches.
+- **`cache="auto"`** so a model's index for a corpus is cached and reused by later runs.
 - **Typed Pydantic inputs/outputs** so every metric is stored alongside the exact config that produced it.
 
 ## Define the container image
@@ -36,7 +36,7 @@ The Python dependencies (ColPali, transformers, docTR, etc.) are declared in the
 
 ## Define the task environments
 
-Each model gets its own GPU environment so their warm-container pools scale independently. The ColPali and SigLIP environments use `ReusePolicy` to keep model weights resident; the driver coordinates orchestration, BM25, evaluation, and reporting.
+Each model gets its own GPU environment so their warm-container pools scale independently. The ColPali and SigLIP environments use `ReusePolicy` to keep model weights resident (on a Union backend); the driver coordinates orchestration, BM25, evaluation, and reporting.
 
 {{< code file="/unionai-examples/v2/tutorials/multimodal-retrieval-evaluation/retrieval_eval.py" fragment=envs lang=python >}}
 
@@ -69,7 +69,7 @@ Search uses the `DynamicBatcher` so queries from all concurrent search-task invo
 
 ## Compare experiments
 
-The driver loads the dataset once, fans out across all configs with `asyncio.gather`, and emits an interactive Chart.js report in the Flyte UI. Experiments sharing a model reuse the cached index, so you only pay GPU time for new work.
+The driver loads the dataset once, fans out across all configs with `asyncio.gather`, and emits an interactive Chart.js report in the Flyte UI. Later runs reuse the cached indexes. Within a single run, the experiments start concurrently, and `cache="auto"` doesn't serialize identical calls. So when the ColPali index isn't cached yet, `colpali-top5` and `colpali-top10` can each build it.
 
 {{< code file="/unionai-examples/v2/tutorials/multimodal-retrieval-evaluation/retrieval_eval.py" fragment=compare_experiments lang=python >}}
 

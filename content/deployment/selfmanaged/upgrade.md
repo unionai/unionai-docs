@@ -1,6 +1,6 @@
 ---
 title: Upgrade the data plane
-description: Keep a self-managed data plane current, including the chart, its CRDs, and your values file.
+description: Keep a Self-Managed data plane current, including the chart, its CRDs, and your values file.
 icon: arrow-up-circle
 weight: 8
 variants: -flyte +union
@@ -18,13 +18,13 @@ current, the supported way to do it, and how to automate it.
 
 ## What you maintain
 
-A self-managed data plane has three pieces that move together:
+A Self-Managed data plane has three pieces that move together:
 
 | Piece | What it is | How it is updated |
 |---|---|---|
 | **The `dataplane` chart** | The Union components that run in your cluster (operator, leaseworker, proxy, image builder, app-serving gateway, monitoring). | `helm upgrade` to a new chart version. |
 | **The CRDs** | Kubernetes schema definitions the chart's components require (`FlyteWorkflow`, Knative Serving, Prometheus Operator). | Applied by you, separately from the chart, from the same release tag. Helm does not update CRDs on `helm upgrade`. |
-| **Your values file** | The configuration you pass to the chart. | Edited by you when a release renames, removes, or adds a key. Helm does not validate values against the chart, so keys the chart no longer reads are ignored. |
+| **Your values file** | The configuration you pass to the chart. | Edited by you when a release renames, removes, or adds a key. From chart 2026.11.2, Helm checks your values against the chart's schema. The schema types only some keys, mostly under `config`, and rejects a wrong type for those. It accepts unknown keys, so keys the `dataplane` chart itself no longer reads are ignored. Keys under a subchart's alias, such as `monitoring` or `fluentbit`, are checked against that subchart's own schema, if it has one. |
 
 The chart and the CRDs are released together under one calendar version (for example
 `2026.9.7`). Always pin both to the same version.
@@ -236,3 +236,19 @@ tunnel-service data plane ingress, and Prometheus forwards metrics to the contro
 Upgrading from a version before 2026.10.1 to 2026.10.1 or later restarts the Union workloads
 once. From 2026.10.1, the `configChecksum` the chart stamps on their pods is a hash of the
 ConfigMap's data, so a change to a ConfigMap's labels or template whitespace no longer restarts them.
+
+### Upgrade to 2026.12.1 or later
+
+From chart 2026.12.1, with `clusterresourcesync.enabled: true`, removing a field or label from a
+template in `clusterresourcesync.templates` or `clusterresourcesync.additionalTemplates` removes
+it from the objects `clusterresourcesync` has already created. To track removals,
+`clusterresourcesync` records each object's rendered manifest in the
+`flyte.org/last-applied-configuration` annotation, starting with the object's first sync after
+the upgrade.
+
+Remove these fields by hand:
+
+- Fields you removed from a template before that first sync.
+- Fields of an object whose annotations, with the recorded manifest, would exceed the Kubernetes
+  limit of 256 KiB. `clusterresourcesync` keeps syncing such an object without the annotation and
+  logs a warning.

@@ -154,6 +154,36 @@ configuration:
       defaultK8sServiceAccount: flyte   # IAM-annotated SA tasks run as
 ```
 
+Task pods run in `flyte-core-components.actions.kubernetes.namespace`. To run each
+project-domain in its own namespace, set
+`configuration.namespaceMapping` (chart v2.0.59 or later):
+
+- `template`: the namespace name, built from the placeholders `"{{ project }}"`,
+  `"{{ domain }}"`, and `"{{ org }}"`, for example `"{{ project }}-{{ domain }}"`. A run's root
+  action is created in the mapped namespace and its child actions follow it. The default,
+  `""`, runs everything in `flyte-core-components.actions.kubernetes.namespace`. A run in a
+  project-domain whose name renders to an invalid namespace name is rejected.
+- `createNamespaces`: defaults to `true`, which creates a mapped namespace the first time a
+  run needs it. Set it to `false` if you provision namespaces yourself; runs mapped to a
+  namespace that doesn't exist then fail.
+
+A namespace Flyte creates is empty. Create the task service account, with its IAM
+binding, and any image pull secrets, quotas, and RBAC in each mapped namespace yourself.
+The Kubernetes secret manager can inject a secret as an environment variable only into pods
+in its own namespace. In a mapped namespace, a task that requests a secret as an environment
+variable (the `flyte.Secret` default) fails unless you mount it as a file
+(`mount="/etc/flyte/secrets"`), use another secret manager, or set
+`configuration.inline.webhook.embeddedSecretManagerConfig.envVarsFromValues: true`, which
+writes the secret's value into the pod spec.
+Don't change `template` while runs are active: their actions are looked up only in the
+namespace the current template renders and in the default one.
+
+> [!WARNING] Static storage keys and mapped namespaces
+> The chart creates co-pilot's storage Secret only in the default task-pod namespace. With
+> `authType: accesskey`, raw-container tasks that have inputs or outputs stay in `Init`
+> in a mapped namespace, with a `FailedMount` event for
+> `<fullname>-copilot-storage-config-secret`, until you copy that Secret into the namespace.
+
 ## 5. Expose Flyte with an ingress
 
 By default the chart only creates `ClusterIP` Services. To reach Flyte from outside
@@ -281,7 +311,8 @@ helm install flyte flyteorg/flyte-binary -n flyte --create-namespace -f values-e
 ## Default task resources
 
 Anything under `configuration.inline` is merged into the rendered Flyte config, which
-is how you set options the top-level values don't expose directly.
+is how you set options the top-level values don't expose directly. Nested maps merge,
+but a list or any other value replaces the chart's.
 
 Set the default CPU and memory **requests** for task pods that don't specify their own,
 via the Kubernetes plugin config:
@@ -298,7 +329,15 @@ configuration:
 ## Default scheduling for task pods
 
 Add tolerations, affinity / node selectors, or injected environment variables to every
-task pod under `configuration.inline.plugins.k8s`:
+task pod under `configuration.inline.plugins.k8s`.
+
+The chart already sets `default-env-vars` to `_U_EP_OVERRIDE`, `_U_INSECURE` and
+`_U_USE_ACTIONS`, which task pods use to reach Flyte. A `default-env-vars` list under
+`configuration.inline` replaces the chart's list rather than adding to it, so repeat
+those three entries in yours. `_U_EP_OVERRIDE` is `<fullname>-http.<namespace>:<port>`,
+where the port is `service.ports.http` (8090 by default). With `fullnameOverride: flyte`,
+the `flyte` namespace and the default port used in this guide, that is
+`flyte-http.flyte:8090`:
 
 ```yaml
 configuration:
@@ -312,6 +351,9 @@ configuration:
             effect: NoSchedule
         default-affinity: {}             # a standard core/v1 Affinity
         default-env-vars:
+          - _U_EP_OVERRIDE: flyte-http.flyte:8090   # the chart's three entries
+          - _U_INSECURE: "true"
+          - _U_USE_ACTIONS: "1"
           - MY_ENV_VAR: value            # injected into every task pod
 ```
 
@@ -344,6 +386,16 @@ configuration:
 Prefer `otlpgrpc`: the `otlphttp` metric exporter reuses the trace endpoint path.
 Send to any OTLP collector (e.g. the [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/),
 which can fan metrics out to Prometheus and traces to Jaeger/Tempo).
+
+## Action events as Kubernetes Events
+
+To have the executor also emit action lifecycle events as Kubernetes Events on each
+`TaskAction`, set `configuration.inline.executor.k8sEventMode` to `terminal` (terminal
+phases and system retries) or `all` (every phase change). The default is `off`.
+Requires Flyte v2.0.58 or later. The values, the annotations each Event carries, the
+delivery guarantees, and routing the Events out of the cluster are described in
+[flyte-core: Action events as Kubernetes Events](./flyte-core#action-events-as-kubernetes-events);
+in `flyte-core` the key is `configuration.executor.k8sEventMode`.
 
 ## Configuring passwords from Secrets
 

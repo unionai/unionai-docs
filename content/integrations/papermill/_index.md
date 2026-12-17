@@ -242,7 +242,7 @@ def mixed_workflow(n: int) -> float:
 
 ```python{hl_lines=[3, 5]}
 @env.task
-def workflow(x: int = 3, y: float = 1.5) -> int:
+def workflow(x: int = 3, y: float = 1.5) -> float:
     from flyteplugins.papermill import NotebookTask
 
     nb = NotebookTask(
@@ -326,7 +326,7 @@ When enabled, two outputs are appended to the task's interface automatically:
 
 ### Clean reports
 
-`report_mode=True` tells papermill to mark input cells with a `source_hidden` flag during execution. The plugin then strips those input cells from both the rendered HTML report and the uploaded `.ipynb` files, so only cell outputs (charts, tables, text) remain. This produces a clean stakeholder-facing report without exposing the underlying code.
+`report_mode=True` tells papermill to mark input cells with a `source_hidden` flag during execution. The plugin then blanks the code of those input cells in the executed notebook, so the rendered HTML report and the `output_notebook_executed` file show only cell outputs (charts, tables, text). The `output_notebook` file is the unchanged source notebook and still contains all of its code.
 
 ```python{hl_lines=[3]}
 notebook = NotebookTask(
@@ -445,7 +445,7 @@ NotebookTask(
 | `log_output`                   | `False` | Stream cell output to the task log                                                        |
 | `start_timeout`                | `60`    | Seconds to wait for kernel startup                                                        |
 | `execution_timeout`            | `None`  | Per-cell timeout in seconds; `None` means no timeout                                      |
-| `report_mode`                  | `False` | Strip input cells from the report and uploaded `.ipynb`                                   |
+| `report_mode`                  | `False` | Blank input cells in the report and the executed `.ipynb`                                 |
 | `request_save_on_cell_execute` | `True`  | Save notebook after every cell (nbclient engine only)                                     |
 | `progress_bar`                 | `True`  | Show a tqdm-style progress bar during execution                                           |
 | `language`                     | `None`  | Override notebook language (rarely needed)                                                |

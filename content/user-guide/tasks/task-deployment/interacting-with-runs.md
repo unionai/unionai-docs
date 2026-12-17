@@ -46,8 +46,11 @@ Unlike Flyte 1, there is no explicit `@workflow` construct in Flyte 2; instead, 
 ### Key concepts
 
 - **Attempts**: Each action can have multiple attempts due to retries. Retries occur for two reasons:
-  - User-configured retries for handling transient failures
-  - Automatic system retries for infrastructure issues
+  - User retries, set with `retries` on the task, after a failure of the task itself
+  - System retries, which the platform runs on its own after an infrastructure failure
+
+  {{< variant union >}}{{< markdown >}}Each retry of either kind starts a new attempt, and each kind has its own limit. See [User and system failures](../task-configuration/retries-and-timeouts#user-and-system-failures).{{< /markdown >}}{{< /variant >}}
+  {{< variant flyte >}}{{< markdown >}}A user-configured retry starts a new attempt. A system retry relaunches the current attempt in place, so it doesn't add an attempt.{{< /markdown >}}{{< /variant >}}
 
 - **Phases**: Both runs and actions progress through phases (e.g., QUEUED, RUNNING, SUCCEEDED, FAILED) until reaching a terminal state
 
@@ -256,12 +259,18 @@ flyte get logs my_run_name
 flyte get logs my_run_name a1
 ```
 
+{{< variant union >}}
+{{< markdown >}}
+The console also charts each attempt's CPU, memory, and GPU use on the **Metrics** tab. See [View metrics](./view-metrics).
+{{< /markdown >}}
+{{< /variant >}}
+
 ## Retrieving inputs and outputs
 
 {{< tabs "get-io" >}}
 {{< tab "Programmatic" >}}
 {{< markdown >}}
-Both `Run` and `Action` objects provide methods to retrieve inputs and outputs:
+`Run` and `ActionDetails` objects provide methods to retrieve inputs and outputs. An `Action` doesn't. Call `action.details()` to get its `ActionDetails` first:
 
 ```python
 run = flyte.remote.Run.get("my_run_name")
@@ -321,18 +330,12 @@ If an action fails, outputs are not available, but you can retrieve error inform
 action = flyte.remote.Action.get(run_name="my_run_name", name="a0")
 
 if action.phase == flyte.models.ActionPhase.FAILED:
-    # Outputs will raise an error
-    try:
-        outputs = action.outputs()
-    except RuntimeError as e:
-        print("Action failed, outputs not available")
-
-    # Get error details instead
+    # Get error details instead of outputs
     action_details = flyte.remote.ActionDetails.get(
         run_name="my_run_name",
         name="a0"
     )
-    print(action_details.pb2.error_info)
+    print(action_details.error_info)
 ```
 
 ## Understanding data storage
@@ -359,7 +362,7 @@ export FLYTE_AWS_ACCESS_KEY_ID="your-access-key-id"
 export FLYTE_AWS_SECRET_ACCESS_KEY="your-secret-access-key"
 ```
 
-These are standard AWS credential environment variables that Flyte recognizes. They are your IAM user's access keys. If you don't already have them, follow the AWS guide on [managing access keys for IAM users](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html) to create them.
+`flyte.storage.S3.auto()` reads these Flyte-specific variables. They aren't the standard `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Set them to your IAM user's access keys. If you don't already have them, follow the AWS guide on [managing access keys for IAM users](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html) to create them.
 
 **2. Initialize Flyte with S3 storage configuration:**
 

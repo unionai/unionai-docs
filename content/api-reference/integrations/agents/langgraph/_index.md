@@ -2,7 +2,7 @@
 title: LangGraph
 description: "LangGraph adapter for Flyte."
 icon: book
-version: 2.13.2
+version: 2.17.2
 variants: +flyte +union
 layout: py_api
 ---

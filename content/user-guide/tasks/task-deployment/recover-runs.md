@@ -1,6 +1,6 @@
 ---
 title: Recover a failed run
-description: Relaunch a failed run so it reuses the actions that already succeeded.
+description: Relaunch a failed run so it reuses the actions that already succeeded (on a Union backend).
 icon: arrow-counterclockwise
 weight: 15
 variants: +flyte +union
@@ -19,6 +19,15 @@ whole run over from the beginning, while a recovery picks up where the failure l
 
 Recovery is one of two behaviours of the same verb, `flyte rerun`. It is remote-only: rerun and
 recover are not supported in local mode.
+
+{{< variant flyte >}}
+{{< markdown >}}
+> [!NOTE] Recovery needs a Union backend
+> The open-source Flyte backend does not implement recovery. A `--recover` run there re-executes
+> every action, like a plain re-run, and no action is marked `RECOVERED`. Everything this page
+> says about reusing succeeded actions applies only on a Union backend.
+{{< /markdown >}}
+{{< /variant >}}
 
 ## What a recovery reuses
 
@@ -80,7 +89,7 @@ involved, and nothing you edit locally is picked up.
 | Call | What happens |
 |---|---|
 | `flyte rerun <run>` | A whole new run with the same inputs. Every action executes again, subject to global caching. |
-| `flyte rerun <run> --recover` | A whole new run, but actions that already succeeded are reused as-is. Only what failed or never ran executes. |
+| `flyte rerun <run> --recover` | A whole new run. On a Union backend, actions that already succeeded are reused as-is, and only what failed or never ran executes. |
 
 Recovery always replays the source run's **code** as-is. It is durability against intermittent
 failures, not a way to patch a run.
@@ -90,6 +99,12 @@ failures, not a way to patch a run.
 
 To replay a prior run with code you have changed, see [Fork a run](./fork-runs).
 
+A run can be recovered only while your organization's retention still shows it, and for at most
+90 days after it ended. Once a run is past your organization's retention (30 days on the Team
+plan), it is hidden, and `flyte rerun --recover` reports it as not found. If your retention is
+longer than 90 days, recovering from a run that ended more than 90 days ago is refused with
+`FAILED_PRECONDITION`. Forking a finished run has the same limits.
+
 {{< /markdown >}}
 {{< /variant >}}
 
@@ -98,6 +113,8 @@ To replay a prior run with code you have changed, see [Fork a run](./fork-runs).
 ```bash
 flyte rerun <run-name> --recover --follow
 ```
+
+`--recover` requires `flyte` 2.5.17 or later. `--action-name` requires `flyte` 2.6.3 or later.
 
 | Option | Description |
 |---|---|
@@ -118,7 +135,8 @@ Reused actions land in the `RECOVERED` phase, which is terminal and success-equi
 
 The source task's inputs become options on `flyte rerun`, read off the run itself rather than from
 local code. Every one is optional: an input you leave out keeps the prior run's value, so changing
-one input of a five-input task is one flag rather than five.
+one input of a five-input task is one flag rather than five. Changing inputs requires `flyte` 2.6.5
+or later.
 
 ```bash
 flyte rerun <run-name> --threshold 0.9
@@ -138,7 +156,10 @@ different action tree, `--action-name` cannot be combined with `--recover`.
 
 ## Recover programmatically
 
-`flyte.rerun()` takes the same arguments the CLI exposes:
+`flyte.rerun()` takes the same arguments the CLI exposes. The `recover`, `force_rerun_actions` and
+`allow_missing_source_outputs` arguments, on `flyte.rerun()` and on `flyte.with_runcontext(...).rerun()`,
+require `flyte` 2.6.3 or later. Changing inputs together with `recover=True` requires `flyte` 2.6.5
+or later.
 
 ```python
 import flyte

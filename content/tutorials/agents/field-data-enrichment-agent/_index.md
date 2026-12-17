@@ -13,7 +13,7 @@ variants: +flyte +union
 
 This example demonstrates how to build an autonomous systems and field-data enrichment agent on Flyte. The agent enriches geo-tagged operational events (from autonomous vehicles, aircraft, satellites, or field sensors) with **real-world public context**: road closures, weather events, airspace changes, or local incidents tied to a geofence.
 
-Operational data stays in your environment while public-web grounding queries go to the [You.com Search API](https://you.com/docs/search/overview). The API provides unified web and news results with `freshness` and `country` targeting, and [Claude](https://docs.anthropic.com/) via [LiteLLM](https://docs.litellm.ai/) summarizes the relevant context for each geo-tagged event.
+The agent sends each event's location, event type, and country to the [You.com Search API](https://you.com/docs/search/overview) as a public-web grounding query. The You.com API provides unified web and news results with `freshness` and `country` targeting. [Claude](https://docs.anthropic.com/) via [LiteLLM](https://docs.litellm.ai/) then summarizes the relevant context for each geo-tagged event. Each event's location and event type therefore also go to Anthropic's API in the prompt.
 
 Flyte provides:
 

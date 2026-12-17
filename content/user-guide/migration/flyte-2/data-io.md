@@ -42,7 +42,7 @@ See [DataFrames](../../tasks/task-programming/dataframes) for more.
 
 ## Dataclasses and structured types
 
-Flyte 1 required a `@dataclass_json` mixin for dataclass I/O. In Flyte 2, plain dataclasses (and Pydantic `BaseModel`s) work directly as task inputs and outputs — handy for passing around a training config.
+In Flyte 2, plain dataclasses and Pydantic `BaseModel`s work directly as task inputs and outputs. Use them to pass structured values, such as a training config, between tasks.
 
 {{< tabs "migration-dataclasses" >}}
 {{< tab "Flyte 1" >}}

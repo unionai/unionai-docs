@@ -16,7 +16,7 @@ Receive [Linear](https://developers.linear.app/docs/graphql/webhooks) webhooks i
 pip install "flyteplugins-linear[app]"
 ```
 
-Requires `flyteplugins-linear` 2.10.7 or later and Python 3.10 or later. Earlier releases read the wrong signature header and reject every delivery. The `app` extra adds `fastapi` and `uvicorn` for serving the receiver.
+Requires `flyteplugins-linear` 2.10.7 or later and Python 3.11 or later. Earlier releases read the wrong signature header and reject every delivery. The `app` extra adds `fastapi` and `uvicorn` for serving the receiver.
 
 ## The receiver
 

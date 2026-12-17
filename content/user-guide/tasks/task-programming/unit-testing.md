@@ -2,7 +2,7 @@
 title: Unit Testing Tasks
 description: Test task logic locally, with and without a running backend.
 icon: check2-square
-weight: 21
+weight: 26
 variants: +flyte +union
 ---
 
@@ -26,7 +26,11 @@ result = my_task(x=10, y=20)
 - Caching
 - Data validation
 
-This behaves exactly like calling a regular Python function, making it ideal for testing your business logic.
+This runs the task function like a regular Python function, making it ideal for testing your business logic.
+One difference: an exception raised by a synchronous task reaches the caller as `flyte.errors.RuntimeUserError`,
+with the original exception's class name as its `code` and the original exception as its `__cause__`. A test
+that expects `pytest.raises(ValueError)` from a synchronous task fails. An async task raises the original
+exception.
 
 ### Using `flyte.run()`
 
@@ -34,7 +38,7 @@ When you invoke a task using `flyte.run()`:
 
 ```python
 run = flyte.run(my_task, x=10, y=20)
-result = run.outputs()
+result = run.outputs()[0]
 ```
 
 **Flyte features ARE invoked**, including:
@@ -101,7 +105,7 @@ When you need to test how Flyte handles data types, serialization, or caching, u
 @pytest.mark.asyncio
 async def test_add_with_flyte_run():
     run = flyte.run(add, 3, 5)
-    assert run.outputs() == 8
+    assert run.outputs()[0] == 8
 ```
 
 ### Testing nested tasks with serialization
@@ -112,7 +116,7 @@ You can also test nested task execution with Flyte's full machinery:
 @pytest.mark.asyncio
 async def test_nested_with_run():
     run = flyte.run(nested, 3, 5)
-    assert run.outputs() == 8
+    assert run.outputs()[0] == 8
 ```
 
 ## Testing traced functions
@@ -188,12 +192,12 @@ async def test_subtract_logic():
 @pytest.mark.asyncio
 async def test_add_serialization():
     run = flyte.run(add, 3, 5)
-    assert run.outputs() == 8
+    assert run.outputs()[0] == 8
 
 @pytest.mark.asyncio
 async def test_subtract_serialization():
     run = flyte.run(subtract, a=10, b=4)
-    assert run.outputs() == 6
+    assert run.outputs()[0] == 6
 ```
 
 ## Future improvements

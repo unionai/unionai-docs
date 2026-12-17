@@ -2,7 +2,7 @@
 title: Policy
 description: "Represents a Union RBAC Policy."
 icon: braces
-version: 0.20.2
+version: 0.26.3
 variants: -flyte +union
 layout: py_api
 ---

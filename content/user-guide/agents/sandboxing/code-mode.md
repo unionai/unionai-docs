@@ -176,7 +176,7 @@ ALL_TOOLS = {
 ```
 
 The `ALL_TOOLS` dict is the single source of truth.
-The agent introspects it to build the system prompt, and the sandbox uses it to resolve function calls.
+The agent introspects it to build the system prompt, and the sandbox uses it to resolve function calls unless you pass separate `execution_tools` (see [Example: durable agent](#example-durable-agent)).
 
 ## Example: programmatic tool-calling agent
 
@@ -188,8 +188,9 @@ from _tools import ALL_TOOLS
 
 
 class CodeModeAgent:
-    def __init__(self, tools, *, model="claude-sonnet-4-6", max_retries=2):
-        self._tools = tools
+    def __init__(self, tools, *, execution_tools=None, model="claude-sonnet-4-6", max_retries=2):
+        self._tools = tools  # for prompt generation
+        self._execution_tools = execution_tools or tools  # for sandbox execution
         self._model = model
         self._max_retries = max_retries
         # System prompt auto-generated from tool signatures + docstrings
@@ -207,7 +208,7 @@ class CodeModeAgent:
                 result = await flyte.sandbox.orchestrate_local(
                     code,
                     inputs={"_unused": 0},
-                    tasks=list(self._tools.values()),
+                    tasks=list(self._execution_tools.values()),
                 )
                 return AgentResult(code=code, charts=result.get("charts", []),
                                    summary=result.get("summary", ""))
@@ -272,9 +273,10 @@ Users send natural language requests (`"Show me monthly revenue trends for 2024"
 ## Example: durable agent
 
 For production workloads, wrap the tools as `@env.task` so the sandbox dispatches them as durable Flyte tasks through the controller.
-This gives you execution history, retries, caching, and full observability.
+This gives you execution history and full observability, and lets you configure retries and caching per task.
 
 ```python
+import _tools
 from _agent import CodeModeAgent
 from _tools import ALL_TOOLS
 
@@ -285,7 +287,7 @@ env = flyte.TaskEnvironment(
     name="llm-code-mode",
     secrets=[flyte.Secret(key="anthropic-api-key", as_env_var="ANTHROPIC_API_KEY")],
     image=flyte.Image.from_debian_base().with_pip_packages(
-        "httpx", "pydantic-monty", "unionai-reuse",
+        "httpx", "pydantic-monty", "unionai-reuse>=0.2.0",
     ),
 )
 
@@ -320,7 +322,9 @@ async def analyze(request: str) -> str:
 ```
 
 The key difference from the chat app: each tool call goes through the Flyte controller as a durable task.
-If `fetch_data` fails, Flyte retries it automatically.
+To have Flyte retry `fetch_data` when it raises an error, set `retries` on the task, for example `@env.task(retries=3)`.
+The tasks in this example don't set it.
+The agent's own retry loop can still call `fetch_data` again in the code it regenerates.
 Every tool invocation is recorded and visible in the execution timeline.
 
 Run it with:

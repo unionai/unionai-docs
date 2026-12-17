@@ -9,7 +9,7 @@ mermaid: true
 
 # Data plane
 
-The data plane runs entirely within the customer's cloud account on a Kubernetes cluster. It is where all computation occurs and where customer data is stored at rest (see [Data classification and residency](../data-protection/classification-and-residency)). In the self-managed model, the customer operates the data plane independently. In the BYOC model, Union.ai manages the Kubernetes cluster on the customer's behalf, but it still runs in the customer's cloud account.
+The data plane runs entirely within the customer's cloud account on a Kubernetes cluster. It is where all computation occurs and where customer data is stored at rest (see [Data classification and residency](../data-protection/classification-and-residency)). In the Self-Managed model, the customer operates the data plane independently. In the Union-Managed model, Union.ai manages the Kubernetes cluster on the customer's behalf, but it still runs in the customer's cloud account.
 
 ## Components
 
@@ -45,7 +45,7 @@ Each data plane cluster is configured with one or more object-store buckets in t
 
 The data plane enforces several layers of Kubernetes security to protect workloads and limit blast radius.
 
-**Workload identity federation** eliminates the need for static cloud credentials on the data plane. See [IAM and workload identity](#iam-and-workload-identity) below for details.
+**Workload identity federation** means data planes on AWS, GCP, and Azure need no static cloud credentials. [Self-Managed data planes on other infrastructure](../../deployment/selfmanaged/infrastructure-recommendations/_index) can use object-storage access keys instead. See [IAM and workload identity](#iam-and-workload-identity) below for details.
 
 **Kubernetes RBAC** restricts what each service account can do within the cluster. Platform components have scoped permissions for their specific functions, and task pods run under service accounts with minimal privileges.
 
@@ -65,13 +65,15 @@ The SDK uploads code bundles via presigned URL, but task pods do not use presign
 
 ## IAM and workload identity
 
-The data plane uses two IAM roles to separate platform-level and user-level access:
+On AWS, GCP, and Azure, the data plane uses two cloud identities to separate platform-level and task-level access:
 
-**`adminflyterole`** is used by platform services (Executor, Dataproxy). It has read/write access to the object store buckets, access to the secrets manager for retrieving user-defined secrets, and read access to persisted logs. This role is bound to platform service accounts via workload identity federation.
+**The backend identity** is used by platform services (Executor, Dataproxy). It has read/write access to the object store buckets and creates, reads, and updates secrets in the data plane's secret store. On AWS, GCP, and Azure, it is bound to platform service accounts via workload identity federation.
 
-**`userflyterole`** is used by task pods (the containers running user code). It has read/write access to the object store buckets for reading inputs and writing outputs. It does not have access to the secrets manager or platform-level resources.
+**The worker identity** is used by task pods (the containers running user code). It has read/write access to the object store buckets for reading inputs and writing outputs. A task receives the secrets it requests when its pod starts, and in some deployments the worker identity can also read the data plane's secret store directly. In some deployments it can also push and pull images in the data plane's container registry, which image-building tasks use.
 
-Both roles use cloud-native workload identity federation: IRSA (IAM Roles for Service Accounts) on AWS, Workload Identity on GCP, and Azure Workload Identity on Azure. No static credentials are created, stored, or rotated. The Kubernetes service account annotations bind each pod to the appropriate IAM role automatically.
+In a Union-Managed deployment, Union.ai creates them, and their names depend on how the data plane was provisioned: ask Union.ai for the names of yours. In a Self-Managed deployment, they are the identities you create when you provision your cloud resources.
+
+On AWS, GCP, and Azure, both identities use cloud-native workload identity federation: IRSA (IAM Roles for Service Accounts) on AWS, Workload Identity on GCP, and Azure Workload Identity on Azure. The Kubernetes service account annotations bind each pod to the appropriate IAM role automatically, and no static cloud credentials are created, stored, or rotated. [Self-Managed data planes on other infrastructure](../../deployment/selfmanaged/infrastructure-recommendations/_index) can use object-storage access keys instead, which platform services and task pods share.
 
 ## Apps & serving security
 
@@ -79,7 +81,7 @@ App and serving traffic flows entirely within the customer's infrastructure. No 
 
 Under the default tier, inbound traffic reaches the serving endpoints through Cloudflare, which provides DDoS protection, before routing to the Kourier ingress gateway running in the customer's cluster. Under the [Sovereign Data Plane](./sovereign-data-plane) tier, serving endpoints sit behind the same customer-managed internal load balancer and are reachable only from the customer's corporate network. Authentication is enforced by default on all endpoints under either tier: browser-based access uses SSO, and programmatic access uses API keys. Individual endpoints can be configured for anonymous access when required (for example, public-facing model endpoints on the default tier).
 
-RBAC controls govern which users and service accounts can deploy applications and access specific endpoints, scoped per project. All serving infrastructure (Knative, Kourier, and the Union Operator) runs within the customer's Kubernetes cluster. In the BYOC model, Union.ai manages the lifecycle of this serving infrastructure (upgrades, scaling, configuration), but the infrastructure itself resides in the customer's account.
+RBAC controls govern which users and service accounts can deploy applications and access specific endpoints, scoped per project. All serving infrastructure (Knative, Kourier, and the Union Operator) runs within the customer's Kubernetes cluster. In the Union-Managed model, Union.ai manages the lifecycle of this serving infrastructure (upgrades, scaling, configuration), but the infrastructure itself resides in the customer's account.
 
 ## Verification
 
@@ -165,25 +167,25 @@ RBAC controls govern which users and service accounts can deploy applications an
 
 ### IAM and workload identity
 
-**Reviewer focus:** Confirm that the two IAM roles exist with the documented permissions, that workload identity federation is in use, and that no static credentials are present.
+**Reviewer focus:** Confirm that the two identities exist with the documented permissions and, on AWS, GCP, and Azure, that workload identity federation is in use and no static credentials are present.
 
 **How to verify:**
 
 1. Inspect the IAM roles and their policies:
 
    ```bash
-   aws iam get-role --role-name adminflyterole
-   aws iam list-role-policies --role-name adminflyterole
-   aws iam list-attached-role-policies --role-name adminflyterole
+   aws iam get-role --role-name <backend-role>
+   aws iam list-role-policies --role-name <backend-role>
+   aws iam list-attached-role-policies --role-name <backend-role>
 
-   aws iam get-role --role-name userflyterole
-   aws iam list-role-policies --role-name userflyterole
-   aws iam list-attached-role-policies --role-name userflyterole
+   aws iam get-role --role-name <worker-role>
+   aws iam list-role-policies --role-name <worker-role>
+   aws iam list-attached-role-policies --role-name <worker-role>
    ```
 
-   Confirm that `adminflyterole` has object store, secrets manager, and log access. Confirm that `userflyterole` has only object store access.
+   Replace `<backend-role>` and `<worker-role>` with the names of your backend and worker roles. Confirm that the backend role has object store and Secrets Manager read/write access. Confirm that the worker role has object store access, plus read-only Secrets Manager access in deployments that grant it.
 
-2. Verify workload identity annotations on service accounts:
+2. On AWS, GCP, and Azure, verify workload identity annotations on service accounts:
 
    ```bash
    kubectl get sa -n union -o yaml | grep role-arn
@@ -191,7 +193,7 @@ RBAC controls govern which users and service accounts can deploy applications an
 
    Each service account should have an annotation binding it to the appropriate IAM role via IRSA (or the equivalent for GCP/Azure).
 
-3. Confirm no static credentials exist:
+3. On AWS, confirm no static credentials exist:
 
    ```bash
    kubectl get secrets -n union -o name | grep -i aws

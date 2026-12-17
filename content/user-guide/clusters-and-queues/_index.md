@@ -39,15 +39,15 @@ Pools, clusters, and queues are managed with the `flyte` CLI or the
 administrator. These are administrative tasks; most workflow authors only need
 [task-side queue routing](../tasks/task-configuration/queues).
 
-## Standing up a self-managed cluster?
+## Standing up a Self-Managed cluster?
 
 The pages here manage the **control-plane records** for pools, clusters, and
 queues. They do not provision the **data plane** itself: the cloud resources
 (object store, secret store, registry) and the install of the data plane on the
 cluster (by the agent from the Union.ai UI, or by a Helm release you run).
 
-If you run a self-managed deployment, provision the data plane first with
-[Self-managed deployment](../../deployment/selfmanaged/_index) (for example,
+If you run a Self-Managed deployment, provision the data plane first with
+[Self-Managed deployment](../../deployment/selfmanaged/_index) (for example,
 [Provision your AWS resources](../../deployment/selfmanaged/aws/_index)),
 then use the commands here to add or change the pool, cluster, and queue records
 that route work to it.
@@ -116,14 +116,16 @@ destination data plane. Then move its drained queue or follow a
 [drain-and-replace migration](./queues#move-work-to-another-pool).
 
 > [!NOTE] The simple case is invisible
-> Each cluster is assigned exactly one pool. If no custom pool is specified when
-> the cluster is created, it joins the `default` pool. No organization starts with
-> one: if Union.ai set up your organization, `default` is created when its first
+> Each cluster is assigned exactly one pool. A Union-Managed cluster, built with
+> the **Add a cluster** wizard, gets a pool of its own: see
+> [Multi-cluster and multi-cloud](../../deployment/byoc/multi-cluster). A
+> Self-Managed cluster joins the pool you name, or the `default` pool if you name
+> none. No organization starts with `default`: if Union.ai set up your organization, `default` is created when its first
 > cluster is registered; if you created your organization yourself by
 > [signing up](../../deployment/sign-up/_index), you
 > [create `default`](../../deployment/selfmanaged/connect-a-cluster) before you
-> register your first cluster. So if you run a single cluster, or several
-> clusters that share one bucket, secret store, and registry, you don't need to
+> register your first cluster. So if you run a single Self-Managed cluster, or several
+> that share one bucket, secret store, and registry, you don't need to
 > think about pools once `default` exists: your cluster lands in `default`,
 > queues route to `default`, and you can skip straight
 > to [Managing queues](./queues). Pools only matter once you have clusters with **distinct**
@@ -138,7 +140,7 @@ Group clusters that share a data plane. Create and manage pools, or stay on the 
 {{< /link-card >}}
 
 {{< link-card target="clusters" icon="cloud" title="Clusters" >}}
-Register execution clusters into a pool and inspect their state, capacity, and bound queues.
+Register execution clusters into a pool, inspect their state, capacity, and bound queues, and read their component config and system logs.
 {{< /link-card >}}
 
 {{< link-card target="queues" icon="list-task" title="Managing queues" >}}
@@ -151,6 +153,10 @@ Share clusters across teams with per-queue CPU, memory, and GPU caps, and choose
 
 {{< link-card target="node-groups" icon="server" title="Node groups" >}}
 Inspect and update the node groups a cluster declares, the node shapes it can schedule onto.
+{{< /link-card >}}
+
+{{< link-card target="on-demand" icon="gpu-card" title="Union On-Demand" >}}
+Run tasks on GPUs and CPUs that Union.ai provisions, operates, and bills by the minute, by sending runs to the union-ondemand queue.
 {{< /link-card >}}
 
 {{< /grid >}}

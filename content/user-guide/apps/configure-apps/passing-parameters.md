@@ -30,7 +30,7 @@ There are several parameter types:
 
 ## Accessing parameters in your app
 
-There are three ways to access parameter values at runtime: **mount paths**, **environment variables**, and the **`get_parameter` helper function**.
+You can access parameter values at runtime through **mount paths**, **environment variables**, the **`get_parameter` helper function**, and **arguments** to your server and lifecycle functions.
 
 ### `mount`
 
@@ -73,12 +73,20 @@ with open(data_path, "rb") as fh:
     contents = fh.read()
 ```
 
-When a parameter has no `mount` or `env_var` configured, `get_parameter` is the only way to
-access its value at runtime.
+### Function arguments
+
+If the app runs through a server function, either one you define with `@app_env.server` or the one
+`flyte.app.extras.FastAPIAppEnvironment` provides, parameter values are also passed as arguments.
+Your `@app_env.server`, `@app_env.on_startup`, and `@app_env.on_shutdown` functions receive each
+parameter whose name matches one of their arguments. A function with `**kwargs` receives all of
+them. This works whether or not `mount` or `env_var` is specified.
+
+A `file` or `directory` parameter arrives as a `flyte.io.File` or `flyte.io.Dir`. Apps started with
+`command` or `args` instead of a server function don't run `on_startup` or `on_shutdown` functions.
 
 ### Full example
 
-The following example defines a FastAPI app with parameters using all three access methods:
+The following example defines a FastAPI app with parameters using the `mount`, `env_var`, and `get_parameter` access methods:
 
 {{< code file="/unionai-examples/v2/user-guide/build-apps/passing-parameters-examples.py" fragment=parameter-access-methods lang=python >}}
 

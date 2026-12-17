@@ -1,6 +1,6 @@
-# Contributing to the docs repos
+# Contributing to unionai-docs
 
-Applies to every change in `unionai-docs` and `unionai-docs-infra`.
+Applies to every change in `unionai-docs`. `unionai-docs-infra` has its own `contributing.md`.
 
 ## With the Docsy plugin, changes on GitHub go through Docsy
 

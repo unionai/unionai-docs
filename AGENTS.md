@@ -1,9 +1,9 @@
-# AGENTS.md — unionai-docs / unionai-docs-infra
+# AGENTS.md — unionai-docs
 
 For coding agents other than Claude Code: Codex, Cursor, Copilot, Gemini CLI and others. Claude Code
 reads `CLAUDE.md` and `.claude/rules/` instead. This file points you at the same files and tells you
-what Claude Code gets from them automatically. Like `CLAUDE.md`, it is shared between `unionai-docs`
-and its submodule `unionai-docs-infra`.
+what Claude Code gets from them automatically. The submodule `unionai-docs-infra` has its own
+`AGENTS.md`, `CLAUDE.md` and rules for its build infrastructure.
 
 ## Read first
 

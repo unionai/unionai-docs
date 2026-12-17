@@ -46,6 +46,14 @@ serving.
 Every tutorial uses the same pipeline and the same cached, target-generated dataset, so after
 the first run, a new draft model costs only its own training and benchmarks.
 
+{{< variant flyte >}}
+{{< markdown >}}
+> [!NOTE]
+> The example's data generation runs in `generate_env`, a reusable environment, and the
+> reusable container feature is only available when running your Flyte code on a Union backend.
+{{< /markdown >}}
+{{< /variant >}}
+
 ```mermaid
 flowchart LR
     data["build_dataset<br/>target-generated data<br/>(cached)"] --> eagle["train_drafter<br/>EAGLE-3"]
@@ -66,8 +74,6 @@ GPUs, and [Serve and retrain draft models](./serve-and-retrain) closes the loop.
 
 ## What {{% key product_name %}} provides
 
-- **Fan-out with warm GPUs.** Data generation splits into shards that run in parallel on
-  reusable containers. Each replica keeps one vLLM server loaded across shards.
 - **Caching.** Generated data is cached, so every draft model trains on the same data without
   regenerating it.
 - **One GPU per benchmark configuration.** Serving configurations run side by side on
@@ -79,13 +85,18 @@ GPUs, and [Serve and retrain draft models](./serve-and-retrain) closes the loop.
 - **Traces as data.** Every model call in the agent is a `flyte.trace`, and each agent job
   returns its episodes as a file that nightly retraining collects.
 - **Scheduled, gated retraining.** A cron trigger retrains the draft model every night and
-  promotes it only if its acceptance length beats the current one.
+  promotes it only if its acceptance length beats the current one by at least 2%.
 
 {{< variant union >}}
 {{< markdown >}}
-On Union, each promoted draft model is also published as a versioned artifact with a model
-card, and its training traces as a data artifact with a data card. The serving app follows
-the latest version, and rolling back is one call.
+Data generation splits into shards that run in parallel on reusable containers, and each
+replica keeps one vLLM server loaded across shards.
+
+On Union, running `promote.py` publishes a promoted draft model as a versioned artifact with a
+model card, and its training traces as a data artifact with a data card. Retraining doesn't
+run it for you. An app served from the artifact without a version uses the version that was
+latest when you deployed it. To roll back, `promote.py --method <method> --rollback <version>`
+serves an explicit version.
 {{< /markdown >}}
 {{< /variant >}}
 
