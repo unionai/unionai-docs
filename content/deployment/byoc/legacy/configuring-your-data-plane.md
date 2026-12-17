@@ -70,7 +70,8 @@ If you are provisioning your own VPC, provide the VPC ID.
 
 Each cluster has its own internal object store that is used to store data used in the execution of workflows.
 This includes task input-output metadata, task input-output raw data, Flyte Decks data, and fast registration data.
-The data retention policy defines the maximum time this data is stored, after which it is automatically deleted.
+The data retention policy defines the maximum time task input-output metadata, task input-output raw data, and Flyte Decks data are stored, after which they are automatically deleted.
+On AWS and GCP, fast registration data is kept in a separate bucket and is not deleted by a retention period.
 Union.ai sets the retention period for each data plane.
 See [Data retention policy](../data-retention-policy) for more details.
 

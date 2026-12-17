@@ -149,9 +149,11 @@ default queue for an organization, domain, or project in **Default Settings**. S
 
 Build images with the remote image builder (`image_builder="remote"`).
 
-The launch form offers `union-ondemand` only in a project whose default queue is `union-ondemand`.
-A project that uses Union On-Demand Compute offers only `union-ondemand` in the launch form, because a run
-cannot mix Union On-Demand Compute with your other queues.
+In the launch form, **Queue override** on the **Settings** tab offers `union-ondemand` alongside your
+active queues, whatever the project's default queue is, if you have the permissions
+[Launch deployed tasks from the UI](../tasks/task-deployment/launch-from-ui#choose-a-queue) lists. Union.ai still
+checks the run when you submit it and refuses a task that the queue doesn't support (see [Limits](#limits)).
+If the task sets its own queue, pick that queue or leave the override empty.
 
 ### Watch the run
 
