@@ -64,7 +64,7 @@ The console shows no estimate of the Azure cost. Azure bills the infrastructure 
 
 ## If provisioning stops
 
-The cluster's page names the problem and what to do. Select **Try again** to relaunch provisioning with the same cluster name, Azure subscription, and region.
+The cluster's page names the problem and what to do. If building the cluster's infrastructure fails, the page can also show the error the build reported, such as an Azure quota your subscription has reached. Fix it before you try again. If the build reported no error that the page can show, the page says that Union.ai has been notified. Select **Try again** to relaunch provisioning with the same cluster name, Azure subscription, and region.
 
 - If the line isn't submitted within 24 hours, provisioning stops. Run the setup script, paste the line it prints on the cluster's page, then select **Try again**.
 - If the cluster's identities are missing role assignments, run the setup script again, then select **Try again**.

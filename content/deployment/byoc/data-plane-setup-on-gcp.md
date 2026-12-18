@@ -58,7 +58,7 @@ The **Size & region** step shows an estimate of the Google Cloud cost for each s
 
 ## If provisioning stops
 
-The cluster's page names the problem and what to do. Select **Try again** to relaunch provisioning with the same cluster name, GCP project, and region.
+The cluster's page names the problem and what to do. If building the cluster's infrastructure fails, the page can also show the error the build reported, such as a GCP quota your project has reached. Fix it before you try again. If the build reported no error that the page can show, the page says that Union.ai has been notified. Select **Try again** to relaunch provisioning with the same cluster name, GCP project, and region.
 
 - If the setup script isn't run within 24 hours, provisioning stops. Run the script from the cluster's page, then select **Try again**.
 - If Union.ai's admin service account is missing permissions, run the script again, then select **Try again**.
