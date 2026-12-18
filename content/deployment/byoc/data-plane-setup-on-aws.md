@@ -56,7 +56,7 @@ The **Size & region** step shows an estimate of the AWS cost for each size. AWS 
 
 ## If provisioning stops
 
-The cluster's page names the problem and what to do. Select **Try again** to relaunch provisioning with the same cluster name, AWS account, and region.
+The cluster's page names the problem and what to do. If building the cluster's infrastructure fails, the page can also show the error the build reported, such as an AWS quota your account has reached. Fix it before you try again. If the build reported no error that the page can show, the page says that Union.ai has been notified. Select **Try again** to relaunch provisioning with the same cluster name, AWS account, and region.
 
 - If the stack isn't created within 24 hours, provisioning stops. Select **Approve in AWS** to launch the stack, then select **Try again**.
 - If the role is missing permissions, select **Approve in AWS** to update the stack with the latest template, then select **Try again**.
