@@ -14,7 +14,7 @@ Now that you understand tasks, let's learn about apps - Flyte's way of running l
 
 You've already learned about **tasks**: Python functions that run to completion in containers. Tasks are great for data processing, training, and batch operations.
 
-**Apps** are different. An app is a long-running service that stays active and handles requests over time. Apps are ideal for:
+**Apps** are different. An app is a long-running service that stays deployed and handles requests over time. Apps are ideal for:
 
 - REST APIs and webhooks
 - Model inference endpoints
@@ -23,7 +23,7 @@ You've already learned about **tasks**: Python functions that run to completion 
 
 | Aspect | Task | App |
 |--------|------|-----|
-| Lifecycle | Runs once, then exits | Stays running indefinitely |
+| Lifecycle | Runs once, then exits | Stays deployed; by default, scales to zero replicas when idle |
 | Invocation | Called with inputs, returns outputs | Receives HTTP requests |
 | Use case | Batch processing, training | APIs, inference, dashboards |
 | Durability | Inputs/outputs stored, can resume | Stateless request handling |
