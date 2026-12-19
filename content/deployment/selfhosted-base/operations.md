@@ -1,6 +1,6 @@
 ---
 title: Operations
-description: Ports, a private CA, extra mounts and proxies, VS Code debugging, upgrades, and uninstalling Self-Hosted Base.
+description: Ports, a private CA, extra mounts and proxies, VS Code debugging, upgrades and versions, and uninstalling Self-Hosted Base.
 icon: gear
 weight: 10
 variants: -flyte +union
@@ -47,6 +47,8 @@ helm upgrade selfhosted-base unionai/selfhosted-base -n union -f values.yaml
 ```
 
 Self-Hosted Base runs one replica and migrates the database on start, so an upgrade restarts it: the UI and API are unavailable until the new pod is ready.
+
+Releases are numbered by year, month and release, such as `2026.12.3`. The chart's version and its `appVersion` are the same, and the Self-Hosted Base, UI and Envoy images are tagged with it. Run `helm repo update` first: without `--version`, `helm upgrade` installs the newest chart Helm knows of. To upgrade to a specific newer release, pass `--version <version>`. The chart's [release notes](https://github.com/unionai/helm-charts/blob/main/charts/selfhosted-base/RELEASE.md) list what each release changes.
 
 ## Uninstall
 

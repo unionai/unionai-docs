@@ -10,7 +10,7 @@ variants: -flyte +union
 
 `flyte start onebox` runs Union.ai on your machine, in one Docker container: the services that store and run your workflows, the web UI, and a PostgreSQL database and S3-compatible storage for them. Runs and data are kept in a Docker volume. It is the quickest way to evaluate Union.ai.
 
-Nothing is authenticated and everything runs on one machine, so use it to try things out, not for production or shared use. To install Union.ai on a Kubernetes cluster, follow one of the [deployment guides](./_index#choose-a-guide).
+Nothing is authenticated and everything runs on one machine, so use it to try things out, not for production or shared use. To install Union.ai on a Kubernetes cluster, follow one of the [deployment guides](./_index#choose-a-guide), and see [Move to a cluster](#move-to-a-cluster) for what carries over.
 
 ## Prerequisites
 
@@ -156,6 +156,18 @@ It pulls the image and, if it's newer than the one running, replaces the contain
 | Your own PostgreSQL and object store | [Amazon EKS](./eks), [Google GKE](./gke), or [any Kubernetes cluster](./kubernetes) |
 | Sizing for real workloads | A cluster install, sized as in [Sizing](./sizing) |
 | Durable task logs, metrics, and image builds | [Task logs](./logs), [Task metrics](./metrics), and [Image builder](./image-builder), on a cluster. The add-ons above keep them inside the container only. |
+
+## Move to a cluster
+
+A cluster install starts empty. The runs, their data and logs, the secrets, and any images built in the container stay in the Docker volume on your machine, and no command copies them to a cluster. What carries over is your code:
+
+1. Install Self-Hosted Base on the cluster with one of the [deployment guides](./_index#choose-a-guide). To keep the organization you used here, install with the same `--organization`; see [Organization](./license-key#organization).
+2. Add a license key for the cluster's installation. Each installation needs its own key, and a trial's 30 days are shared by all your organization's installations; see [License key](./license-key).
+3. Point the SDK and CLI at the cluster with `flyte create config --endpoint <host> --org <your-organization> --project default --domain development`, and sign in as in [Authentication](./authentication).
+4. Work here goes to the project `flytesnacks`; a cluster install starts with one project, `default`. Use `default`, or create `flytesnacks` with `flyte create project`, which needs the `admin` role with [authorization](./authorization) on.
+5. Create your secrets again with `flyte create secret`, then run and deploy your workflows against the cluster.
+
+Images built here are in the container's registry, which the cluster can't use: build them again on the cluster, for example with its [image builder](./image-builder).
 
 ## Troubleshooting
 
