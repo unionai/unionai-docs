@@ -541,7 +541,7 @@ This is because:
 
 - Python doesn't automatically know about your project structure
 - You need to explicitly tell Python where to find your modules
-- The `root_dir` parameter handles remote packaging, not local path resolution
+- `flyte.init_from_config()` adds `root_dir` to `sys.path`, but `workflow.py` imports `src.my_module` before it calls `flyte.init_from_config()`
 
 ### Best practices
 

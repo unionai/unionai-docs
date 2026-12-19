@@ -101,7 +101,7 @@ Common options:
 | `-e`, `--env KEY=VALUE` | Override an environment variable for the new run. Repeatable. |
 | `--label KEY=VALUE` | Set a label on the new run. Repeatable. |
 | `-f`, `--follow` | Stream the parent action's logs after launch. |
-| `--<input> VALUE` | Change a task input for the new run (for example, `--n 10`). A boolean input takes `--<input>` or `--no-<input>`. Inputs you leave out keep the prior run's value. An input whose name matches a `flyte rerun` option, such as `name` or `project`, gets no option and keeps the prior run's value, as does one the CLI can't express, such as an uppercase name. Run `flyte rerun <run-name> --help` to list the inputs you can change; it lists them only when the CLI can connect to the backend. |
+| `--<input> VALUE` | Change a task input for the new run (for example, `--n 10`). A boolean input takes `--<input>` or `--no-<input>`. Inputs you leave out keep the prior run's value. An input whose name matches a `flyte rerun` option, such as `name` or `project`, gets no option and keeps the prior run's value, as does a non-boolean input the CLI can't express, such as one with an uppercase name. A boolean input with an uppercase name is listed as `--<Input>`/`--no-<Input>`, but passing it makes the rerun fail with an unknown-input error. Run `flyte rerun <run-name> --help` to list the inputs you can change; it lists them only when the CLI can connect to the backend. |
 
 ### Rerun compared with a fresh run
 
