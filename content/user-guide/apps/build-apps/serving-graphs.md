@@ -1,6 +1,6 @@
 ---
 title: Serving graphs
-description: Split a request across several apps that talk to each other inside the cluster.
+description: Split a request across several apps that talk to each other over HTTP.
 icon: diagram-3
 weight: 4
 variants: +flyte +union
@@ -9,8 +9,8 @@ mermaid: true
 
 # Serving graphs
 
-A *serving graph* is a set of Flyte apps that talk to each other inside the
-cluster. Instead of putting every stage of a request into one process, you
+A *serving graph* is a set of Flyte apps that talk to each other over HTTP.
+Instead of putting every stage of a request into one process, you
 split the work across multiple `AppEnvironment`s that you deploy together:
 each one sized for its own bottleneck, with its own image and scaling policy.
 
@@ -50,13 +50,34 @@ transitively, so you only ever name the entry-point app:
 
 {{< code file="/unionai-examples/v2/user-guide/build-apps/serving_graphs/two_app_chain.py" fragment=deploy lang=python >}}
 
+{{< variant union >}}
+{{< markdown >}}
+> [!WARNING]
+> On Union.ai, `env2` as shown fails at startup: its `AppEndpoint` parameter
+> keeps the default `public=False`, which doesn't resolve on Union.ai (see
+> [Getting an upstream app's endpoint](#getting-an-upstream-apps-endpoint)).
+> Remove the `app1_url` parameter and the `/app1-url` route that reads it,
+> and use `env1.endpoint`, as `app2`'s proxy endpoint already does. On
+> Union.ai `env1.endpoint` is `app1`'s public URL, and the proxy's client sends
+> no credentials, so its calls reach `app1` only if `app1`'s URL accepts
+> unauthenticated requests.
+{{< /markdown >}}
+{{< /variant >}}
+
 `depends_on` is about deployment co-scheduling, not request-time ordering:
 at runtime each app is independent.
 
 ### Getting an upstream app's endpoint
 
-There are two ways for one app to discover another app's URL. Both resolve
-when the apps are deployed. When you serve locally, only `env.endpoint`
+There are two ways for one app to discover another app's URL. When the apps
+are deployed, `env.endpoint` resolves to the cluster-internal URL if the
+`INTERNAL_APP_ENDPOINT_PATTERN` environment variable is set on the app's pod,
+and to the app's public URL otherwise. A `flyte.app.AppEndpoint` parameter
+with the default `public=False` resolves only from
+`INTERNAL_APP_ENDPOINT_PATTERN`: when it isn't set, the app fails at startup
+with `ValueError: Environment variable INTERNAL_APP_ENDPOINT_PATTERN is not set
+to create a private url.` Union.ai doesn't set this variable on app pods, so on
+Union.ai use `env.endpoint`. When you serve locally, only `env.endpoint`
 resolves, to `http://localhost:<port>`. A `flyte.app.AppEndpoint` parameter's
 environment variable holds the parameter's string form
 (`type='string' app_name='...' public=False`) instead of a URL.
@@ -72,7 +93,8 @@ proxy endpoint:
 object isn't importable (different file, different process, looking it up by
 name), declare it as a `flyte.app.Parameter` and have Flyte inject the
 resolved URL via an environment variable. The `env2` definition above shows
-this. `app1_url` becomes available as `os.getenv("APP1_URL")` at runtime:
+this. Where `INTERNAL_APP_ENDPOINT_PATTERN` is set, `app1_url` becomes
+available as `os.getenv("APP1_URL")` at runtime:
 
 {{< code file="/unionai-examples/v2/user-guide/build-apps/serving_graphs/two_app_chain.py" fragment=endpoint-env-var-pattern lang=python >}}
 
@@ -87,8 +109,7 @@ autoscaling policy between them. The next example shows this in practice.
 ## Example: CPU / GPU inference split
 
 The canonical heterogeneous-resource pipeline: heavy CPU preprocessing in
-front of a fast GPU forward pass, talking to each other over HTTP inside the
-cluster.
+front of a fast GPU forward pass, talking to each other over HTTP.
 
 ```mermaid
 flowchart LR
@@ -156,7 +177,12 @@ sides deploy together:
 ### Deploy
 
 `flyte.serve(cpu_env)` deploys both apps. The CPU app is the entry point and
-calls the GPU app over the cluster-internal endpoint. The GPU app still gets
+calls the GPU app at `gpu_env.endpoint`. On Union.ai that's the GPU app's
+public URL, not the cluster-internal endpoint pattern that the comment in the
+CPU app's lifespan mentions (see
+[Getting an upstream app's endpoint](#getting-an-upstream-apps-endpoint)).
+The CPU app's client sends no credentials, so there its calls reach the GPU
+app only if the GPU app's URL accepts unauthenticated requests. The GPU app still gets
 its own public URL (on Union.ai, every app does):
 
 {{< code file="/unionai-examples/v2/user-guide/build-apps/serving_graphs/image_classification.py" fragment=deploy lang=python >}}
@@ -260,4 +286,4 @@ simpler to operate.
 3. **Pick the right wire format**: For tensor-shaped payloads, send raw bytes over `application/octet-stream` instead of JSON.
 4. **Size each node independently**: GPU narrow, CPU wide; use scale-to-zero (`replicas=(0, N)`) for bursty downstream services.
 5. **Authentication**: `requires_auth` (default `True`) doesn't make an app internal-only. On Union.ai, it only controls whether an app accepts unauthenticated requests: an app that only other apps call still has a public URL.
-6. **Endpoint access**: Prefer `app_env.endpoint` for in-module references; use `flyte.app.AppEndpoint` parameters when the upstream env isn't importable.
+6. **Endpoint access**: Prefer `app_env.endpoint` for in-module references; use `flyte.app.AppEndpoint` parameters when the upstream env isn't importable, except on Union.ai, where an `AppEndpoint` with the default `public=False` fails at startup.
