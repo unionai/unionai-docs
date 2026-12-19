@@ -35,7 +35,7 @@ Each row links to the page that documents it in full.
 | `flyte get run [NAME]` | Lists runs, or shows one run's details. | [`flyte get run`](../../api-reference/flyte-cli#flyte-get-run) |
 | `flyte get logs RUN_NAME [ACTION_NAME]` | Shows the logs of a run or one of its actions. | [`flyte get logs`](../../api-reference/flyte-cli#flyte-get-logs) |
 | `flyte get io RUN_NAME [ACTION_NAME]` | Shows the inputs and outputs of a run or action. | [`flyte get io`](../../api-reference/flyte-cli#flyte-get-io) |
-| `flyte create config --local-persistence` | Creates `.flyte/config.yaml` for the CLI. Pass at least one of `--endpoint`, `--org`, or `--local-persistence`. | [Quickstart](./quickstart#configure) |
+| `flyte create config --local-persistence` | Creates `.flyte/config.yaml` for the CLI. Fails unless you pass a connection, project, or local-run option, such as `--endpoint`, `--devbox`, `--org`, `--project`, or `--local-persistence`. `--builder` and `--registry` alone aren't enough. | [Quickstart](./quickstart#configure) |
 | `flyte create secret MY_SECRET --value my_value` | Creates a secret. Without `--value`, the CLI prompts for the value. | [Secrets](../tasks/task-configuration/secrets) |
 
 For every command and option, see the [Flyte CLI reference](../../api-reference/flyte-cli).
