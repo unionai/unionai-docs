@@ -8,7 +8,10 @@ variants: -flyte +union
 
 # Deploy the gateway
 
-Deploy a gateway on the cluster where your LLM traffic originates. It runs as a Union app in your data plane, and every task, app, and laptop then calls its endpoint.
+> [!NOTE] Not available
+> The Inference Gateway is not available to Union.ai customers. See [Inference Gateway](./_index).
+
+When the gateway is available to your organization, deploy it on the cluster where your LLM traffic originates. It runs as a Union app in your data plane, and every task, app, and laptop then calls its endpoint.
 
 ## Deploy from the console
 

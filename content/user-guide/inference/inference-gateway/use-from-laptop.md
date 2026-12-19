@@ -8,6 +8,9 @@ variants: -flyte +union
 
 # Use from your laptop
 
+> [!NOTE] Not available
+> The Inference Gateway is not available to Union.ai customers. See [Inference Gateway](./_index).
+
 Developers use the same gateway from their laptops as production does: notebooks, scripts, coding assistants, and any tool that accepts an OpenAI-compatible base URL. Local experiments then draw on the same budgets, appear in the same usage view, and pass through the same guardrails as production traffic.
 
 How a laptop reaches the gateway depends on the gateway's access mode. See [Choose who can reach the gateway](./deploy-gateway#choose-who-can-reach-the-gateway).

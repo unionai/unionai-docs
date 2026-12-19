@@ -8,6 +8,9 @@ variants: -flyte +union
 
 # Use from tasks and apps
 
+> [!NOTE] Not available
+> The Inference Gateway is not available to Union.ai customers. See [Inference Gateway](./_index).
+
 Tasks and apps on any of your Union clusters call the gateway like any OpenAI-compatible API: set the base URL to the gateway's endpoint and pass a virtual key as the API key. A summarization task, a RAG app, and an agent all share one endpoint, and each gets its own budget through its own key.
 
 ## Prerequisites

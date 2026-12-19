@@ -9,6 +9,9 @@ mermaid: true
 
 # Inference Gateway
 
+> [!NOTE] Not available
+> The Inference Gateway is not available to Union.ai customers. You can't deploy a gateway, or manage its providers, virtual keys, guardrails, or usage, from the console or the API.
+
 The Union Inference Gateway puts one OpenAI-compatible endpoint in front of every model provider you use. Every task, app, and laptop calls the gateway instead of calling providers directly, and the gateway applies your policy to every call.
 
 ## Why use a gateway
@@ -30,7 +33,7 @@ The gateway is a single endpoint for all of your LLM traffic:
 - **Laptops** call it too, so notebooks, coding assistants, and scripts get the same budgets and guardrails as production. You can expose the endpoint publicly, or keep it behind Union sign-in and reach it with `flyte proxy app`. See [Use from your laptop](./use-from-laptop).
 - **Self-hosted models** served with vLLM or SGLang on Union sit behind the same endpoint as hosted providers, so callers switch between them by changing a model name.
 
-Spend, token counts, latency, and blocked requests for every key show up in one place: **Settings → Inference Gateway** in the Union console.
+When the gateway is available, spend, token counts, latency, and blocked requests for every key show up in one place: **Settings → Inference Gateway** in the Union console.
 
 ## Runs in your cloud
 

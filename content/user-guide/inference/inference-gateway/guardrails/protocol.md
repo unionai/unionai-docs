@@ -8,6 +8,9 @@ variants: -flyte +union
 
 # Guardrail protocol
 
+> [!NOTE] Not available
+> The Inference Gateway is not available to Union.ai customers. See [Inference Gateway](../_index).
+
 A guardrail is an HTTP server with two endpoints. The gateway sends each one a JSON description of the call and reads back a JSON verdict. Implement this contract in any language: reuse a Go policy engine your security team already runs, or a Node service that calls a moderation model.
 
 For Python, `GuardrailAppEnvironment` implements this contract for you. See [Python guardrails](./python-guardrails).
