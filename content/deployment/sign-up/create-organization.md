@@ -20,7 +20,7 @@ A Google or Microsoft account for work. Union.ai sign-up is currently only avail
 
 Go to the **Sign up** page at [signup.hosted.unionai.cloud/signup](https://signup.hosted.unionai.cloud/signup) and select **Continue with Google** or **Continue with Microsoft**. Choose the account you want to use for Union.ai.
 
-After you sign in, Union.ai lists any organizations your company already has. Select **Create new organization**. If you came from AWS Marketplace, you go straight to the organization form instead.
+After you sign in, Union.ai looks up the organizations your company already has. If it finds some, or your browser remembers the organization you used last, Union.ai lists them. If you see the list, select **Create new organization**. If you see the organization form instead, continue with [Create your organization](#create-your-organization). If you came from AWS Marketplace, you go straight to the organization form.
 
 > [!NOTE] Paying through AWS Marketplace?
 > If you want the charges on your AWS bill, select **AWS Marketplace** on the sign-up page and [subscribe there](./aws-marketplace) first; you return to this step after you complete the subscription. That works wherever your cluster runs: how you pay is separate from where your data plane lives. Otherwise, sign up directly. Either way, your organization starts with a 30-day [Team trial](./team-trial).
