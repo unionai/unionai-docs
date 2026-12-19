@@ -94,10 +94,10 @@ Self-Hosted Base is under the [Union License](https://www.union.ai/licensing/uni
 
 ## Choose a guide
 
-For a proof of concept, start with [Try Union.ai on your machine](./try-locally): one command, `flyte start onebox`, runs everything in one Docker container on your laptop, with nothing to set up first.
+For a proof of concept, start with [Try Union.ai on your machine](./try-locally): one command, `flyte start onebox`, runs everything in one Docker container on your laptop, with nothing to set up first. [Move to a cluster](./try-locally#move-to-a-cluster) says what carries over when you're ready.
 
 To install Self-Hosted Base on a Kubernetes cluster, `flyte install selfhosted-base` checks the cluster, asks for the database and bucket, and installs the chart; see [Install with the CLI](./kubernetes#install-with-the-cli). For each step by hand, use the guide for [Amazon EKS](./eks), [Google GKE](./gke), or [any other Kubernetes cluster](./kubernetes). Then decide who can reach it and what they can do: [Authentication](./authentication) and [Authorization](./authorization). [Install the chart on k3d](./local-k3d) runs the same chart in a local k3d cluster, for testing the chart itself.
 
-Once it's installed, add a [license key](./license-key), size it for your workload with [Sizing](./sizing), and see [Operations](./operations) for ports, certificates, upgrades, and uninstalling.
+Once it's installed, add a [license key](./license-key), size it for your workload with [Sizing](./sizing), and see [Operations](./operations) for ports, certificates, upgrades and versions, and uninstalling. [What leaves your cluster](./what-leaves-your-cluster) lists the connections it makes outside the cluster, for a restricted network.
 
 {{< subpage-cards >}}
