@@ -8,6 +8,9 @@ variants: -flyte +union
 
 # Python guardrails
 
+> [!NOTE] Not available
+> The Inference Gateway is not available to Union.ai customers. See [Inference Gateway](../_index).
+
 `GuardrailAppEnvironment` turns a Python function into a guardrail app. You write a function that takes the request and returns a verdict. The class serves the HTTP endpoints the gateway calls, and gives the app the `Guardrail` type the console looks for.
 
 ## Install

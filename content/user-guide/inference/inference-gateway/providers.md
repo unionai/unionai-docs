@@ -8,6 +8,9 @@ variants: -flyte +union
 
 # Providers
 
+> [!NOTE] Not available
+> The Inference Gateway is not available to Union.ai customers. See [Inference Gateway](./_index).
+
 A provider is a source of models behind the gateway: a hosted API such as OpenAI or Anthropic, or a model you serve yourself on Union with vLLM or SGLang. Callers address every model as `provider/model`, for example `openai/gpt-4.1-mini` or `anthropic/claude-sonnet-4-5`, so moving a workload between providers means changing one string.
 
 ## Add a hosted provider
