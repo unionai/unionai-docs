@@ -220,7 +220,6 @@ Flyte v2.0.56 or later applies these settings when it creates a run. The `task_r
 | Key | Type | Description |
 |-----|------|-------------|
 | `run.default_queue` | string | Default queue for task runs |
-| `run.max_action_concurrency` | integer | Maximum number of actions of a run that execute at once. `0` means unlimited |
 | `run.run_base_dir` | string | Base directory for run metadata such as inputs and outputs (for example, `s3://my-bucket/prefix`) |
 | `storage.raw_data_path` | string | Base path for raw data storage (for example, `s3://my-bucket/prefix`) |
 | `security.service_account` | string | Kubernetes service account for task pods |
@@ -240,7 +239,7 @@ Flyte v2.0.56 or later applies these settings when it creates a run. The `task_r
 
 A value in the run request always wins: a setting only fills a field the request leaves empty. For the map settings, a setting adds only the keys the request does not set.
 
-The settings service also stores keys that Flyte does not apply to runs, such as `task_resource.mirror_limits_request`, `security.kubernetes_namespace`, and the `app.*` and `observability.*` keys. `available_keys()` lists them, but setting them has no effect on a Flyte deployment.
+The settings service also stores keys that Flyte does not apply to runs, such as `run.max_action_concurrency`, `task_resource.mirror_limits_request`, `security.kubernetes_namespace`, and the `app.*` and `observability.*` keys. `available_keys()` lists them, but setting them has no effect on a Flyte deployment.
 
 {{< /markdown >}}
 {{< /variant >}}
