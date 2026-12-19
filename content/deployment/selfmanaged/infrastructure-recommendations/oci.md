@@ -93,11 +93,34 @@ Note the repository path (e.g. `${REGION}.ocir.io/<TENANCY_NAMESPACE>/union-data
 
 ## Identity & access
 
-Union services and workflow task pods need access to your Object Storage buckets and Container Registry. OCI supports two authentication models:
+Union services and workflow task pods need access to your Object Storage buckets and Container Registry.
 
-### Option A: Instance principals (recommended)
+### Object Storage: customer secret key
 
-Use [Instance Principals](https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/callingservicesfrominstances.htm) so that pods running on OKE nodes inherit permissions automatically.
+The data plane reaches Object Storage through its S3 Compatibility API with an access key and secret key. The Helm chart has no instance principal option for Object Storage, so you need a customer secret key.
+
+#### 1. Generate a customer secret key
+
+Create a [Customer Secret Key](https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm#s3) for S3 Compatibility API access. The key acts as the user it belongs to, so that user needs a group policy that allows `manage objects` on the metadata and fast registration buckets:
+
+```bash
+export USER_OCID=<YOUR_USER_OCID>
+
+oci iam customer-secret-key create \
+  --user-id ${USER_OCID} \
+  --display-name union-dataplane-s3-compat
+```
+
+> [!NOTE]
+> The command output contains the secret key value. Save it immediately; it cannot be retrieved again.
+
+Put the user in an IAM group and create a policy for that group with one statement per bucket, for example `Allow group <GROUP_NAME> to manage objects in compartment id <COMPARTMENT_ID> where target.bucket.name='<BUCKET_PREFIX>-metadata'` and the same statement for `<BUCKET_PREFIX>-fast-reg`.
+
+You will configure these credentials in the Helm values file during deployment (see step 4 in [Deploy the dataplane](../deploy/_index)).
+
+### Container Registry: dynamic group and policy
+
+These steps apply only if your OKE worker nodes authenticate to OCIR with instance principals, for example to pull task images from a private OCIR repository. They don't give the data plane access to Object Storage.
 
 #### 1. Create a dynamic group
 
@@ -111,41 +134,18 @@ oci iam dynamic-group create \
   --matching-rule "ALL {instance.compartment.id = '${COMPARTMENT_ID}'}"
 ```
 
-#### 2. Create IAM policies
+#### 2. Create an IAM policy
 
-Grant the dynamic group access to Object Storage and OCIR:
+Grant the dynamic group access to OCIR:
 
 ```bash
 oci iam policy create \
   --compartment-id ${COMPARTMENT_ID} \
   --name union-dataplane-policy \
-  --description "Allow Union data plane access to Object Storage and OCIR" \
+  --description "Allow Union data plane nodes access to OCIR" \
   --statements \
-  '["Allow dynamic-group union-dataplane-nodes to manage objects in compartment id '"${COMPARTMENT_ID}"' where target.bucket.name='"'"''"${BUCKET_PREFIX}"'-metadata'"'"'",
-    "Allow dynamic-group union-dataplane-nodes to manage objects in compartment id '"${COMPARTMENT_ID}"' where target.bucket.name='"'"''"${BUCKET_PREFIX}"'-fast-reg'"'"'",
-    "Allow dynamic-group union-dataplane-nodes to manage repos in compartment id '"${COMPARTMENT_ID}"'"]'
+  '["Allow dynamic-group union-dataplane-nodes to manage repos in compartment id '"${COMPARTMENT_ID}"'"]'
 ```
-
-### Option B: Static credentials
-
-If Instance Principals are not available, you can use S3-compatible access keys:
-
-#### 1. Generate a customer secret key
-
-Create a [Customer Secret Key](https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm#s3) for S3 Compatibility API access:
-
-```bash
-export USER_OCID=<YOUR_USER_OCID>
-
-oci iam customer-secret-key create \
-  --user-id ${USER_OCID} \
-  --display-name union-dataplane-s3-compat
-```
-
-> [!NOTE]
-> The command output contains the secret key value. Save it immediately; it cannot be retrieved again.
-
-You will configure these credentials in the Helm values file during deployment (see step 4 in [Deploy the dataplane](../deploy/_index)).
 
 ## Deploy configuration
 
@@ -155,8 +155,9 @@ When you [deploy the data plane](../deploy/_index), start from the base values f
 curl -O https://raw.githubusercontent.com/unionai/helm-charts/main/charts/dataplane/values.yaml
 ```
 
-Set the OCI-specific keys on top of the base file:
+On top of the base file, set these keys, including the Object Storage endpoint, which the base file leaves empty:
 
 - Set `storage.bucketName` and `storage.fastRegistrationBucketName` to your Object Storage bucket name(s).
 - Set `storage.region` to your OCI region.
-- If using static credentials (Option B), set `storage.accessKey` and `storage.secretKey` to your S3 Compatibility API credentials.
+- Set `storage.endpoint` to your Object Storage S3 Compatibility API endpoint, `https://<TENANCY_NAMESPACE>.compat.objectstorage.<REGION>.oraclecloud.com`. Keep `storage.provider` at its default, `compat`.
+- Set `storage.accessKey` and `storage.secretKey` to your customer secret key's access key and secret key.
