@@ -59,6 +59,10 @@ Look up artifacts by name, version, partition, range, source run, kind, or attri
 Register another task's outputs as artifacts from the caller with `flyte.artifacts.produces`, without changing the task.
 {{< /link-card >}}
 
+{{< link-card target="container-image-artifacts" icon="boxes" title="Container image artifacts" >}}
+Browse the images the Union `ImageBuilder` built, and copy a version's digest-pinned reference, on the Artifacts page's **Images** tab.
+{{< /link-card >}}
+
 {{< /grid >}}
 
 ## Related
