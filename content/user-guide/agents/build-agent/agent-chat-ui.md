@@ -26,7 +26,7 @@ The `task_entrypoint` is a parent task that owns the agent loop, so the nested d
 
 ## Option 2: a custom FastAPI chat app
 
-When you want to control the look and feel, wrap any `AgentProtocol`-compatible agent in a `FastAPIAppEnvironment` and serve your own UI. A natural fit is an `Agent` in **code mode** (`code_mode=True`): each turn the LLM writes Python that runs in a [sandbox](../sandboxing/_index) with the tools exposed as functions, returning code + a summary (and any charts you choose to surface), all behind a conversational web interface.
+When you want to control the look and feel, wrap any `AgentProtocol`-compatible agent in a `FastAPIAppEnvironment` and serve your own UI. A natural fit is an `Agent` in **code mode** (`code_mode=True`): each turn the LLM writes Python that runs in a [sandbox](../sandboxing/_index) with the tools exposed as functions, returning the generated code and a summary, all behind a conversational web interface.
 
 The architecture is small:
 
@@ -65,7 +65,7 @@ env = FastAPIAppEnvironment(
 
 agent = Agent(
     name="analytics",
-    instructions="You are a data analyst. Use the tools to fetch, aggregate, and chart data.",
+    instructions="You are a data analyst. Use the tools to fetch and aggregate data.",
     tools=ALL_TOOLS,
     code_mode=True,
     max_turns=15,
@@ -110,7 +110,7 @@ if __name__ == "__main__":
     print(f"Deployed Chat Analytics Agent: {app_handle.url}")
 ```
 
-`CHAT_HTML` is the embedded front-end (a single HTML string with the chat markup, styles, and a small fetch-based client that POSTs to `/api/chat` and renders the returned charts and summary). `ALL_TOOLS` is the agent's tool registry. Keeping both in their own modules means adding a tool is the only change required; the agent auto-generates its system prompt from each tool's signature and docstring.
+`CHAT_HTML` is the embedded front-end (a single HTML string with the chat markup, styles, and a small fetch-based client that POSTs to `/api/chat` and renders the returned code and summary). `ALL_TOOLS` is the agent's tool registry. Keeping both in their own modules means adding a tool is the only change required; the agent auto-generates its system prompt from each tool's signature and docstring.
 
 To serve locally, install the app's packages and export `ANTHROPIC_API_KEY` in your shell: local serving doesn't fetch secrets from {{< key product_name >}}.
 
