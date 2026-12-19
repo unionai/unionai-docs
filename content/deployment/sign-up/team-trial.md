@@ -99,7 +99,7 @@ Organizations that subscribed through a cloud marketplace don't get this banner.
 | Grace period over | Amber: "Your account becomes read-only today." |
 | Access disabled | Red: "Your account is read-only." |
 
-While the banner is amber, admins also see **Update payment method**, which opens the [Payments tab](#payments-tab), where they can replace the card.
+In every state, admins also see **Update payment method**, which opens the [Payments tab](#payments-tab), where they can replace the card.
 Other members see "Ask a billing admin to update the payment method."
 
 Once every unpaid invoice is paid, the banner clears.
