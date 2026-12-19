@@ -40,7 +40,7 @@ POST /mcp/mcp       # Streamable HTTP session endpoint (default transport)
 GET  /mcp/sse       # SSE endpoint (only when transport="sse")
 ```
 
-The session path is `{mcp_mount_path}/mcp` for `streamable-http` and `{mcp_mount_path}/sse` for `sse`. To get a cleaner URL such as `/mcp`, set `mcp_mount_path="/"`.
+The session path is `{mcp_mount_path}/mcp` for `streamable-http` and `{mcp_mount_path}/sse` for `sse`. Don't set `mcp_mount_path="/"`: the MCP app is mounted ahead of the `/health` route, so at `/` it takes every path and `GET /health` returns 404.
 
 ## Choosing a transport
 
@@ -60,7 +60,7 @@ env = MCPAppEnvironment(
 
 ## Connecting a client
 
-For the HTTP transports, register the endpoint that `flyte.serve(env)` prints with your client. A `stdio` server runs locally instead: configure your client to launch the script that calls `env.run_stdio()`.
+For the HTTP transports, build the `FastMCP` instance with DNS-rebinding protection turned off, by passing `transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False)` (from `mcp.server.transport_security`). With FastMCP's defaults, as in the basic example above, the server accepts only `localhost`, `127.0.0.1` and `[::1]` as the `Host` header. Where the app gateway passes the app's public hostname through as the `Host` header, the server answers those requests with `421 Misdirected Request`. Then register the endpoint that `flyte.serve(env)` prints with your client. A `stdio` server runs locally instead: configure your client to launch the script that calls `env.run_stdio()`.
 
 The session URL depends on your `mcp_mount_path` (default `/mcp`) and transport (default `streamable-http`), so the full endpoint is `https://<YOUR_HOST>/mcp/mcp`.
 
