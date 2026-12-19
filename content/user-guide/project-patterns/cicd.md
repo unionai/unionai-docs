@@ -376,9 +376,9 @@ Image tags are content hashes of the `flyte.Image` definition: `flyte build` pus
 
 ## Layering on top of an existing image build
 
-If your team already builds container images in CI from a Dockerfile, you can still route them through `flyte build` to get **lazy-loading container pulls**: pod startup that's seconds instead of minutes, regardless of image size. On a 5GB image we measured cold-node pull time drop from ~1m37s to **839ms**, and published benchmarks show 9.9GB CUDA + PyTorch images going from 4m38s to ~1.2s, roughly 240×.
+If your team already builds container images in CI from a Dockerfile, you can still route them through `flyte build` to get **lazy-loading container pulls** when [fast cold boot](../tasks/task-configuration/fast-cold-boot) is on for your data plane: pod startup that's seconds instead of minutes, regardless of image size. On a 5GB image we measured cold-node pull time drop from ~1m37s to **839ms**, and published benchmarks show 9.9GB CUDA + PyTorch images going from 4m38s to ~1.2s, roughly 240×.
 
-You get this for free whenever you use `flyte.Image` with the remote builder. Images built outside of it, straight from your own `docker build` and `docker push`, don't get the optimization, which is why this section adds a single `flyte build` step on top of your existing pipeline.
+With fast cold boot on, every `flyte.Image` built by the remote builder gets this. Fast cold boot is a data-plane setting, and it is off by default on a Self-Managed data plane; see [Fast cold boot](../tasks/task-configuration/fast-cold-boot) for how to check and enable it. Images built outside of it, straight from your own `docker build` and `docker push`, don't get the optimization, which is why this section adds a single `flyte build` step on top of your existing pipeline.
 
 How it works: rather than downloading the full image up front, the cluster fetches a small (~14MB) metadata index, mounts the filesystem immediately, and streams file chunks from the registry as the container actually reads them. Files the task never touches never transfer, and chunks are cached on the node so subsequent pulls of the same or related images are sub-second.
 
