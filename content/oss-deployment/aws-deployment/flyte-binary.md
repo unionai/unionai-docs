@@ -397,6 +397,17 @@ delivery guarantees, and routing the Events out of the cluster are described in
 [flyte-core: Action events as Kubernetes Events](./flyte-core#action-events-as-kubernetes-events);
 in `flyte-core` the key is `configuration.executor.k8sEventMode`.
 
+## Task logs after pod deletion
+
+To show a task's logs in the Run Logs pane after its pod is deleted, read them from
+Loki: set `flyte-core-components.dataproxy.logs.streamers` to `[k8s, loki]` and
+`flyte-core-components.dataproxy.logs.loki.url` to your Loki base URL. This needs a
+collector, such as Promtail or Alloy, that ships pod logs to Loki. The Flyte v2.0.59
+release notes are the first to list this feature. The other `loki` keys, credentials,
+and the query window are described in
+[flyte-core: Task logs after pod deletion](./flyte-core#task-logs-after-pod-deletion);
+in `flyte-core` the keys are under `configuration.dataproxy.logs`.
+
 ## Configuring passwords from Secrets
 
 When you set `configuration.database.postgres.password`, the chart writes it into a
