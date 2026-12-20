@@ -168,7 +168,7 @@ if run.action.done():
 
 ### Getting detailed run information
 
-Use `flyte.remote.RunDetails` for comprehensive information including nested actions and metadata:
+Use `flyte.remote.RunDetails` for the run's spec and the details of its root action:
 
 ```python
 run_details = flyte.remote.RunDetails.get(name="my_run_name")
@@ -223,13 +223,14 @@ For all available options, see the [CLI reference](../../../api-reference/flyte-
 
 ### Nested actions
 
-Deeply nested actions are uniquely identified by their path under the run:
+A nested action, however deeply nested, is identified by the run name and its action name, which is unique within the run.
+Nested action names are generated hashes rather than paths, so list them with `flyte get action my_run_name` to find the one you want:
 
 ```python
 # Get a nested action
 nested_action = flyte.remote.Action.get(
     run_name="my_run_name",
-    name="a1"  # Nested action identifier
+    name="<action-name>"  # Nested action name, from `flyte get action`
 )
 ```
 
@@ -549,7 +550,7 @@ if run.action.done():
 ### Key classes
 
 - `flyte.remote.Run` - Represents a run with basic information
-- `flyte.remote.RunDetails` - Detailed run information including all actions
+- `flyte.remote.RunDetails` - Detailed run information: the run spec and the root action's details
 - `flyte.remote.Action` - Represents an action with basic information
 - `flyte.remote.ActionDetails` - Detailed action information including error details
 - `flyte.remote.ActionInputs` - Dictionary-like object containing action inputs
