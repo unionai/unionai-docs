@@ -24,11 +24,11 @@ A microVM has its own kernel, so it can run software a container usually cannot,
 
 ## Not supported
 
-These raise a `ValueError` when you create the `SandboxEnvironment`, rather than being ignored:
+`SandboxEnvironment` raises an error when you create it with these, rather than ignoring them:
 
-- **Custom images** (`image=`). A session runs the platform's base image. Install what it needs at runtime and commit the disk. See [Save and fork disks](./persist-and-fork).
-- **GPU, disk, and shm resources.** A VM is sized by `cpu` and `memory` only.
-- **Pod settings**: `pod_template`, `service_account`, `interruptible`, and `include`. A session is a microVM, not a pod.
+- **Custom images** (`image=`). A session runs the platform's base image. Install what it needs at runtime and commit the disk. See [Save and fork disks](./persist-and-fork). Passing `image=` raises `TypeError`.
+- **GPU, disk, and shm resources.** A VM is sized by `cpu` and `memory` only. They raise `SandboxUsageError`, a `ValueError`.
+- **Pod and task settings**: `pod_template`, `service_account`, `interruptible`, `include`, `depends_on`, and `description`. A session is a microVM, not a pod. Passing any of them raises `TypeError`.
 
 These are not available:
 
@@ -55,6 +55,5 @@ All are in `flyteplugins.union.sandbox`. Each is a Flyte user error: a task that
 | `SandboxSessionEnded` | A call failed because the session had ended: its VM was lost, it reached `max_duration`, or it was cancelled. The message says which. A subclass of `SandboxSessionError`. |
 | `SandboxCommandFailed` | A command run with `sb.run()` or waited on with `p.wait()` exited nonzero and `check` was on. `.result` is its `CommandResult`. |
 | `SandboxCommandTimedOut` | A command ran past its `timeout`. A subclass of `SandboxCommandFailed`. |
-| `SandboxUsageError` | A session was used in a way that can't work: after its block ended, while suspended, committing a `ScratchVolume` session, or a `volumes=` that can't be mounted. |
-| `ProcessError` | A started command could not be reattached with `sb.process(id)`, for example because it ended more than 10 minutes ago. A subclass of `SandboxSessionError`. |
-| `ProcessUnsupported` | `sb.start()` with `stdin` or `tty`, or `sb.process(id)`, was called on a microVM node that predates those features. A subclass of `ProcessError`. Ask your Union.ai solutions team to update the node pool. |
+| `SandboxUsageError` | A session was used in a way that can't work: after its block ended, while suspended, committing a `disk="scratch"` session, or a `mounts=` that can't be mounted. Also a `ValueError`. |
+| `SandboxProcessError` | A started command could not be reattached with `sb.process(id)`, for example because it ended more than 10 minutes ago. Also raised by `sb.start()` with `stdin` or `tty`, or by `sb.process(id)`, on a microVM node that predates those features: ask your Union.ai solutions team to update the node pool. A subclass of `SandboxSessionError`. |

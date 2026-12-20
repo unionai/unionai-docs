@@ -41,7 +41,7 @@ async with vm.connect("agent-7") as sb:  # "resumed": files and processes as the
 | Is suspended, within its `keep` | Resumes it in place, in milliseconds, with its processes as they were | `"resumed"` |
 | Has ended: suspended past its `keep`, closed, or past `max_duration` | Starts it again as its next run, from what the last run recorded | `"restored"` |
 
-A sandbox that already exists keeps its own settings. The environment's resources, network, and runtime are used only when `connect` creates one. The same holds for `volumes=`: a sandbox keeps the volumes it was created with, and mounts them again on every run. See [Mount volumes](./volumes#what-carries-the-volumes).
+A sandbox that already exists keeps its own settings. The environment's resources, network, runtime, and `base_disk` are used only when `connect` creates one. The same holds for `mounts=`: a sandbox keeps the volumes it was created with, and mounts them again on every run. See [Mount volumes](./volumes#what-carries-the-volumes).
 
 The name is used exactly as you give it: 1 to 30 letters, digits, `.`, `_`, and `-`, unique in the project and domain.
 
@@ -83,14 +83,14 @@ Because the disk is an ordinary published disk, you can also start other, separa
 from flyteplugins.union.sandbox import SandboxVolume
 
 disk = await SandboxVolume.from_artifact("agent-7")
-async with vm.session("review-agent-7", volume=disk) as sb:
+async with vm.session("review-agent-7", disk=disk) as sb:
     ...
 ```
 
 Things to know:
 
 - **Restoring an ended sandbox needs platform support.** On a Union.ai platform that cannot yet start a sandbox again after its run has ended, `connect` raises `SandboxSessionError` with a message that says so. Resuming a suspended sandbox within its `keep` works everywhere. Connect to a new name to start over.
-- **No scratch disks.** A connected sandbox cannot use a `ScratchVolume`, because its disk has to be recorded.
+- **No scratch disks.** A connected sandbox cannot use `disk="scratch"`, because its disk has to be recorded.
 - **A disk belongs to its runtime.** A restored sandbox runs in the runtime that made its disk. See [Choose a runtime](./runtimes#disks-and-snapshots-belong-to-their-runtime).
 
 > [!WARNING] Recorded state holds whatever the sandbox held
@@ -116,7 +116,7 @@ Press `Ctrl-]` to detach, or exit the shell. Unlike `env.connect`, leaving suspe
 | `--network` | `none` | `none`, `pypi`, or `internet`, for a sandbox this creates. |
 | `--max-duration` | 1 hour | The longest each run of a sandbox this creates lives, such as `2h`. |
 | `--env` | None | A `SandboxEnvironment` to create the sandbox from: `module:variable` or `path/to/file.py:variable`. |
-| `--with-volume` | None | `PATH=VOLUME`: mount a block volume, by its locator, read-only in a sandbox this creates. Repeatable. See [Mount volumes](./volumes#mount-a-volume-from-the-cli). |
+| `--mount` | None | `PATH=VOLUME`: mount a block volume, by its locator, read-only in a sandbox this creates. Repeatable. See [Mount volumes](./volumes#mount-a-volume-from-the-cli). |
 | `--new-shell` | Off | Start a new shell instead of attaching to the running one. |
 
 There is no separate command to create a sandbox. `flyte connect sandbox NAME` creates it the first time.
