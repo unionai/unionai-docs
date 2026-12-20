@@ -244,6 +244,13 @@ stalling indefinitely. It is per-attempt and resets on each retry.
 > bound fires on the open-source backend, the parent task receives the base
 > `flyte.errors.TaskTimeoutError`, not `flyte.errors.MaxQueuedTimeExceededError`, so a handler for
 > `MaxQueuedTimeExceededError` doesn't catch it.
+>
+> In open-source releases that include [flyteorg/flyte#8209](https://github.com/flyteorg/flyte/pull/8209), when
+> Kubernetes rejects a task's pod because a namespace ResourceQuota is used up, the open-source backend keeps the
+> attempt in **Waiting for resources** and tries to create the pod again, without using a retry. `max_queued_time` and
+> `deadline` bound this wait; without either, the task waits until the quota has room or the run is aborted. A task
+> whose request or limit is larger than the quota's hard limit fails at once with `QuotaRequestExceedsHardLimit`, even
+> with retries left.
 {{< /markdown >}}
 {{< /variant >}}
 
@@ -292,6 +299,14 @@ attempts run.
 | `max_runtime` | Each attempt is reaped at the budget and retried until retries are exhausted. | First timeout is final. |
 | `max_queued_time` | Each attempt is reaped pre-Running and retried until retries are exhausted. | First timeout is final. |
 | `deadline` | Retries continue until the budget is exhausted **or** the deadline fires, whichever comes first. | Action terminates at the deadline. |
+
+{{< variant flyte >}}
+{{< markdown >}}
+On open-source releases that include [flyteorg/flyte#8209](https://github.com/flyteorg/flyte/pull/8209), a
+`max_queued_time` timeout that fires while the attempt is in **Waiting for
+resources** is final, even with retries left: another attempt would wait for the same resources.
+{{< /markdown >}}
+{{< /variant >}}
 
 The most useful pattern combines backoff-paced retries with an absolute deadline: keep retrying
 a flaky dependency, but never spend more than a fixed total budget on it.
