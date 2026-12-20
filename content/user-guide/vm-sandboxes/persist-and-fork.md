@@ -20,7 +20,7 @@ async with build_env.session("build-testbed") as sb:
     await sb.run("git clone https://github.com/octo/repo /testbed && pip install -e /testbed")
     testbed = await sb.commit()  # a SandboxVolume
 
-async with attempt_env.session("attempt-0", volume=testbed) as sb:
+async with attempt_env.session("attempt-0", disk=testbed) as sb:
     result = await sb.run("cd /testbed && pytest -x", check=False)
 ```
 
@@ -48,11 +48,11 @@ Every session runs on one of three kinds of disk:
 
 | You pass | The session's disk | Can be committed or forked |
 | --- | --- | --- |
-| Nothing: `env.session("build")` | A new, empty `SandboxVolume`. The default. | Yes |
-| `volume=v`, a `SandboxVolume` | A copy-on-write copy of `v`. `v` itself is never changed. | Yes |
-| `volume=sandbox.ScratchVolume()` | A disk on the node that ends with the session. | No |
+| Nothing: `env.session("build")` | A new, empty `SandboxVolume`, or a copy-on-write copy of the environment's `base_disk` if it has one. The default. | Yes |
+| `disk=v`, a `SandboxVolume` | A copy-on-write copy of `v`. `v` itself is never changed. | Yes |
+| `disk="scratch"` | A disk on the node that ends with the session. | No |
 
-Use `ScratchVolume()` for throwaway work you never need to keep. Committing, forking, snapshotting, or suspending a scratch session raises `SandboxUsageError`.
+Use `disk="scratch"` for throwaway work you never need to keep. Committing, forking, snapshotting, or suspending a scratch session raises `SandboxUsageError`.
 
 ## Commit a disk
 
@@ -60,7 +60,7 @@ Use `ScratchVolume()` for throwaway work you never need to keep. Committing, for
 
 A `SandboxVolume` is immutable. Any number of sessions, on any node in the same cluster, can start on copies of it at the same time.
 
-`sb.commit()` saves the session's own disk. Volumes mounted with `volumes=` are committed one by one. See [Mount volumes](./volumes#commit-what-a-session-writes).
+`sb.commit()` saves the session's own disk. Volumes mounted with `mounts=` are committed one by one. See [Mount volumes](./volumes#commit-what-a-session-writes).
 
 To close a session and keep its disk in one step, pass `commit=True` to `close()`. Its commands are stopped first, so the disk is committed as they left it:
 
@@ -87,7 +87,7 @@ from flyteplugins.union.sandbox import SandboxVolume
 runner = sandbox.SandboxEnvironment(name="fix-runner", max_duration=600)
 env = flyte.TaskEnvironment(
     name="fix-bug",
-    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.26.3"),
+    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.27.0"),
 )
 
 STATS = "def mean(xs):\n    return sum(xs) / len(xs)\n"
@@ -121,7 +121,7 @@ async def fix_bug() -> SandboxVolume:
 
 @env.task
 async def review(fixed: SandboxVolume) -> str:
-    async with runner.session("verify-fix", volume=fixed) as sb:
+    async with runner.session("verify-fix", disk=fixed) as sb:
         return (await sb.run(["python", "test_stats.py"])).stdout.strip()
 
 
@@ -171,7 +171,7 @@ Later, in any run, task, app, or script in the same project and domain, start a 
 from flyteplugins.union.sandbox import SandboxVolume
 
 disk = await SandboxVolume.from_artifact("python-data-stack")  # or version="..."
-async with runner.session("analysis", volume=disk) as sb:
+async with runner.session("analysis", disk=disk) as sb:
     await sb.run(["python", "-c", "import pandas, polars, duckdb"])
 ```
 
@@ -180,7 +180,7 @@ How publishing works:
 - **Named by you, versioned by content.** `publish_on_exit="name"` names the artifact. `publish_on_exit=True` names it after the session. Each version is the disk's own hash.
 - **Only clean endings publish.** A session that is closed, or reaches its `max_duration`, publishes its disk. A closed session's worker has up to 20 minutes to commit its disk. If the commit takes longer, the disk isn't published. Closing stops its commands first (`SIGTERM`, then `SIGKILL` after a grace period), so the disk is published as they left it. A session that is cancelled or fails publishes nothing. If a build fails partway, call `await sb.cancel()` so the half-built disk is not published.
 - **Published by the worker.** The session's worker commits the disk and reports it, and the platform registers the artifact shortly after the session's action succeeds. A task that reads the artifact right after the session closes may need to wait and retry.
-- **`snapshot_interval` shortens the final commit.** For a session that writes a lot, `SandboxEnvironment(snapshot_interval=60)` writes its disk to storage every 60 seconds while it runs, without committing it. This leaves less to write when the session ends. Despite its name, it does not produce a `SandboxSnapshot` or a `SandboxVolume`, and nothing can start from these writes.
+- **`disk_flush_interval` shortens the final commit.** For a session that writes a lot, `SandboxEnvironment(disk_flush_interval=60)` writes its disk to storage every 60 seconds while it runs, without committing it. This leaves less to write when the session ends. It does not produce a `SandboxSnapshot` or a `SandboxVolume`, and nothing can start from these writes.
 - **Same cluster.** A published disk starts sessions on the cluster that committed it.
 
 List the published disks in a project, or the versions of one:

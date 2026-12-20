@@ -19,7 +19,7 @@ from flyteplugins.union.io import ROBlockVolume
 trainer = sandbox.SandboxEnvironment(name="trainer", resources=flyte.Resources(cpu=2, memory="4Gi"))
 env = flyte.TaskEnvironment(
     name="train",
-    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.26.3"),
+    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.27.0"),
 )
 
 
@@ -27,37 +27,37 @@ env = flyte.TaskEnvironment(
 async def train(dataset: ROBlockVolume, checkpoints: ROBlockVolume) -> ROBlockVolume:
     async with trainer.session(
         "train",
-        volumes={
+        mounts={
             "/data": dataset,  # read-only
             "/ckpt": sandbox.Mount(checkpoints, mode="rw"),  # read-write
         },
     ) as sb:
         await sb.fs.upload("train.py", "train.py")
         await sb.run("python train.py --data /data --out /ckpt")
-        return await sb.volumes["/ckpt"].commit()
+        return await sb.mounts["/ckpt"].commit()
 ```
 
 Use a mounted volume instead of the sandbox's disk when the data has a life of its own: it comes from a task, or goes to one, or several sandboxes read it. Use the disk for the environment itself. See [Save and fork disks](./persist-and-fork).
 
 ## Name the volumes when the session starts
 
-`volumes=` takes a mapping from a path in the sandbox to a volume. It is a different argument from `volume=`, without the "s", which sets the sandbox's own disk.
+`mounts=` takes a mapping from a path in the sandbox to a volume. It is a different argument from `disk=`, which sets the sandbox's own disk.
 
 | You pass | The sandbox gets |
 | --- | --- |
-| `volumes={"/data": v}` | A read-only mount of `v` at `/data`. |
-| `volumes={"/ckpt": sandbox.Mount(v, mode="rw")}` | A read-write mount of a private copy of `v` at `/ckpt`. |
+| `mounts={"/data": v}` | A read-only mount of `v` at `/data`. |
+| `mounts={"/ckpt": sandbox.Mount(v, mode="rw")}` | A read-write mount of a private copy of `v` at `/ckpt`. |
 
 - **Each mount is a private copy.** The volume you pass is never changed, whatever the mode. Any number of sandboxes can mount the same volume at once.
 - **Only committed block volumes.** Pass an `ROBlockVolume`: what `BlockVolume.commit()` returns, or a task input. A regular volume is refused. See [Mount a regular volume](#mount-a-regular-volume).
-- **At most six volumes** per sandbox.
+- **At most six volumes** per sandbox, or four with `mount_cache=True`, which also keeps mounts away from `/cache`.
 - **Named at the start.** A running sandbox can't mount another volume.
-- **Not on a scratch disk.** A session on a `ScratchVolume` can't mount volumes.
+- **Not on a scratch disk.** A session with `disk="scratch"` can't mount volumes.
 - **Both runtimes.** Mounts work in microVM and gVisor sandboxes.
 
-A mount path is absolute and normalized. It can't be `/`, and it can't be at or under `/proc`, `/sys`, `/dev`, `/tmp`, `/work`, `/.union`, or `/sbx`. One mount can't be inside another. A `volumes=` that breaks these rules raises `SandboxUsageError` before anything starts.
+A mount path is absolute and normalized. It can't be `/`, and it can't be at or under `/proc`, `/sys`, `/dev`, `/tmp`, `/work`, `/.union`, or `/sbx`. One mount can't be inside another. A `mounts=` that breaks these rules raises `SandboxUsageError` before anything starts.
 
-`sb.volumes` lists what a sandbox mounts, by path. Each entry has a `path`, a `mode` (`"ro"` or `"rw"`), and the `volume` it was copied from.
+`sb.mounts` lists what a sandbox mounts, by path. Each entry has a `path`, a `mode` (`"ro"` or `"rw"`), and the `volume` it was copied from.
 
 ## Mount a regular volume
 
@@ -67,7 +67,7 @@ A sandbox mounts block volumes only: a `BlockVolume` or `ROBlockVolume`, which i
 volume my-data at '/data' is a regular (file) volume, not a block volume: a sandbox mounts block volumes (one ext4 image) only.
 ```
 
-`flyte connect sandbox --with-volume` fails with the same message, before it creates anything. In the console, the volume picker of **New Sandbox** lists block volumes only. If a volume you expect is missing there, it is a regular volume.
+`flyte connect sandbox --mount` fails with the same message, before it creates anything. In the console, the volume picker of **New Sandbox** lists block volumes only. If a volume you expect is missing there, it is a regular volume.
 
 There are two ways to get a volume a sandbox can mount.
 
@@ -91,7 +91,7 @@ from flyteplugins.union.io import BlockVolume, ROBlockVolume, ROVolume, allow_vo
 reader = sandbox.SandboxEnvironment(name="reader")
 env = flyte.TaskEnvironment(
     name="volume-convert",
-    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.26.3"),
+    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.27.0"),
     pod_template=allow_volumes(),  # the task mounts both volumes to copy the files
     resources=flyte.Resources(cpu=1, memory="4Gi"),
 )
@@ -105,7 +105,7 @@ async def to_block(vol: ROVolume) -> ROBlockVolume:
 
 @env.task
 async def count_files(vol: ROBlockVolume) -> str:
-    async with reader.session("count", volumes={"/data": vol}) as sb:
+    async with reader.session("count", mounts={"/data": vol}) as sb:
         return (await sb.run("find /data -type f | wc -l")).stdout.strip()
 
 
@@ -125,7 +125,7 @@ To mount the result from the CLI, use the block volume's `.locator`.
 A commit is the only thing that keeps what a session writes to a volume:
 
 ```python
-new_checkpoints = await sb.volumes["/ckpt"].commit()  # an ROBlockVolume
+new_checkpoints = await sb.mounts["/ckpt"].commit()  # an ROBlockVolume
 ```
 
 `commit()` saves the session's copy as it is at that moment and returns it as a new `ROBlockVolume`. The session keeps running. Its writes to the volume wait while the copy is frozen for the commit. The result is a regular task input and output, and other sandboxes can mount it.
@@ -138,25 +138,25 @@ new_checkpoints = await sb.volumes["/ckpt"].commit()  # an ROBlockVolume
 
 | You continue with | Volumes in the new sandbox |
 | --- | --- |
-| `env.session(name, volume=disk)`, from `sb.commit()` | Only the `volumes=` you name. The disk doesn't remember any. |
+| `env.session(name, disk=disk)`, from `sb.commit()` | Only the `mounts=` you name. The disk doesn't remember any. |
 | `env.session(name, snapshot=snap)`, from `sb.snapshot()` or `sb.suspend()` | The ones the sandbox had, as they were at the instant of the snapshot. |
 | `sb.fork(name)` | A copy of each of the parent's, in the same mode, taken at the same instant as the disk. |
-| `sb.fork(name, volumes={...})` | The ones you name instead. `volumes={}` mounts none. |
-| `sb.fork(name, memory=True)` | The parent's. It takes no `volumes=`. |
+| `sb.fork(name, mounts={...})` | The ones you name instead. `mounts={}` mounts none. |
+| `sb.fork(name, memory=True)` | The parent's. It takes no `mounts=`. |
 | `env.connect(name)` to a sandbox that exists | The ones it was created with. A read-write one is as the sandbox's last run left it. |
 
 A snapshot, a suspend, and a fork save the disk and every volume together, so the sandbox continues with a consistent set. These saved copies belong to the snapshot or the fork. They are not versions of your volumes: to get an `ROBlockVolume` you can pass on, call `commit()` on the mount.
 
-When you continue from a snapshot, leave out `volumes=` or name exactly the paths the sandbox mounts, each in the same mode. If the session resumes in place, through the `SandboxEnvironment` that suspended it, a path the sandbox doesn't mount or a different mode raises `SandboxUsageError`. If the snapshot is restored on a new session, any other set of paths and modes fails the start with `SandboxSessionError`, including a set that leaves out one of the sandbox's paths.
+When you continue from a snapshot, leave out `mounts=` or name exactly the paths the sandbox mounts, each in the same mode. If the session resumes in place, through the `SandboxEnvironment` that suspended it, a path the sandbox doesn't mount or a different mode raises `SandboxUsageError`. If the snapshot is restored on a new session, any other set of paths and modes fails the start with `SandboxSessionError`, including a set that leaves out one of the sandbox's paths.
 
-With `env.connect`, `volumes=` applies only when the call creates the sandbox, and `create=False` takes none. See [Keep a sandbox and come back to it](./reconnect).
+With `env.connect`, `mounts=` applies only when the call creates the sandbox, and `create=False` takes none. See [Keep a sandbox and come back to it](./reconnect).
 
 ## Mount a volume from the CLI
 
-`flyte connect sandbox` mounts volumes in a sandbox it creates. The option is `--with-volume PATH=LOCATOR`: the path in the sandbox, then `=`, then the volume's locator. Repeat it for more volumes:
+`flyte connect sandbox` mounts volumes in a sandbox it creates. The option is `--mount PATH=LOCATOR`: the path in the sandbox, then `=`, then the volume's locator. Repeat it for more volumes:
 
 ```bash
-flyte connect sandbox my-agent --with-volume /data=s3://my-bucket/volumes/<id>.metadata.json
+flyte connect sandbox my-agent --mount /data=s3://my-bucket/volumes/<id>.metadata.json
 ```
 
 - **The value after `=` is a locator, not a name.** `flyte get volumes` lists the volumes registered as artifacts, with their locators.
@@ -198,6 +198,6 @@ See [Network and security](./network-and-security#mounted-volumes).
 
 ## Requirements
 
-- `flyteplugins-union` 0.26.3 or later.
+- `flyteplugins-union` 0.27.0 or later.
 - Block volumes. A regular volume has to be converted first. See [Mount a regular volume](#mount-a-regular-volume).
-- Sandbox nodes that support mounts. An older node refuses a session that names `volumes=`, instead of starting it without them. Ask your Union.ai solutions team to update the node pool.
+- Sandbox nodes that support mounts. An older node refuses a session that names `mounts=`, instead of starting it without them. Ask your Union.ai solutions team to update the node pool.
