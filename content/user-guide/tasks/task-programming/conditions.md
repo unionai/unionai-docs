@@ -99,7 +99,7 @@ flyte.new_condition(
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `name` | `str` | required | Identifier for the condition within the parent action. Look it up with `flyte.remote.Condition.get("<name>", ...)`. `flyte signal condition` takes the condition's action name, not this name (see [From the CLI](#from-the-cli)). |
+| `name` | `str` | required | Identifier for the condition within the parent action. Look it up with `flyte.remote.Condition.get("<name>", ...)`. `flyte signal condition` takes the condition's action name, not this name (see [From the CLI](#from-the-cli)).{{< variant union >}} The name can be at most 255 characters.{{< /variant >}} |
 | `prompt` | `str` | `"Approve?"` | Human-readable text shown in the UI signal form. |
 | `prompt_type` | `"text"` \| `"markdown"` | `"text"` | How the prompt is rendered. |
 | `data_type` | `type` | `bool` | Payload type: one of `bool`, `int`, `float`, `str`. Determines what `wait()` returns and what a signal must supply. |
