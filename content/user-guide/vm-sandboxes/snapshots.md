@@ -54,7 +54,7 @@ A restored session starts in about two seconds.
 - **Shared state.** Every restored session shares what the processes held at the snapshot: secrets they read, random state already drawn, and locks taken. Reseed random number generators after restoring if sessions must differ.
 - **Hardware.** A restored session needs the snapshot's CPU and memory, and a node like the one it was taken on.
 
-To start a session on a snapshot's disk only, without memory, pass it as a volume: `env.session(name, volume=snap)`.
+To start a session on a snapshot's disk only, without memory, pass it as the disk: `env.session(name, disk=snap)`.
 
 ## Fork with memory
 

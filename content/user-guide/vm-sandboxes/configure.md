@@ -40,7 +40,9 @@ test_runner = sandbox.SandboxEnvironment(
 | `queue` | The run's queue | The queue sessions go to. See [Queues](../clusters-and-queues/queues). |
 | `labels` | None | Labels on the runs of sessions started outside a task. |
 | `publish_on_exit` | `False` | Publish each session's disk as an artifact when the session ends. `True` names the artifact after the session, and a string names it. See [Save and fork disks](./persist-and-fork#publish-a-disk-as-an-artifact). |
-| `snapshot_interval` | None | How often to write a running session's disk to storage, in seconds or as a `timedelta`. It only shortens the commit at the session's end, so it is useful with `publish_on_exit`. It does not create a `SandboxSnapshot`, and nothing can start from these writes. |
+| `disk_flush_interval` | None | How often to write a running session's disk to storage, in seconds or as a `timedelta`. It only shortens the commit at the session's end, so it is useful with `publish_on_exit`. It does not create a `SandboxSnapshot`, and nothing can start from these writes. |
+| `base_disk` | None | A committed `SandboxVolume` that every new session starts on a copy of, instead of an empty disk. `disk=` or `snapshot=` on the session wins over it. See [Save and fork disks](./persist-and-fork#the-disk-a-session-runs-on). |
+| `mount_cache` | `False` | `True` mounts an empty cache disk at `/cache` that is never saved, and sets cache environment variables for common tools (pip, uv, npm, Hugging Face, and others) to use it. Your own `env_vars` win. microVM only: with `runtime_class="gvisor"` it raises `SandboxUsageError`. A sandbox node without cache support mounts no `/cache`. |
 
 ## Size the VM
 
@@ -112,4 +114,4 @@ Inside a task, a session is an action of the task's run and uses the run's label
 
 A session runs the platform's base image: Debian 13 with Python, running as root, with `apt-get` and `pip`. It does not include `curl`, `git`, or `sudo` until you install them. To use your own tools, install them at runtime and commit the disk, then start later sessions on that disk. See [Save and fork disks](./persist-and-fork).
 
-Custom images (`image=`) are not supported. See [Limits and errors](./limits) for the full description of the machine.
+Custom images are not supported: `SandboxEnvironment` takes no `image=`. See [Limits and errors](./limits) for the full description of the machine.
