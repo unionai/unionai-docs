@@ -228,7 +228,7 @@ The entrypoint task enables this with `report=True`:
 
 {{< code file="/unionai-examples/v2/tutorials/mle_bot/mle_bot/agent.py" fragment=entrypoint lang=python >}}
 
-As each experiment completes, the agent streams its metrics to the report:
+When a batch of parallel experiments finishes, the agent streams each experiment's metrics to the report:
 
 ```python
 await flyte.report.log.aio(
