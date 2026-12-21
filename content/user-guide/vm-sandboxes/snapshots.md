@@ -72,7 +72,7 @@ Without `memory=True`, `fork` copies the disk and the volumes the session mounts
 `await sb.suspend(keep=...)` pauses the session where it is and returns its `SandboxSnapshot`. Use it when a session has to wait: on a person, on a long tool call, or between turns of a conversation.
 
 - **Resume in place.** While the VM is kept on its node, `env.session(name, snapshot=snap)` on the same `SandboxEnvironment` object, in the same process, resumes it there in milliseconds. It keeps its name.
-- **`keep` bounds the pause.** The VM stays paused for `keep` (default 5 minutes, at most 1 hour), and no longer than the session's `max_duration`, which keeps counting while it is paused.
+- **`keep` bounds the pause.** The VM stays paused for `keep` (default 10 minutes, at most 1 hour), and no longer than the session's `max_duration`, which keeps counting while it is paused.
 - **Restore after `keep`.** If it isn't resumed in time, the session ends and succeeds. Its snapshot outlives it, and `env.session(name, snapshot=snap)` restores a new session from it, in this task or another.
 - **Discard it.** `await sb.cancel()` discards a suspended session.
 - **Volumes come along.** A snapshot holds the session's mounted volumes as they were at that instant, and a resumed or restored session mounts them again. See [Mount volumes](./volumes#what-carries-the-volumes).

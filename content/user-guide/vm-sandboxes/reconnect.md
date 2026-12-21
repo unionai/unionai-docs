@@ -147,7 +147,7 @@ flyte fork sandbox my-agent try-2 --network internet --on-exit detach
 
 This is `sb.fork(name, memory=True)` from a terminal. See [Fork with memory](./snapshots#fork-with-memory). The fork starts as the source is at that moment, on a copy of its disk and the volumes it mounts, with the source's CPU and memory. Both keep running, apart. Afterwards the fork is a sandbox like any other: `flyte connect sandbox try-2` reaches it again.
 
-- **The source must be running, and the new name must not exist yet.** A suspended source that is still within its `--keep` is resumed to take the snapshot, then suspended again.
+- **The source must be running, and the new name must not exist yet.** A suspended source that is still within its `--keep` is resumed to take the snapshot, then suspended again for 10 minutes.
 - **The fork's network is `--network`, `none` by default.** It does not copy the source's network policy, so repeat the source's setting to keep it.
 - **Taking the snapshot pauses the source for about a second.** A command running in it at that moment is cut, and its network connections close. Processes it started keep running.
 - **The fork shares what the source's processes held,** such as secrets they had read and random state they had already drawn.
@@ -182,6 +182,6 @@ With `create=False`, `connect` only finds a sandbox:
 - It resumes one that is suspended within its `keep`.
 - It never creates a sandbox. If there is none of that name, it raises `SandboxNotFound`, a kind of `SandboxSessionError`.
 - It never starts a sandbox again after its run has ended. That raises `SandboxSessionError`.
-- It takes no `volume` and no `volumes`, because it creates nothing.
+- It takes no `disk` and no `mounts`, because it creates nothing.
 
 It also reaches a sandbox that `env.session(name)` started outside a task, by its `sb.name`. Leaving the block does `on_exit`, as for any connect: by default the sandbox keeps running. See [Reconnect to a session](./outside-tasks#reconnect-to-a-session).
