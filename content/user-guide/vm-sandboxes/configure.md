@@ -52,7 +52,50 @@ Set `resources` with a `flyte.Resources` that has `cpu` and `memory`:
 sandbox.SandboxEnvironment(name="builder", resources=flyte.Resources(cpu=4, memory="8Gi"))
 ```
 
-A session's VM is sized by CPU and memory alone. Setting `gpu`, `disk`, or `shm` raises a `ValueError` when the environment is created. Each VM gets an 8 GiB disk by default, of which about 7.8 GiB is usable. The disk size is set on the node pool, not on the environment, and it can be made larger: ask your Union.ai solutions team.
+A session's VM is sized by CPU and memory alone. Setting `gpu`, `disk`, or `shm` raises a `ValueError` when the environment is created. For disk space, see [Change the disk size](#change-the-disk-size).
+
+## Change the disk size
+
+A build that clones a large repository, or a job that downloads a model, can run out of room on a sandbox's disk. Each VM gets an 8 GiB disk, of which about 7.8 GiB is usable. You can't change that size from your code: neither `SandboxEnvironment` nor `session()` takes a disk size, and `flyte.Resources(disk=...)` raises `SandboxUsageError`. Each VM gets its disk from the sandbox pool it runs in, so a larger disk for every sandbox is a pool setting: ask your Union.ai solutions team.
+
+To give one sandbox more room, mount a [block volume](./volumes) of the size you want, read-write, and work in it. `BlockVolume.new()` takes the size. The image is sparse, so a generous size costs nothing until something is written to it. A sandbox mounts only a committed volume, so a task formats it first:
+
+```python
+import flyte
+from flyteplugins.union import sandbox
+from flyteplugins.union.io import BlockVolume, ROBlockVolume, allow_volumes
+
+builder = sandbox.SandboxEnvironment(name="builder", resources=flyte.Resources(cpu=4, memory="8Gi"))
+env = flyte.TaskEnvironment(
+    name="build-space",
+    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.27.0"),
+    pod_template=allow_volumes(),  # the task mounts the volume once, to format it
+)
+
+
+@env.task
+async def make_space(size: str = "64G") -> ROBlockVolume:
+    vol = BlockVolume.new(name="build-space", size=size)
+    await vol.mount()  # the first mount creates and formats the image
+    return await vol.finalize(message=f"empty, {size}")
+
+
+@env.task
+async def build(space: ROBlockVolume) -> str:
+    async with builder.session("build", mounts={"/data": sandbox.Mount(space, mode="rw")}) as sb:
+        return (await sb.run("df -h /data")).stdout
+
+
+@env.task
+async def main() -> str:
+    return await build(await make_space())
+```
+
+- **Work under the mount path.** Commands run in `/work` on the sandbox's own disk by default. Pass `cwd="/data"` to `sb.run()`, or point your tools' download and cache directories at `/data`.
+- **The size is the volume's.** Sizes use binary units, such as `"512M"`, `"64G"`, or `"1T"`.
+- **What a session writes there is dropped** when it ends, unless you call `await sb.mounts["/data"].commit()`. That returns a new version of the volume, which a later task or sandbox can mount.
+- **A sandbox can't grow a mounted volume.** To make a volume larger, grow it in a task: fork it, mount the fork, call `await fork.grow("128G")`, and finalize it. Growing never shrinks a volume. See [Block volumes](../tasks/task-programming/volumes/block-volumes).
+- **For caches, use `mount_cache=True` instead.** It mounts a separate cache disk at `/cache` (microVM only) and points pip, uv, npm, Hugging Face, and other tools at it, which keeps their downloads off the main disk.
 
 ## Set environment variables and secrets
 

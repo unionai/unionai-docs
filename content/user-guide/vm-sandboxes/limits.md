@@ -14,7 +14,7 @@ variants: -flyte +union
 | Operating system | Debian 13, running as root, with Python, `apt-get`, and `pip` |
 | Not installed | `curl`, `git`, `sudo`. Install them with `apt-get`. |
 | CPU and memory | 1 vCPU and 1 GiB by default. Set with `resources`. |
-| Disk | 8 GiB by default, of which about 7.8 GiB is usable. The size is a setting of the node pool, not a fixed limit: ask your Union.ai solutions team for larger disks. One command may write a file of at most 4 GiB. |
+| Disk | 8 GiB by default, of which about 7.8 GiB is usable. The size is a setting of the node pool, not a fixed limit: ask your Union.ai solutions team for larger disks. For more room in one sandbox, mount a block volume: see [Change the disk size](./configure#change-the-disk-size). One command may write a file of at most 4 GiB. |
 | Working directory | `/work`. Relative paths in `sb.fs` and `cwd` are under it. |
 | File transfers | At most 512 MiB per file through `sb.fs` |
 | Command output kept | The last 64 MiB of stdout and of stderr per command |
