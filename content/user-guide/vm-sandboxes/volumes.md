@@ -172,7 +172,7 @@ The command reads the volume's metadata from object storage on your machine, not
 eval "$(aws configure export-credentials --profile <your-profile> --format env)"
 ```
 
-Replace `<your-profile>` with the AWS profile that can read the bucket. Without credentials, the command fails after about 25 seconds of trying to reach the EC2 metadata endpoint.
+Replace `<your-profile>` with the AWS profile that can read the bucket. Without credentials, the command fails with a message that says the machine needs credentials for the bucket.
 
 ### List a volume in `flyte get volumes`
 
