@@ -31,7 +31,7 @@ code_runner = sandbox.SandboxEnvironment(name="code-runner")
 
 env = flyte.TaskEnvironment(
     name="agent",
-    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.26.3"),
+    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.27.0"),
 )
 
 
