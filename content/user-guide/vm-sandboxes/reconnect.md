@@ -41,7 +41,7 @@ async with vm.connect("agent-7") as sb:  # "resumed": files and processes as the
 | Is suspended, within its `keep` | Resumes it in place, in milliseconds, with its processes as they were | `"resumed"` |
 | Has ended: suspended past its `keep`, closed, or past `max_duration` | Starts it again as its next run, from what the last run recorded | `"restored"` |
 
-A sandbox that already exists keeps its own settings. The environment's resources, network, runtime, and `base_disk` are used only when `connect` creates one. The same holds for `mounts=`: a sandbox keeps the volumes it was created with, and mounts them again on every run. See [Mount volumes](./volumes#what-carries-the-volumes).
+A sandbox that already exists keeps its own settings. The environment's resources, network, runtime, and `base_disk` are used only when `connect` creates one. An existing sandbox stays on the disk it was created on: `sb.base_disk` says which, and `connect` logs a warning when it differs from the environment's `base_disk`. To move to the new base, delete the sandbox or connect to another name. The same holds for `mounts=`: a sandbox keeps the volumes it was created with, and mounts them again on every run. See [Mount volumes](./volumes#what-carries-the-volumes).
 
 The name is used exactly as you give it: 1 to 30 letters, digits, `.`, `_`, and `-`, unique in the project and domain.
 
