@@ -60,7 +60,7 @@ Register another task's outputs as artifacts from the caller with `flyte.artifac
 {{< /link-card >}}
 
 {{< link-card target="container-image-artifacts" icon="boxes" title="Container image artifacts" >}}
-Browse the images the Union `ImageBuilder` built, and copy a version's digest-pinned reference, on the Artifacts page's **Images** tab.
+Browse the images the Union ImageBuilder built, by name and digest, and see each version's reference, platforms, size, creator, and requested recipe.
 {{< /link-card >}}
 
 {{< /grid >}}
