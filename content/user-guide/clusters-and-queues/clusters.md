@@ -591,8 +591,25 @@ Self-Managed data plane, the `dataplane` chart installs the exporter only when
 `dcgm-exporter.enabled` is `true`, and its default is `false`. Pick an activity,
 the time a pod held the GPU, from the charts or the searchable activity menu
 to see its summary, with separate links to its action and its run where they
-are known. The page URL records the open node, GPU, and activity, so a copied
-link reopens the same drawer.
+are known.
+
+A GPU split into MIG slices lists each slice in the drawer, with what holds it
+and links to its action and run where they are known. The GPU's charts show
+each slice's utilization and memory as its own line, and each slice links to its own
+timeline, including slices since removed by a layout change. On a slice's
+timeline, power, temperature, and PCIe charts are labeled as the whole GPU's,
+shared by its slices. If the cluster's operator is too old to read a slice's
+timeline, the drawer shows **This cluster's operator doesn't support MIG slice
+timelines yet** instead. The whole GPU's timeline is still available.
+
+On a GPU shared by time-slicing or MPS, an activity's summary says how many
+other pods shared the GPU while it ran, since its numbers are theirs together.
+On a node with several GPUs and no GPU fault watcher, only the DCGM exporter
+names a shared GPU's holders, so the drawer notes that other pods may have
+shared the GPU without being shown.
+
+The page URL records the open node, GPU, slice, and activity, so a copied link
+reopens the same drawer.
 
 The tab's data, including each GPU's timeline, needs the
 `view_flyte_executions` action across the whole organization. The built-in
