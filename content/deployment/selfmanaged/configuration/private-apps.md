@@ -88,6 +88,8 @@ The setting takes effect when an app is next placed on a cluster. Running apps k
 
 ## Move an existing cluster
 
+Before switching, set `ingress.serving.enabled: false` if the chart's serving Ingress is enabled, and remove any other public app ingress. Disabling the tunnel does not disable those entry points.
+
 Setting `tunnelService.apps.enable` to `false` on a cluster that already served apps publicly removes the tunnel routes. It doesn't delete the public DNS records the control plane created earlier. Those names keep resolving on public DNS to an endpoint that answers `404`, and your private DNS overrides them inside the corporate network.
 
 Apps that were running before you changed `app.app_dns_strategy` keep their old URL. Stop and start them, or deploy them again, to give them a per-cluster URL.
