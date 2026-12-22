@@ -70,17 +70,32 @@ The load balancer gets a different address if its Service is deleted and recreat
 
 ## Use per-cluster app URLs
 
-Set the organization's `app.app_dns_strategy` setting to `dataplane_specific` so that each app gets the URL of the cluster it runs on, `https://<app>.apps.<cluster>.dp.<tenant-host>`. Put the setting in a file:
+Set the organization's `app.app_dns_strategy` setting to `dataplane_specific` so that each app gets the URL of the cluster it runs on, `https://<app>.apps.<cluster>.dp.<tenant-host>`.
+
+Open the organization's settings in your editor:
+
+```bash
+flyte edit settings
+```
+
+Find `app.app_dns_strategy`, remove the `#` in front of it, and set it to `dataplane_specific`:
 
 ```yaml
 app.app_dns_strategy: dataplane_specific
 ```
 
-Apply it:
+Save and close the editor. The CLI shows the change and asks you to confirm it.
+
+To make the change from a script instead, export the organization's settings, set the key in the exported file, and apply that file:
 
 ```bash
-flyte edit settings --from-file app-dns.yaml
+flyte get settings -o org-settings.yaml
+# Set app.app_dns_strategy: dataplane_specific in org-settings.yaml
+flyte edit settings --from-file org-settings.yaml
 ```
+
+> [!WARNING]
+> `flyte edit settings --from-file` replaces every setting the organization overrides, and applies without asking you to confirm. A file that contains only `app.app_dns_strategy` clears all the organization's other settings. Always start from the exported file.
 
 This applies to apps on every cluster in the organization. Apps on clusters that still serve apps publicly also move to their cluster's URL, which those clusters publish, so they keep working; links to their old tenant-wide URL stop reaching them.
 
@@ -92,7 +107,7 @@ Before switching, set `ingress.serving.enabled: false` if the chart's serving In
 
 Setting `tunnelService.apps.enable` to `false` on a cluster that already served apps publicly removes the tunnel routes. It doesn't delete the public DNS records the control plane created earlier. Those names keep resolving on public DNS to an endpoint that answers `404`, and your private DNS overrides them inside the corporate network.
 
-Apps that were running before you changed `app.app_dns_strategy` keep their old URL. Stop and start them, or deploy them again, to give them a per-cluster URL.
+Apps that were running before you changed `app.app_dns_strategy` keep their old URL. Deactivate and reactivate them to give them a per-cluster URL.
 
 If an app answers `404` from inside the corporate network, the client resolved the public record. Check that the client uses your private DNS for `apps.<cluster>.dp.<tenant-host>`.
 
