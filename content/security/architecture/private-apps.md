@@ -54,7 +54,7 @@ By default, the control plane publishes those hostnames: it creates a public DNS
 - **A path to your tenant host for sign-in.** An app that needs sign-in redirects the browser to your tenant host, which stays on the public internet. Clients must be able to reach it. With a split-tunnel VPN this needs nothing extra. With a full-tunnel VPN, your proxy or firewall must allow the tenant host, or sign-in doesn't complete.
 - **Per-cluster app URLs.** The apps on a private cluster must be given URLs under `*.apps.<cluster>.dp.<tenant-host>`. By default, app URLs use the tenant-wide `*.apps.<tenant-host>`, which a private cluster doesn't serve. See [Use per-cluster app URLs](../../deployment/selfmanaged/configuration/private-apps#use-per-cluster-app-urls).
 
-The data plane Helm chart creates the load balancer. You don't provision one yourself.
+The data plane Helm chart creates the load balancer as a Kubernetes `LoadBalancer` Service. Your cluster needs a load balancer integration that provisions it: on GKE it's built in, and on EKS it's the AWS Load Balancer Controller.
 
 To set it up, see [Configure private apps](../../deployment/selfmanaged/configuration/private-apps).
 
