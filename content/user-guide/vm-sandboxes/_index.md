@@ -12,7 +12,7 @@ mermaid: true
 > [!NOTE] Early access preview
 > Sandbox VMs are in early access. The API can change between releases. A sandbox runs as a microVM, the default, or as a gVisor sandbox. MicroVM support is not enabled by default: it needs special node configuration and setup in your data plane. To enable it in your Union.ai environment, talk to your Union.ai solutions team. gVisor sandboxes need no special node resources. See [Choose a runtime](./runtimes).
 >
-> Sandbox VMs require `flyteplugins-union` 0.26.3 or later: `pip install "flyteplugins-union>=0.26.3"`.
+> Sandbox VMs require `flyteplugins-union` 0.27.0 or later: `pip install "flyteplugins-union>=0.27.0"`.
 
 A Sandbox VM is a lightweight virtual machine with its own Linux kernel. Where you don't have nodes that can run virtual machines, the same API runs a [gVisor sandbox](./runtimes) on any node. You start one from Python, run commands and move files in it, and throw it away when you are done. Use Sandbox VMs when you need to run code you did not write and do not trust: code from an LLM, from a coding agent, from your users, or from a reinforcement learning policy.
 
@@ -31,7 +31,7 @@ code_runner = sandbox.SandboxEnvironment(name="code-runner")
 
 env = flyte.TaskEnvironment(
     name="agent",
-    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.26.3"),
+    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.27.0"),
 )
 
 
@@ -72,7 +72,7 @@ Use `session` for work that starts and ends in one place: run this code, run thi
 
 | Call | What it keeps | What you get |
 | --- | --- | --- |
-| `sb.commit()` | The disk | A `SandboxVolume`. Start new sandboxes on copies of it with `env.session(name, volume=v)`. |
+| `sb.commit()` | The disk | A `SandboxVolume`. Start new sandboxes on copies of it with `env.session(name, disk=v)`. |
 | `sb.snapshot()` | The disk, memory, and running processes | A `SandboxSnapshot`. Restore new sandboxes from it with `env.session(name, snapshot=s)`. |
 
 The other calls are these two combined with something else. `sb.fork(name)` is a commit and a new sandbox on it. `sb.close(commit=True)` closes the sandbox and returns its disk. `sb.suspend()` pauses the sandbox and returns its snapshot. See [Save and fork disks](./persist-and-fork) and [Snapshot, suspend, and resume](./snapshots).
@@ -131,8 +131,8 @@ Use Sandbox VMs for:
 
 - For microVMs, the default runtime: a Union.ai data plane with microVM support enabled. This needs special node configuration and setup. Talk to your Union.ai solutions team to enable it.
 - For gVisor sandboxes: no special node resources. See [Choose a runtime](./runtimes).
-- `flyteplugins-union` 0.26.3 or later, which needs `flyte` 2.13.4 or later. A gVisor sandbox opened from a task needs `flyte` 2.14.0 or later.
+- `flyteplugins-union` 0.27.0 or later, which needs `flyte` 2.16.1 or later.
 - A control plane and sandbox nodes that match the plugin. If a session is refused with a message about its task type, or stays queued until `ready_timeout`, the platform and the plugin don't match: ask your Union.ai solutions team which plugin release your platform runs.
-- Python 3.10 or later.
+- Python 3.11 or later.
 
 {{< subpage-cards >}}

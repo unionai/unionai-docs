@@ -1,8 +1,8 @@
 ---
 title: Process
-description: "A running command, from `Sandbox.start`."
+description: "A running command returned by `Sandbox.start` or `Sandbox.process`."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,16 +11,16 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-A running command, from `Sandbox.start`.
+A running command returned by `Sandbox.start` or `Sandbox.process`.
 
-Stream its output as it comes with ``async for line in p.stdout`` (or
-``p.stderr``): lines as bytes. ``await p.wait()`` waits for it to exit and
-returns its `CommandResult`, with its output whether or not it was
-streamed (at most `MAX_KEPT_BYTES` of each stream, its end).
+Stream lines with ``async for line in p.stdout`` (or ``p.stderr``) as
+``bytes``, or stream raw chunks with ``async for chunk in p.stdout.chunks()``.
+Call ``await p.wait()`` to wait for exit and obtain a `CommandResult`
+(retaining up to 64 MiB of the tail per stream).
 
-One started with ``stdin=True`` or ``tty=`` is also written to
-(`stdin`); one on a terminal is told its size (`resize`); any
-started command can be sent a signal (`signal`).
+Commands started with ``stdin=True`` or ``tty=`` support writing via
+`stdin`; terminal commands support `resize`; any started command
+supports `signal`.
 
 
 ## Parameters
@@ -42,16 +42,16 @@ class Process(
 
 | Property | Type | Description |
 |-|-|-|
-| `id` | `str` | Its name in the sandbox, for `Sandbox.process` to find it by from another client (a page reloaded, an app's other replica, this one after a restart). Empty for one run with `Sandbox.run`. |
-| `stdin` | `Input` | The command's stdin, to write to. It needs ``stdin=True`` or ``tty=`` at `Sandbox.start`.  ``async with p.stdin as stdin:`` ends the command's input when the block is left, so the command reads end of file:  `p = await sb.start("python3 -", stdin=True) async with p.stdin as stdin: await stdin.write("print(6 * 7)\n") print((await p.wait()).stdout)`  ``await p.stdin.write(b"ls\n")`` writes without ending it: what is typed at a command on a terminal. |
+| `id` | `str` | Command identifier inside the sandbox, used by `Sandbox.process` to reattach. |
+| `stdin` | `Input` | Writable stdin handle for commands started with ``stdin=True`` or ``tty=``.  Use ``async with p.stdin as stdin:`` to close stdin (EOF) when the block exits:  `p = await sb.start("python3 -", stdin=True) async with p.stdin as stdin: await stdin.write("print(6 * 7)\n") print((await p.wait()).stdout)`  Call ``await p.stdin.write(...)`` directly to send input without closing stdin (for example, typing into an interactive shell). Raises `SandboxUsageError` if the command has no stdin. |
 
 ## Methods
 
 | Method | Description |
 |-|-|
-| [`resize()`](#resize) | Tells the command's terminal its size, as a terminal window does when it is resized. |
-| [`signal()`](#signal) | Sends ``signal`` (``signal.SIGINT``, ``signal.SIGTERM``, ...) to the command and everything it started. |
-| [`wait()`](#wait) | Waits for it to exit; its `CommandResult`. |
+| [`resize()`](#resize) | Resize the command's terminal to ``rows`` by ``cols`` (each 1 to 65535). |
+| [`signal()`](#signal) | Send POSIX ``signal`` (for example ``signal.SIGINT`` or ``signal.SIGTERM``) to the command and its children. |
+| [`wait()`](#wait) | Wait for the command to exit and return its `CommandResult`. |
 
 
 ### resize()
@@ -62,8 +62,9 @@ def resize(
     cols: int,
 )
 ```
-Tells the command's terminal its size, as a terminal window does
-when it is resized. It needs ``tty=`` at `Sandbox.start`.
+Resize the command's terminal to ``rows`` by ``cols`` (each 1 to 65535).
+
+Raises `SandboxUsageError` if the command was not started with ``tty=``.
 
 
 | Parameter | Type | Description |
@@ -78,14 +79,11 @@ def signal(
     signal: int,
 )
 ```
-Sends ``signal`` (``signal.SIGINT``, ``signal.SIGTERM``, ...) to the
-command and everything it started.
+Send POSIX ``signal`` (for example ``signal.SIGINT`` or ``signal.SIGTERM``) to the command and its children.
 
-One that stops a command (SIGTERM, SIGKILL, SIGHUP, SIGSTOP) or
-continues it (SIGCONT) is sent again while the sandbox does not
-answer, as other calls are. Any other is sent once: if the sandbox
-cannot be reached this raises, and the signal may or may not have
-arrived.
+Repeatable signals (``SIGHUP``, ``SIGKILL``, ``SIGTERM``, ``SIGCONT``,
+``SIGSTOP``) are retried on transient connection errors; other signals
+are sent once.
 
 
 | Parameter | Type | Description |
@@ -99,13 +97,13 @@ def wait(
     check: bool = True,
 ) -> CommandResult
 ```
-Waits for it to exit; its `CommandResult`.
+Wait for the command to exit and return its `CommandResult`.
 
-With ``check`` (the default) a nonzero exit raises
-`SandboxCommandFailed`, and running past its ``timeout`` raises
-`SandboxCommandTimedOut`; both carry the result. A session that
-failed or ended under it raises `SandboxSessionError` (or
-`SandboxSessionEnded`, saying why) either way.
+With ``check=True`` (default), a nonzero exit raises
+`SandboxCommandFailed` and exceeding ``timeout`` raises
+`SandboxCommandTimedOut` (both carry ``.result``). If the
+command's stream breaks, raises `SandboxProcessError` (or
+`SandboxSessionEnded` if the sandbox ended).
 
 
 | Parameter | Type | Description |

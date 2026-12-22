@@ -1,8 +1,8 @@
 ---
 title: ConnectPhase
-description: "What ``env.connect`` is doing now, for a caller that shows its progress (``on_phase=``)."
+description: "Progress event passed to the ``on_phase`` callback of `SandboxEnvironment.connect`."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,31 +11,31 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-What ``env.connect`` is doing now, for a caller that shows its progress
-(``on_phase=``). It is told each change, never printed here.
+Progress event passed to the ``on_phase`` callback of `SandboxEnvironment.connect`.
 
 ``step`` is one of:
 
-- ``finding``: looking the sandbox up, creating it if there is none;
-- ``waiting``: it is pending, as ``state``/``phase`` say (``placed``
-  tells a run no node has started yet from one starting on a node);
-- ``restoring``: its run had ended, and it is being started again, as
-  run ``generation``, from what its last run kept;
-- ``connecting``: it is ready, and is being resumed if suspended, and
-  checked it answers;
-- ``resumed``: it was suspended, and has been resumed;
-- ``ending``: it is suspended past its keep, and is waited for to end, to
-  start it again;
-- ``retrying``: it did not answer (``message`` says how), and is tried again;
-- ``deleted``: this connect created it, and deleted it, unused (``message``
-  says why); ``delete_failed``: it tried to, and could not.
+- ``"finding"``: looking up the sandbox, or creating it if missing;
+- ``"waiting"``: waiting for the sandbox to start (check `placed` to
+  distinguish queued from starting);
+- ``"restoring"``: starting a new run (``generation``) after the previous
+  run ended;
+- ``"connecting"``: sandbox is ready; resuming if suspended and checking
+  connectivity;
+- ``"resumed"``: resumed a suspended sandbox;
+- ``"ending"``: waiting for an expired suspended sandbox to finish ending
+  before restoring it;
+- ``"retrying"``: sandbox did not answer (``message`` explains why) and is
+  being retried;
+- ``"deleted"``: deleted a newly created sandbox after giving up
+  (``message`` explains why); ``"delete_failed"`` if cleanup failed.
 
 
 ## Parameters
 
 ```python
 class ConnectPhase(
-    step: str,
+    step: ConnectStep,
     sandbox: str,
     state: str = '',
     phase: str = '',
@@ -46,7 +46,7 @@ class ConnectPhase(
 ```
 | Parameter | Type | Description |
 |-|-|-|
-| `step` | `str` | |
+| `step` | `ConnectStep` | |
 | `sandbox` | `str` | |
 | `state` | `str` | |
 | `phase` | `str` | |
@@ -58,5 +58,5 @@ class ConnectPhase(
 
 | Property | Type | Description |
 |-|-|-|
-| `placed` | `bool` | Whether a node has started its run (it may still be booting). |
+| `placed` | `bool` | ``True`` once the sandbox has been placed and started (it may still be booting). |
 
