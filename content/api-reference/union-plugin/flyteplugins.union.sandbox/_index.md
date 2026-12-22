@@ -1,43 +1,41 @@
 ---
 title: flyteplugins.union.sandbox
-description: "Sandboxes for agents and other tasks that run untrusted code."
+description: "Sandboxes for running untrusted or interactive code on Union."
 icon: box-seam
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
 
 # flyteplugins.union.sandbox
 
-Sandboxes for agents and other tasks that run untrusted code.
+Sandboxes for running untrusted or interactive code on Union.
 
-.. warning::
-
-   **Alpha.** This API can change, or be removed, in any release.
-
-   Sandboxes need microVM nodes, which are off by default. Ask your Union.ai
-   solutions team to turn them on for your dataplane.
+> [!NOTE]
+> Sandboxes must be enabled for your Union dataplane. Ask your Union.ai team.
 
 What a sandbox is
 -----------------
 
-A sandbox is a small, isolated computer: a Firecracker microVM (or a gVisor
-sandbox, with ``runtime_class="gvisor"``). Your code runs commands in it and
-reads and writes its files. Whatever runs inside can't reach your task, your
-cluster or your secrets, only what you give it.
+A sandbox is an isolated environment: a microVM (the default) or a gVisor
+sandbox (``runtime_class="gvisor"``). You run commands in it and read or write
+its files. Code inside cannot reach your task, cluster, or secrets unless you
+pass them in.
 
-A new sandbox is ready in well under a second. One started from another's
-disk or from a snapshot takes about two seconds.
+A sandbox has no container image. It boots Debian with Python on its own disk.
+To pre-install packages or tools, install them in one sandbox, save its disk
+(``sb.commit()`` or ``publish_on_exit``), and pass it as
+``SandboxEnvironment(base_disk=disk)``.
 
-There are two ways to get one:
+There are two ways to open a sandbox:
 
-- ``env.session(name)`` is **ephemeral**: a new sandbox for one ``async
-  with`` block, closed when the block ends. ``name`` says what it is for.
-- ``env.connect(name)`` is **durable**: the sandbox with exactly that name,
-  created if there is none. It is the same sandbox every time, from any
-  process, and it outlives the block (see "Reconnecting by name").
+- ``env.session(name)`` is **ephemeral**: a new sandbox for one ``async with``
+  block, closed when the block ends. ``name`` labels what it is for.
+- ``env.connect(name)`` is **durable**: the sandbox with that exact name,
+  created if it does not exist. Any process can reconnect by name, and it
+  outlives the ``async with`` block by default.
 
-Everything you need is in this module:
+Import everything from this module:
 
 ```python
 from flyteplugins.union import sandbox
@@ -46,9 +44,8 @@ from flyteplugins.union import sandbox
 Quick start
 -----------
 
-Describe the sandbox once with `SandboxEnvironment`, then open one
-with ``env.session(name)`` inside ``async with``. It closes when the block
-ends:
+Define a `SandboxEnvironment`, then open a sandbox with
+``env.session(name)``:
 
 ```python
 import flyte
@@ -64,353 +61,252 @@ agent_env = flyte.TaskEnvironment(name="agent")
 @agent_env.task
 async def agent() -> str:
     async with code_runner.session("hello") as sb:
-        await sb.fs.write_text("main.py", "print(6 * 7)")  # relative paths are under /work
-        r = await sb.run("python main.py")  # raises SandboxCommandFailed on a nonzero exit
-        return r.stdout  # "42
+        await sb.fs.write_text("main.py", "print(6 * 7)")  # relative to /work
+        r = await sb.run("python main.py")  # raises SandboxCommandFailed if nonzero
+        return r.stdout  # "42\n"
 ```
-"
 
 What do you want to do?
 -----------------------
 
-==============================================  ===============================================
-You want to                                     Call
-==============================================  ===============================================
-Get a sandbox for one block of code             ``async with env.session(name) as sb``
-Get the same sandbox again later, by name       ``async with env.connect(name) as sb``
-Run a command and wait for it                   ``await sb.run("pytest -q")``
-Stream a long command's output                  ``p = await sb.start(cmd)``; ``async for line in p.stdout``
-Read or write files                             ``sb.fs.read_text``, ``sb.fs.write_text``, ``sb.fs.upload``
-Save the disk                                   ``disk = await sb.commit()``
-Start a new sandbox from a saved disk           ``env.session(name, volume=disk)``
-Save disk, memory and running processes         ``snap = await sb.snapshot()``
-Pause now and carry on later                    ``snap = await sb.suspend()``
-Carry on from a pause or a snapshot             ``env.session(name, snapshot=snap)``
-Try something on a copy                         ``async with sb.fork("try-1") as child``
-Mount data or a checkpoint folder               ``env.session(name, volumes={"/data": vol})``
-==============================================  ===============================================
+| You want to | Call |
+|-|-|
+| Open a sandbox for one block of code | ``async with env.session(name) as sb`` |
+| Reconnect to a named sandbox later | ``async with env.connect(name) as sb`` |
+| Run a command and wait for it | ``await sb.run("pytest -q")`` |
+| Stream a running command's output | ``p = await sb.start(cmd)``; ``async for line in p.stdout`` |
+| Read, write, or copy files | ``sb.fs.read_text``, ``sb.fs.write_text``, ``sb.fs.upload`` |
+| Save the sandbox's disk | ``disk = await sb.commit()`` |
+| Start a sandbox from a saved disk | ``env.session(name, disk=disk)`` |
+| Start every sandbox from a prepared disk | ``SandboxEnvironment(base_disk=disk)`` |
+| Save disk, memory, and running processes | ``snap = await sb.snapshot()`` |
+| Pause now and resume later | ``snap = await sb.suspend()`` |
+| Resume from a pause or snapshot | ``env.session(name, snapshot=snap)`` |
+| Try something on a copy | ``async with sb.fork("try-1") as child`` |
+| Mount block volumes | ``env.session(name, mounts={"/data": vol})`` |
+| Keep package and build caches off the disk | ``SandboxEnvironment(mount_cache=True)`` |
 
 Running commands
 ----------------
 
-- ``sb.run(command)`` runs a command to the end and returns a
-  `CommandResult` (``exit_code``, ``stdout``, ``stderr``).
+- ``await sb.run(command)`` runs to completion and returns a
+  `CommandResult` (``exit_code``, ``stdout``, ``stderr``, ``duration``).
+  A string runs in a shell; a list of strings is shell-quoted so arguments pass
+  literally without shell expansion. Nonzero exit raises
+  `SandboxCommandFailed` (pass ``check=False`` to return the result),
+  exceeding ``timeout`` raises `SandboxCommandTimedOut`, cancelling kills
+  the command, and ``input=...`` sends stdin.
+- ``p = await sb.start(command)`` returns a `Process` right away. Stream
+  lines with ``async for line in p.stdout`` and await exit with
+  ``await p.wait()``. Started commands survive disconnects, snapshots, and
+  suspends.
 
-  - A string runs in a shell; a list runs the program directly.
-  - A nonzero exit raises `SandboxCommandFailed`. Pass
-    ``check=False`` to get the result instead.
-  - Cancelling the call kills the command.
-  - ``sb.run(command, input=...)`` feeds it input.
+  - ``stdin=True`` enables writing to ``p.stdin`` (leaving
+    ``async with p.stdin as stdin:`` sends EOF).
+  - ``tty=sandbox.Tty(30, 120)`` attaches a terminal (stream with
+    ``p.stdout.chunks()``, write to ``p.stdin``, resize with ``p.resize``).
+  - ``await p.signal(signal.SIGTERM)`` sends a signal.
+  - ``id="my-cmd"`` names the command for ``await sb.process("my-cmd")``. If a
+    command with that ``id`` is running or ended within 10 minutes, ``start()``
+    returns it and does **not** start ``command``.
 
-- ``sb.start(command)`` starts a command and returns a `Process` right
-  away. Read ``async for line in p.stdout``, then ``await p.wait()`` for the
-  result. The command keeps running if the connection breaks, or across a
-  snapshot or a suspend.
+- ``sb.port_url(port)`` returns a URL for ``127.0.0.1:<port>`` inside the
+  sandbox (``scheme="ws"`` for WebSockets). Inside the cluster it works as is;
+  from outside the cluster requests need your Union credentials.
 
-  - ``sb.start(command, stdin=True)`` gives it input:
-    ``async with p.stdin as stdin: await stdin.write(...)``. Leaving the
-    block ends its input.
-  - ``sb.start("bash", tty=sandbox.Tty(30, 120))`` runs it on a terminal.
-    Read output as it comes (``async for chunk in p.stdout.chunks()``),
-    type into it (``p.stdin.write(b"")`` is Ctrl-C), and call
-    ``p.resize(rows, cols)`` when the window changes.
-  - ``p.signal(signal.SIGTERM)`` sends a signal.
-
-Times (``max_duration``, ``ready_timeout``, a command's ``timeout``) are
-seconds, or a ``timedelta``.
+Durations (``max_duration``, ``ready_timeout``, ``timeout``, ``keep``,
+``grace``, ``disk_flush_interval``) accept seconds or a ``timedelta``.
 
 Files
 -----
 
-``sb.fs`` reads, writes, lists and removes files, and copies local files and
-folders in and out (up to 512 MiB a file). Relative paths are under
-``/work``. Writing a file creates its missing parent folders.
-
-Names
------
-
-Every sandbox is named for what it does: ``env.session("build")``,
-``sb.fork("try-fix-1")``. The name is also its action's name, so a run's
-sandboxes read in order as what happened.
-
-Closing
--------
-
-Leaving the ``async with`` block closes the sandbox (``sb.close()``). Its
-commands get SIGTERM, then SIGKILL after ``grace`` (at most 60 s).
-
-- The block waits for the sandbox to close, not for its action to finish;
-  ``sb.close(wait=True)`` waits for both.
-- ``sb.cancel()`` stops it at once.
-- ``sb.startup`` says how long starting took; ``sb.endpoint`` and
-  ``sb.address`` say where it runs.
+``sb.fs`` provides ``read_bytes``, ``write_bytes``, ``read_text``,
+``write_text``, ``ls``, ``stat``, ``exists``, ``mkdir``, ``rm``, ``upload``,
+``download``, ``upload_dir``, and ``download_dir``. Relative paths resolve
+under ``/work``. Writing a file creates missing parent directories. Refused
+file calls raise ``FileNotFoundError``, ``PermissionError``,
+``FileExistsError``, or ``OSError``.
 
 Saving and restoring
 --------------------
 
-Three ways to keep what a sandbox has, from least to most:
-
-1. **Its disk:** ``disk = await sb.commit()`` returns a
-   `SandboxVolume`. ``env.session(name, volume=disk)`` starts a new
-   sandbox on a copy of it, on any node. ``sb.close(commit=True)`` closes and
-   commits in one step.
-2. **Its disk, memory and processes:** ``snap = await sb.snapshot()`` returns
-   a `SandboxSnapshot`. ``env.session(name, snapshot=snap)`` starts a
-   new sandbox exactly as it was.
-3. **A pause:** ``snap = await sb.suspend()`` pauses the sandbox where it is
-   and returns its snapshot. ``env.session(name, snapshot=snap)`` resumes it,
-   processes and all, within ``keep``. After ``keep`` it starts a new sandbox
-   from the snapshot instead. Processes see the pause as a stall: their
-   clock jumps and network connections are gone.
-
-Faster versions:
-
-- ``sb.suspend(wait=False)`` returns as soon as the VM is paused, with a
-  `SnapshotFuture`. ``env.session(name, snapshot=fut)`` resumes it in
-  place without waiting for the save to finish. This is the fast way to pause
-  and carry on.
-- ``sb.snapshot(wait=False)`` returns as soon as the VM runs again. ``await
-  fut.wait()`` gives the snapshot once it is saved.
-
-Copies:
-
-- ``sb.fork(name)`` commits the disk and starts a new sandbox on it.
-- ``sb.fork(name, memory=True)`` copies memory and processes too.
-
-Saving every disk automatically:
-``SandboxEnvironment(publish_on_exit=True)`` commits each sandbox's disk when
-it ends and publishes it as an artifact with the sandbox's name
-(``publish_on_exit="other-name"`` picks the name). ``await
-SandboxVolume.from_artifact(name)`` gets it back, in any run. A sandbox that
-is cancelled or fails publishes nothing.
+- **Disk only:** ``disk = await sb.commit()`` returns an immutable
+  `SandboxVolume`; ``sb.close(commit=True)`` closes and commits in one
+  step. Pass ``disk=disk`` (or a `SandboxSnapshot` for its disk alone)
+  to start on a private copy. Pass ``disk="scratch"`` to ``env.session`` for a
+  local disk that cannot be committed, forked, or published.
+- **Disk, memory, and processes:** ``snap = await sb.snapshot()`` captures live
+  state; ``snap = await sb.suspend(keep=...)`` pauses the sandbox (default 10
+  minutes) and returns its `SandboxSnapshot`. Pass ``wait=False`` to get
+  a `SnapshotFuture` as soon as the capture pauses.
+- **Resuming:** ``env.session(name, snapshot=snap_or_fut)`` resumes in place
+  only when suspended through the same ``SandboxEnvironment`` object in this
+  process and still within ``keep``; otherwise it starts a new sandbox from the
+  snapshot. Processes see a clock jump and open network connections close.
+- **Forking:** ``async with sb.fork(name) as child`` copies disk and mounts
+  (``memory=True`` copies memory and running processes too).
+- **Publishing and base disks:** ``publish_on_exit=True`` (or an artifact name)
+  publishes each sandbox's disk on normal exit. Load it with
+  ``await SandboxVolume.from_artifact(name)`` and pass it as
+  ``SandboxEnvironment(base_disk=disk)``. ``disk_flush_interval`` flushes disk
+  writes periodically to speed up the final commit.
 
 Mounting volumes
 ----------------
 
-A sandbox can mount block volumes next to its disk, each at its own path.
-Name them when it starts, with ``volumes=`` (with an "s"; ``volume=`` is the
-sandbox's own disk):
+Mount committed block volumes (``ROBlockVolume``) alongside the sandbox's disk:
 
 ```python
-async with env.session("train", volumes={
-    "/data": dataset,                         # an ROBlockVolume: read-only
+async with env.session("train", mounts={
+    "/data": dataset,                         # read-only (default)
     "/ckpt": sandbox.Mount(ckpt, mode="rw"),  # read-write
 }) as sb:
     await sb.run("python train.py --data /data --out /ckpt")
-    new_ckpt = await sb.volumes["/ckpt"].commit()  # a new ROBlockVolume
+    new_ckpt = await sb.mounts["/ckpt"].commit()  # new ROBlockVolume
 ```
 
-The rules:
+- Every mount is a private copy; the source volume never changes.
+- Writes to a read-write mount are discarded on close, cancel, or failure
+  unless you call ``await sb.mounts[path].commit()``. ``sb.commit()`` commits
+  only the sandbox's own disk.
+- Snapshots, suspends, forks, and durable sandboxes across runs preserve mounts
+  automatically. ``sb.fork(name, mounts=...)`` replaces them on a disk fork.
+- **Security:** A read-write volume committed from untrusted code holds a
+  filesystem that code wrote. Mount volumes read-only for untrusted code, and
+  do not mount volumes written by untrusted code in trusted environments.
+- From a terminal: ``flyte connect sandbox NAME --mount PATH=VOLUME``.
 
-- Each mount is a private copy. The volume you passed never changes.
-- Read-only is the default.
-- At most six, each a committed block volume (from ``BlockVolume.commit()``,
-  or returned by a task). They work on microVM and gVisor sandboxes alike.
-- From a terminal: ``flyte connect sandbox NAME --with-volume PATH=VOLUME``
-  mounts one read-only.
+Cache disk
+----------
 
-Two things to know:
-
-- **Only a commit keeps what is written to a volume.**
-  ``sb.volumes[path].commit()`` saves the copy as a new version, and the
-  sandbox keeps running. When a sandbox closes, is cancelled or fails, what it
-  wrote since the last commit is dropped. Nothing is committed for you.
-
-  - ``sb.commit()`` saves the sandbox's own disk only, never its volumes.
-  - A sandbox started from a disk (``volume=``) mounts only the ``volumes=``
-    you name for it.
-  - A snapshot, a suspend, a fork and a connected sandbox's next run do
-    carry the volumes: they save the disk and every volume at the same
-    instant and mount them again where the sandbox continues.
-    ``sb.fork(name, volumes=...)`` mounts other volumes instead.
-  - When you continue from a snapshot (``env.session(name, snapshot=...)``),
-    ``volumes=`` may only list paths the sandbox already mounts, each in the
-    same mode. Anything else raises `SandboxUsageError`.
-  - ``sb.volumes`` lists what a sandbox mounts.
-
-- **A volume written by untrusted code can attack whoever mounts it.** A
-  volume committed read-write from a sandbox holds an ext4 filesystem the
-  sandbox's code wrote. The next kernel that mounts it reads that
-  filesystem, and it may be crafted to attack that kernel. For code you don't
-  trust, mount volumes read-only (or not at all), and don't mount what it
-  committed anywhere you trust.
+``SandboxEnvironment(mount_cache=True)`` mounts an unpersisted cache disk at
+``/cache`` (`CACHE_PATH`) and sets cache environment variables for common
+tools (pip, uv, Poetry, Hugging Face, PyTorch, npm, Yarn, Bun, Go, ccache,
+sccache, ``XDG_CACHE_HOME``). Your ``env_vars`` take precedence. The cache is
+never uploaded by ``commit()`` or ``publish_on_exit``, starts empty on new
+sandboxes and disk forks, and requires ``runtime_class="microvm"``.
 
 Reconnecting by name
 --------------------
 
-``env.connect(name)`` reaches a sandbox by a name you pick, and creates it if
-there is none. It is the same sandbox every time, from this process or any
-other. An agent that stops (it restarted, it moved, it chose to pause)
-connects again with the same name and carries on:
+``env.connect(name)`` finds or creates a durable sandbox with that exact name:
 
 ```python
 async with env.connect("agent-7", on_exit="suspend", keep=timedelta(minutes=30)) as sb:
-    print(sb.connected, sb.generation)  # "created", 0 the first time
+    print(sb.connected, sb.generation)  # "created", 0 on first call
     await sb.run("git clone ... /work/repo")
 
-# Later, anywhere:
-async with env.connect("agent-7") as sb:  # "resumed": its processes as they were
+async with env.connect("agent-7") as sb:  # "resumed" within keep
     await sb.run("cd /work/repo && make test")
 ```
 
-What it finds, it uses:
-
-- a sandbox that is starting is waited for;
-- one that is running is joined (``sb.connected == "attached"``);
-- one that is suspended is resumed (``"resumed"``).
-
-A sandbox that already exists keeps its own settings: the environment only
-says how to create one. Leaving the block does ``on_exit``:
-
-- ``"detach"`` (the default) leaves it running;
-- ``"suspend"`` pauses it for ``keep`` (at most an hour);
-- ``"close"`` ends it.
-
-Each run still ends at ``max_duration``.
-
-``env.connect(name, create=False)`` only finds a sandbox. It raises
-`SandboxNotFound` if there is none with that name, and
-`SandboxSessionError` if it has ended.
-
-A connected sandbox always publishes its disk when its run ends, as an
-artifact named after it, so it can't use a ``ScratchVolume``. A later run
-starts from that disk. When the platform supports sandbox resume, connecting
-to a sandbox whose run ended (suspended past ``keep``, closed, or past
-``max_duration``) starts its next run (``sb.generation`` goes up by one) from
-its disk, and from its memory too if it ended suspended (``"restored"``).
-Until then that connect raises `SandboxSessionError`; connect to a new
-name instead.
-
-A failed connect deletes only a sandbox it created itself, never one that
-already existed.
-
-From a terminal: ``flyte connect sandbox NAME`` opens a shell in it,
-``flyte suspend sandbox NAME`` pauses it, ``flyte get sandbox [NAME]`` lists
-sandboxes and their runs, and ``flyte delete sandbox NAME`` ends it.
+- ``sb.connected`` is ``"created"``, ``"attached"`` (already running),
+  ``"resumed"`` (was suspended), or ``"restored"`` (started a new run after the
+  previous run ended, incrementing ``sb.generation``).
+- An existing sandbox keeps its original settings and ``sb.base_disk``.
+- Leaving the block applies ``on_exit``: ``"detach"`` (default, leaves it
+  running), ``"suspend"`` (pauses for ``keep``), or ``"close"`` (ends it).
+  ``sb.left`` records the outcome. Call ``await sb.detach()`` to disconnect
+  early (only valid on ``env.connect`` sandboxes).
+- ``env.connect(name, create=False)`` only connects to a running or suspended
+  sandbox; it raises `SandboxNotFound` if missing.
+- Connected sandboxes always publish their disk on exit under their own name so
+  later runs can restore from it, so ``disk="scratch"`` is not allowed.
+- CLI: ``flyte connect sandbox NAME``, ``flyte get sandbox [NAME]``,
+  ``flyte suspend sandbox NAME``, ``flyte delete sandbox NAME``, and
+  ``flyte fork sandbox SOURCE NAME``.
 
 Outside a task
 --------------
 
-``env.session(name)`` and ``env.connect(name)`` also work in an app or a
-script. There is no task for the sandbox to belong to, so it is a sandbox of
-its own, started through the platform's ``SandboxService``. Initialise flyte
-with a project and a domain first (``flyte.init_in_cluster`` in an app).
-
-- ``sb.address`` is where it runs, as soon as its worker reports it.
-- To look a sandbox up without connecting, use
-  ``flyteplugins.union.remote.Sandbox``: ``Sandbox.current(name)`` is how it
-  is now (state and address), ``Sandbox.watch(name)`` follows it, and
-  ``Sandbox.get(name)`` reads its record (its run's phase, but not its
-  address).
-- Another process reaches it by its ``sb.name``, which is unique in the
-  project and domain:
-
-  ```python
-  async with env.connect(name, create=False) as sb:  # another replica, or after a restart
-      await sb.run("ls")
-  ```
-
-  Leaving that block leaves the sandbox running, for whoever started it to
-  close.
-
-From a laptop, or anywhere outside the cluster, the sandbox is reached
-through the platform's data proxy, as you (the sign-in
-``flyte.init_from_config`` uses). Commands, files, ports, commits and
-snapshots all work as in a task. A process inside a Kubernetes cluster calls
-the sandbox directly. Set ``UNION_SANDBOX_ROUTE=proxy`` or ``=direct`` to
-force either. Using a sandbox takes permission to create executions in its
-project, as starting one does. ``sb.port_url(port)`` is a port's URL through
-the data proxy, which also takes your Union sign-in.
-
-This needs: microVM nodes on your dataplane (see the warning above), an
-actions service that supports ``ActionAddress``, and a flyte release with
-``flyte.extend.new_session`` (inside a task) or whose ``flyteidl2`` has
-``ActionAddress`` (outside one). Reaching a sandbox from outside the cluster
-needs a control plane whose data proxy routes to a sandbox's API.
+Both ``env.session(name)`` and ``env.connect(name)`` work in scripts and apps.
+Initialize Flyte with a project and domain first (for example
+``flyte.init_from_config()`` or ``flyte.init_in_cluster()``).
+``SandboxEnvironment.labels`` applies to standalone sandboxes—that is,
+``env.session`` outside a task, and ``env.connect`` everywhere (including
+inside a task). Use ``flyteplugins.union.remote.Sandbox`` to inspect sandboxes
+without connecting (``get``, ``current``, ``watch``, ``listall``, ``delete``).
 
 Errors
 ------
 
-All errors are in this module (and in ``flyteplugins.union.errors``):
+All sandbox errors are exported here and in ``flyteplugins.union.errors``:
 
-- `SandboxUsageError`: the call can't work as written (a bad
-  argument, a closed sandbox, the wrong ``volumes=``). Fix the code.
-- `SandboxSessionError`: the sandbox couldn't be started or reached.
-  `SandboxNotFound` (no sandbox with that name) and
-  `SandboxSessionEnded` (it ended: its VM was lost, it ran past
-  ``max_duration``, or it was aborted) are kinds of it.
-- `SandboxCommandFailed`: a command exited nonzero (``sb.run`` with
-  ``check=True``, the default). `SandboxCommandTimedOut`: it ran past
-  its ``timeout``.
+- `SandboxUsageError` (also a ``ValueError``): invalid argument, bad
+  path or mount, or call on a closed or suspended sandbox.
+- `SandboxSessionError`: the sandbox could not be started or reached.
+  Subclasses: `SandboxNotFound` (no sandbox with that name),
+  `SandboxSessionEnded` (the sandbox ended, timed out, or was aborted),
+  and `SandboxProcessError` (a command stream broke or no command has
+  that ``id``).
+- `SandboxCommandFailed`: a command exited nonzero (``check=True``).
+  Subclass: `SandboxCommandTimedOut`.
 
 Not supported yet
 -----------------
 
-Each of these raises a ``ValueError`` that points here, rather than being
-silently ignored:
+- **GPU, disk, and shm resources:** ``resources`` supports ``cpu`` and
+  ``memory`` only (default 1 vCPU, 1 GiB). Setting ``gpu``, ``disk``, or
+  ``shm`` raises `SandboxUsageError`.
+- **Pod settings:** sandboxes are not pods, so pod templates, service accounts,
+  and container images do not apply.
+- **Volume expiration and idle timeouts:** ``SandboxVolume.expires_at`` is
+  unused; sandboxes live until closed, suspended, or ``max_duration``.
+- **Direct** ``flyte.io.File`` / ``Dir`` **staging:** copy files with ``sb.fs``.
+- **Reaching an in-task** ``env.session`` **from outside the cluster:** use
+  ``env.connect(name)`` instead.
 
-- **Custom images** (``image=``). A sandbox runs the platform's Python image.
-  Install what you need at runtime, e.g. ``await sb.run("pip install
-  pandas")``, with a network that reaches PyPI (``Network.pypi()``).
-- **GPU, disk and shm resources.** A sandbox is sized by ``cpu`` and
-  ``memory`` only (default 1 vCPU, 1 GiB).
-- **Pod settings** (``pod_template``, ``service_account``, ``interruptible``,
-  ``include``). A sandbox is a microVM, not a pod.
+Limits
+------
 
-Not offered at all yet:
-
-- **Deleting volumes by age.** ``SandboxVolume.expires_at`` is reserved;
-  nothing sets or enforces it.
-- **An idle timeout.** A sandbox lives until its block ends, or for
-  ``max_duration``.
-- **Moving** ``flyte.io.File`` **/** ``Dir`` **through the platform.** Copy
-  with ``sb.fs`` (``upload``, ``download``, ``upload_dir``,
-  ``download_dir``), which goes through the calling task.
-- **Reaching a task's sandbox from outside the cluster.** A sandbox a task
-  started is that task's to use. A script outside the cluster reaches only
-  the sandboxes it starts, or connects to, itself.
-
-Advanced
---------
-
-- ``SandboxEnvironment(snapshot_interval=...)`` writes a running sandbox's
-  disk to storage that often, without committing, so the commit at the end
-  has less to write. Nothing can be started from these writes.
-- Secrets work only on a worker started with ``--secrets-dir``. On one
-  without it, a sandbox that declares a secret fails with ``SecretNotFound``.
+- **File copy:** 512 MiB per file (``write_bytes`` / ``upload``).
+- **Mounts:** at most 6 (at most 4 with ``mount_cache=True``, none at, over, or
+  under ``/cache``).
+- **Suspend keep:** at most 1 hour (default 10 minutes), bounded by
+  ``max_duration`` (default 1 hour).
+- **Close grace:** at most 60 seconds (default 10 seconds).
+- **Command output:** up to 64 MiB per stream (tail); ``sb.process(id)``
+  replays up to the last 4 MiB per stream; finished command IDs stay attachable
+  for 10 minutes.
+- **Durable names:** ``env.connect`` names are 1-30 characters (letters,
+  digits, ``.``, ``_``, ``-``).
 ## Directory
 
 ### Classes
 
 | Class | Description |
 |-|-|
-| [`CommandResult`](../flyteplugins.union.sandbox/commandresult) | A finished command: what `Sandbox.run` returns. |
-| [`ConnectPhase`](../flyteplugins.union.sandbox/connectphase) | What ``env.connect`` is doing now, for a caller that shows its progress (``on_phase=``). |
-| [`FileEntry`](../flyteplugins.union.sandbox/fileentry) | One entry from `FileSystem.ls` or `FileSystem.stat`. |
-| [`FileSystem`](../flyteplugins.union.sandbox/filesystem) | File access inside a sandbox (``sb.fs``). |
-| [`Mount`](../flyteplugins.union.sandbox/mount) | A block volume a session mounts: ``volumes={"/data": Mount(v, mode="rw")}``. |
-| [`MountedVolume`](../flyteplugins.union.sandbox/mountedvolume) | A block volume a session mounts (``sb.volumes["/ckpt"]``): a private copy of `volume`, at `path`, read-only or read-write. |
-| [`Network`](../flyteplugins.union.sandbox/network) | Outbound network for a sandbox. |
-| [`Process`](../flyteplugins.union.sandbox/process) | A running command, from `Sandbox.start`. |
-| [`Sandbox`](../flyteplugins.union.sandbox/sandbox) | A running sandbox session, from ``async with env.session("build") as sb``. |
-| [`SandboxEnvironment`](../flyteplugins.union.sandbox/sandboxenvironment) | A sandbox definition: secrets, env vars, resources, network and lifetime. |
-| [`SandboxSnapshot`](../flyteplugins.union.sandbox/sandboxsnapshot) | A sandbox session's disk, memory and processes at one instant (``sb.snapshot()``, ``sb.suspend()``). |
-| [`SandboxVolume`](../flyteplugins.union.sandbox/sandboxvolume) | A sandbox session's disk at a commit (``sb.commit()``, ``sb.close(commit=True)``). |
-| [`ScratchVolume`](../flyteplugins.union.sandbox/scratchvolume) | A session's disk that stays on the node and ends with the session: ``env.session(name, volume=ScratchVolume())``. |
-| [`SessionStartup`](../flyteplugins.union.sandbox/sessionstartup) | How long each step of starting a session took, in seconds (``sb.startup``). |
-| [`SnapshotFuture`](../flyteplugins.union.sandbox/snapshotfuture) | A snapshot taken, from ``await sb.snapshot(wait=False)``: what it holds is fixed and its session runs on. |
-| [`Tty`](../flyteplugins.union.sandbox/tty) | A terminal for a command to run on (``sb.start(command, tty=Tty(30, 120))``). |
+| [`CommandResult`](../flyteplugins.union.sandbox/commandresult) | Result of a finished command from `Sandbox.run` or `Process.wait`. |
+| [`ConnectPhase`](../flyteplugins.union.sandbox/connectphase) | Progress event passed to the ``on_phase`` callback of `SandboxEnvironment.connect`. |
+| [`FileEntry`](../flyteplugins.union.sandbox/fileentry) | Metadata for a single entry returned by `FileSystem.ls` or `FileSystem.stat`. |
+| [`FileSystem`](../flyteplugins.union.sandbox/filesystem) | File operations inside a sandbox (``sb.fs``). |
+| [`Mount`](../flyteplugins.union.sandbox/mount) | A block volume mounted in a sandbox: ``mounts={"/data": Mount(vol, mode="rw")}``. |
+| [`MountedVolume`](../flyteplugins.union.sandbox/mountedvolume) | A block volume mounted in a running sandbox (``sb.mounts[path]``). |
+| [`Network`](../flyteplugins.union.sandbox/network) | Outbound network policy for a sandbox. |
+| [`Process`](../flyteplugins.union.sandbox/process) | A running command returned by `Sandbox.start` or `Sandbox.process`. |
+| [`Sandbox`](../flyteplugins.union.sandbox/sandbox) | A running sandbox, opened via ``env.session(name)`` or ``env.connect(name)``. |
+| [`SandboxEnvironment`](../flyteplugins.union.sandbox/sandboxenvironment) | Configuration for sandboxes opened with `session` or `connect`. |
+| [`SandboxSnapshot`](../flyteplugins.union.sandbox/sandboxsnapshot) | A sandbox's disk, memory, running processes, and mounts captured with ``sb.snapshot()`` or ``sb.suspend()``. |
+| [`SandboxVolume`](../flyteplugins.union.sandbox/sandboxvolume) | An immutable sandbox disk committed with ``sb.commit()`` or ``sb.close(commit=True)``. |
+| [`SessionStartup`](../flyteplugins.union.sandbox/sessionstartup) | Timing breakdown for starting and connecting to a sandbox, in seconds (``sb.startup``). |
+| [`SnapshotFuture`](../flyteplugins.union.sandbox/snapshotfuture) | Handle for an in-progress snapshot from ``sb.snapshot(wait=False)`` or ``sb.suspend(wait=False)``. |
+| [`Tty`](../flyteplugins.union.sandbox/tty) | Terminal configuration for `Sandbox.start` (``tty=Tty(rows, cols)``). |
 
 ### Errors
 
 | Exception | Description |
 |-|-|
-| [`ProcessError`](../flyteplugins.union.sandbox/processerror) | A command ended abnormally: the session failed or its stream broke. |
-| [`ProcessUnsupported`](../flyteplugins.union.sandbox/processunsupported) | The sandbox cannot give a command what was asked for it: its node runs a version from before commands had a stdin or a terminal. |
-| [`SandboxCommandFailed`](../flyteplugins.union.sandbox/sandboxcommandfailed) | A command run with ``sb.run(...)`` exited with a nonzero code (``check`` is on by default). |
-| [`SandboxCommandTimedOut`](../flyteplugins.union.sandbox/sandboxcommandtimedout) | A command ran past its ``timeout`` and was stopped. |
-| [`SandboxNotFound`](../flyteplugins.union.sandbox/sandboxnotfound) | There is no sandbox of that name, and the call (``create=False``) makes none. |
-| [`SandboxSessionEnded`](../flyteplugins.union.sandbox/sandboxsessionended) | A call into a sandbox failed because its session has ended: its microVM was lost (e.g. its node restarted), it ran past its maximum duration, or it was aborted. |
-| [`SandboxSessionError`](../flyteplugins.union.sandbox/sandboxsessionerror) | A sandbox session could not be started, or ended before it was ready. |
-| [`SandboxUsageError`](../flyteplugins.union.sandbox/sandboxusageerror) | A sandbox session was used in a way that can't work: started outside a task, with a flyte that has no sessions, or used after its ``async with`` block ended. |
+| [`SandboxCommandFailed`](../flyteplugins.union.sandbox/sandboxcommandfailed) | A command exited with a nonzero status when ``check=True`` (the default). |
+| [`SandboxCommandTimedOut`](../flyteplugins.union.sandbox/sandboxcommandtimedout) | A command exceeded its ``timeout`` and was stopped. |
+| [`SandboxNotFound`](../flyteplugins.union.sandbox/sandboxnotfound) | No sandbox with that name exists (raised by ``env.connect(..., create=False)``). |
+| [`SandboxProcessError`](../flyteplugins.union.sandbox/sandboxprocesserror) | A command's stream broke or ended abnormally, or the sandbox has no command with that ``id``. |
+| [`SandboxSessionEnded`](../flyteplugins.union.sandbox/sandboxsessionended) | A call failed because the sandbox ended (for example, it was lost, ran past ``max_duration``, or was aborted). |
+| [`SandboxSessionError`](../flyteplugins.union.sandbox/sandboxsessionerror) | A sandbox could not be started, reached, or resumed. |
+| [`SandboxUsageError`](../flyteplugins.union.sandbox/sandboxusageerror) | Invalid argument or disallowed operation on a sandbox (for example, bad options or calling a closed sandbox). |
+
+### Variables
+
+| Property | Type | Description |
+|-|-|-|
+| `CACHE_PATH` | `str` |  |
 

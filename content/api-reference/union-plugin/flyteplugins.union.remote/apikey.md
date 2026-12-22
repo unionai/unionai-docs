@@ -2,7 +2,7 @@
 title: ApiKey
 description: "Represents a Union API Key (OAuth Application)."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -40,7 +40,7 @@ class ApiKey(
 |-|-|-|
 | `client_id` | `str` | The OAuth client ID. |
 | `client_name` | `str` | The human-readable name of the API key. |
-| `client_secret` | `str` | The OAuth client secret (only available on creation). |
+| `client_secret` | `str` | The OAuth client secret (only available on creation or rotation). |
 | `display_name` | `str` | The name to show for the key: its human-readable name, or the client ID if it has none.  With the Zitadel identity provider the client ID is a generated numeric ID, so the name is the only way to tell keys apart. |
 
 ## Methods
@@ -51,6 +51,7 @@ class ApiKey(
 | [`delete()`](#delete) | Delete an API key. |
 | [`get()`](#get) | Get an API key by client ID. |
 | [`listall()`](#listall) | List all API keys. |
+| [`rotate()`](#rotate) | Issue a new secret for an existing API key. |
 | [`to_dict()`](#to_dict) | Convert the object to a JSON-serializable dictionary. |
 | [`to_json()`](#to_json) | Convert the object to a JSON string. |
 | [`update()`](#update) | Update an API key. |
@@ -179,6 +180,45 @@ ApiKey instances
 |-|-|-|
 | `cls` |  | |
 | `limit` | `int` | Maximum number of keys to return |
+
+### rotate()
+
+
+> [!NOTE] This method can be called both synchronously or asynchronously.
+> Default invocation is sync and will block.
+> To call it asynchronously, use the function `.aio()` on the method name itself, e.g.,:
+> `result = await ApiKey.rotate.aio()`.
+```python
+def rotate(
+    cls,
+    client_id: str,
+) -> ApiKey
+```
+Issue a new secret for an existing API key. Only keys on Zitadel can be rotated.
+
+Anything that uses the old secret (CI secrets, ``FLYTE_API_KEY`` in a
+deployment) has to be updated with the new one. An old secret used in
+the last 10 minutes can keep working for up to 10 minutes after
+rotation, so rotation is not an instant revocation. The client ID, name
+and policy assignments stay the same.
+
+
+
+| Parameter | Type | Description |
+|-|-|-|
+| `cls` |  | |
+| `client_id` | `str` | The key's client ID or its name |
+
+**Returns**
+
+ApiKey instance with client_secret and encoded_credentials populated
+
+
+**Raises**
+
+| Exception | Description |
+|-|-|
+| `RuntimeError` | If the key isn't on Zitadel (checked before anything is changed), or if Update returns no secret. In that case the outcome is unknown: the old secret may already have been replaced. |
 
 ### to_dict()
 

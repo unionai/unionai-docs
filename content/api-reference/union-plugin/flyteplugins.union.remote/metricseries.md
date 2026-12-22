@@ -2,7 +2,7 @@
 title: MetricSeries
 description: "One time series of a metric result, e.g. one container or one GPU device."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
