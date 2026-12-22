@@ -84,7 +84,7 @@ flyte edit settings --from-file app-dns.yaml
 
 This applies to apps on every cluster in the organization. Apps on clusters that still serve apps publicly also move to their cluster's URL, which those clusters publish, so they keep working; links to their old tenant-wide URL stop reaching them.
 
-The setting takes effect when an app is next placed on a cluster. Running apps keep their current URL until you stop and start them, or deploy them again.
+The setting takes effect when an app is next placed on a cluster. Running apps keep their current URL until you deactivate and reactivate them.
 
 ## Move an existing cluster
 
