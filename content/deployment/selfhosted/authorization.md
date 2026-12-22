@@ -318,7 +318,7 @@ Each `Authorize` call carries one action from the `Action` enum. Values 1–4 ar
 | `ACTION_MANAGE_SECRETS` | 25 | Create, update and delete secrets | Admin, Contributor |
 | `ACTION_MANAGE_APPS` | 26 | Deploy, update and delete apps | Admin, Contributor |
 | `ACTION_MANAGE_TRIGGERS` | 27 | Activate and deactivate existing triggers | Admin, Contributor |
-| `ACTION_EDIT_SETTINGS` | 28 | Create and update settings | Admin, Contributor |
+| `ACTION_EDIT_SETTINGS` | 28 | Create and update settings | Admin |
 | `ACTION_MANAGE_API_KEYS` | 29 | Create and delete API keys | Admin, Contributor |
 | `ACTION_VIEW_APPS` | 30 | Read apps (get, list, watch, logs, replicas) | Admin, Contributor, Viewer |
 | `ACTION_VIEW_TRIGGERS` | 31 | Read triggers (get, list, revision history) | Admin, Contributor, Viewer |
@@ -334,7 +334,34 @@ Each `Authorize` call carries one action from the `Action` enum. Values 1–4 ar
 | `ACTION_MANAGE_BILLING` | 42 | Change how the org pays: save a card, open the billing portal | Admin |
 
 > [!WARNING]
-> The enum grows across releases, and operations on secrets, apps, triggers, workspaces, artifacts, settings, API keys, clusters, permissions and usage each have their own action rather than the `VIEW_FLYTE_*`, `CREATE_FLYTE_EXECUTIONS` and `REGISTER_FLYTE_INVENTORY` actions. Deny actions your server does not recognize, regenerate your stubs when you upgrade, and review this table and the [service account permissions](#service-account-permissions) before each upgrade.
+> The enum grows across releases, and operations on secrets, apps, triggers, workspaces, artifacts, settings, API keys, clusters, permissions and usage each have their own action rather than the `VIEW_FLYTE_*`, `CREATE_FLYTE_EXECUTIONS` and `REGISTER_FLYTE_INVENTORY` actions. Deny actions your server does not recognize, regenerate your stubs when you upgrade, and review this table and the [service account permissions](#service-account-permissions) before each upgrade. To update a server whose roles grant coarse actions, see [Mapping coarse actions to granular actions](#mapping-coarse-actions-to-granular-actions).
+
+### Mapping coarse actions to granular actions
+
+If your server grants roles the coarse actions (`VIEW_FLYTE_*`, `CREATE_FLYTE_EXECUTIONS`, `REGISTER_FLYTE_INVENTORY`, `ADMINISTER_*`, `MANAGE_PERMISSIONS`), it denies the operations that now check a granular action. For example, reading settings checks `ACTION_VIEW_SETTINGS` rather than `ACTION_VIEW_FLYTE_INVENTORY`.
+
+To keep each role's access unchanged, grant every role that holds a coarse action the granular actions in its row:
+
+| Coarse action | Granular actions |
+|---------------|------------------|
+| `CREATE_FLYTE_EXECUTIONS` | `VIEW_SECRETS`, `MANAGE_SECRETS`, `MANAGE_APPS`, `MANAGE_WORKSPACES`, `MANAGE_ARTIFACTS`, `MANAGE_API_KEYS` |
+| `REGISTER_FLYTE_INVENTORY` | `MANAGE_TRIGGERS`, `MANAGE_WORKSPACES`, `MANAGE_ARTIFACTS` |
+| `ADMINISTER_PROJECT` | `EDIT_SETTINGS` |
+| `VIEW_FLYTE_EXECUTIONS` | `VIEW_APPS`, `VIEW_WORKSPACES`, `VIEW_CLUSTERS`, `VIEW_USAGE`, `VIEW_IDENTITIES` |
+| `VIEW_FLYTE_INVENTORY` | `VIEW_TRIGGERS`, `VIEW_WORKSPACES`, `VIEW_ARTIFACTS`, `VIEW_SETTINGS`, `VIEW_CLUSTERS`, `VIEW_USAGE` |
+| `MANAGE_PERMISSIONS` | `VIEW_PERMISSIONS` |
+| `ADMINISTER_ACCOUNT` | `VIEW_BILLING`, `MANAGE_BILLING` |
+
+This matches how the Union built-in roles hold these actions. A role that can only view does not get `MANAGE_API_KEYS`, and writing a project's settings needs `ADMINISTER_PROJECT`, so `EDIT_SETTINGS` follows it.
+
+In Python, with each role's actions as a set of enum values:
+
+```python
+for actions in role_permissions.values():
+    actions |= {granular for coarse, granular in ACTION_SPLITS if coarse in actions}
+```
+
+where `ACTION_SPLITS` is the table above as a list of `(coarse, granular)` pairs.
 
 ### Service account permissions
 
