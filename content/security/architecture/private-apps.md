@@ -10,7 +10,7 @@ variants: -flyte +union
 
 Private apps keeps a cluster's apps off the public internet. The control plane publishes no public hostname for them, and the data plane serves them through an internal load balancer that only your private network can reach. Use it when apps and model endpoints must be reachable only by users and services inside your corporate network.
 
-Private apps applies to [Self-Managed](../../deployment/selfmanaged/_index) data planes. Requires data plane Helm chart `2026.12.4` or later.
+Private apps applies to [Self-Managed](../../deployment/selfmanaged/_index) data planes. Requires data plane Helm chart `2026.12.4` or later, and a control plane that supports private apps. A control plane that doesn't support it ignores the setting and keeps publishing the apps hostnames; the [verification](#verification) steps catch this.
 
 ## How apps are reached
 
@@ -30,7 +30,7 @@ By default, the control plane publishes those hostnames: it creates a public DNS
 [Browser or client on the corporate network]
         │   resolves *.apps.<cluster>.dp.<tenant-host> through your private DNS
         ▼
-[Internal load balancer]              ─ created by the data plane Helm chart,
+[Internal load balancer]              ─ created by the data plane Helm chart (on supported environments),
         │                               reachable only from your private network
         ▼
 [Kourier gateway (Envoy)]             ★ in your cluster: terminates TLS with your
@@ -42,15 +42,16 @@ By default, the control plane publishes those hostnames: it creates a public DNS
 
 ## What stays the same
 
-- **Authentication and authorization.** The Kourier gateway authenticates and authorizes every app request the same way as on the default path: SSO for browsers and API keys for programmatic access. Being on the private network is necessary but not sufficient.
+- **Authentication and authorization.** The Kourier gateway authenticates and authorizes every app request the same way as on the default path: SSO for browsers and API keys for programmatic access.
 - **Deploying apps.** You deploy and manage apps with the same SDK, CLI and UI.
-- **Everything other than app traffic.** Private apps changes how app endpoints are reached and nothing else. Access to run data, logs and uploads at `<cluster>.dp.<tenant-host>` keeps its existing path. To restrict that path to your network as well, see [Sovereign Data Plane](./sovereign-data-plane).
+- **Everything other than app traffic.** Private apps only changes how app endpoints are reached. Access to run data, logs and uploads at `<cluster>.dp.<tenant-host>` keeps its existing path. To restrict that path to your network as well, see [Sovereign Data Plane](./sovereign-data-plane).
 
 ## What you provide
 
 - **A private network path.** Users and services reach the cluster's VPC from the corporate network over a VPN or an interconnect.
 - **A TLS certificate** for `*.apps.<cluster>.dp.<tenant-host>`, stored as a Kubernetes TLS secret in the data plane namespace. Every client that opens an app must trust the issuing CA. The hostname must stay under your tenant host: browser sign-in to an app relies on it.
 - **A private DNS record** for `*.apps.<cluster>.dp.<tenant-host>` that resolves to the internal load balancer's address, served to the corporate network. Workloads in the cluster's VPC that call an app by its hostname need the same record.
+- **Per-cluster app URLs.** The apps on a private cluster must be given URLs under `*.apps.<cluster>.dp.<tenant-host>`. By default, app URLs use the tenant-wide `*.apps.<tenant-host>`, which a private cluster doesn't serve. See [Use per-cluster app URLs](#use-per-cluster-app-urls).
 
 The data plane Helm chart creates the load balancer. You don't provision one yourself.
 
@@ -109,9 +110,29 @@ Don't add a private record for `<cluster>.dp.<tenant-host>` itself. That hostnam
 
 The load balancer gets a different address if its Service is deleted and recreated. If every app on the cluster times out after an upgrade, compare the Service's address with your DNS record.
 
+## Use per-cluster app URLs
+
+Set the `app.app_dns_strategy` setting to `dataplane_specific` so that each app gets the URL of the cluster it runs on, `https://<app>.apps.<cluster>.dp.<tenant-host>`. Put the setting in a file:
+
+```yaml
+app.app_dns_strategy: dataplane_specific
+```
+
+Apply it to the organization:
+
+```bash
+flyte edit settings --from-file app-dns.yaml
+```
+
+To apply it only to the projects and domains whose apps run on the private cluster, add `--project` and `--domain`. Apps under the default `shared` strategy keep the tenant-wide URL.
+
+The setting takes effect when an app is next placed on a cluster. Running apps keep their current URL until you stop and start them, or deploy them again.
+
 ## Move an existing cluster
 
 Setting `tunnelService.apps.enable` to `false` on a cluster that already served apps publicly removes the tunnel routes. It doesn't delete the public DNS records the control plane created earlier. Those names keep resolving on public DNS to an endpoint that answers `404`, and your private DNS overrides them inside the corporate network.
+
+Apps that were running before you changed `app.app_dns_strategy` keep their old URL. Stop and start them, or deploy them again, to give them a per-cluster URL.
 
 If an app answers `404` from inside the corporate network, the client resolved the public record. Check that the client uses your private DNS for `apps.<cluster>.dp.<tenant-host>`.
 
