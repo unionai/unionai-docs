@@ -40,7 +40,9 @@ test_runner = sandbox.SandboxEnvironment(
 | `queue` | The run's queue | The queue sessions go to. See [Queues](../clusters-and-queues/queues). |
 | `labels` | None | Labels on the runs of sessions started outside a task. |
 | `publish_on_exit` | `False` | Publish each session's disk as an artifact when the session ends. `True` names the artifact after the session, and a string names it. See [Save and fork disks](./persist-and-fork#publish-a-disk-as-an-artifact). |
-| `snapshot_interval` | None | How often to write a running session's disk to storage, in seconds or as a `timedelta`. It only shortens the commit at the session's end, so it is useful with `publish_on_exit`. It does not create a `SandboxSnapshot`, and nothing can start from these writes. |
+| `disk_flush_interval` | None | How often to write a running session's disk to storage, in seconds or as a `timedelta`. It only shortens the commit at the session's end, so it is useful with `publish_on_exit`. It does not create a `SandboxSnapshot`, and nothing can start from these writes. |
+| `base_disk` | None | A committed `SandboxVolume` that every new session starts on a copy of, instead of an empty disk. `disk=` or `snapshot=` on the session wins over it. See [Save and fork disks](./persist-and-fork#the-disk-a-session-runs-on). |
+| `mount_cache` | `False` | `True` mounts an empty cache disk at `/cache` that is never saved, and sets cache environment variables for common tools (pip, uv, npm, Hugging Face, and others) to use it. Your own `env_vars` win. microVM only: with `runtime_class="gvisor"` it raises `SandboxUsageError`. A sandbox node without cache support mounts no `/cache`. |
 
 ## Size the VM
 
@@ -50,7 +52,50 @@ Set `resources` with a `flyte.Resources` that has `cpu` and `memory`:
 sandbox.SandboxEnvironment(name="builder", resources=flyte.Resources(cpu=4, memory="8Gi"))
 ```
 
-A session's VM is sized by CPU and memory alone. Setting `gpu`, `disk`, or `shm` raises a `ValueError` when the environment is created. Each VM gets an 8 GiB disk by default, of which about 7.8 GiB is usable. The disk size is set on the node pool, not on the environment, and it can be made larger: ask your Union.ai solutions team.
+A session's VM is sized by CPU and memory alone. Setting `gpu`, `disk`, or `shm` raises a `ValueError` when the environment is created. For disk space, see [Change the disk size](#change-the-disk-size).
+
+## Change the disk size
+
+A build that clones a large repository, or a job that downloads a model, can run out of room on a sandbox's disk. Each VM gets an 8 GiB disk, of which about 7.8 GiB is usable. You can't change that size from your code: neither `SandboxEnvironment` nor `session()` takes a disk size, and `flyte.Resources(disk=...)` raises `SandboxUsageError`. Each VM gets its disk from the sandbox pool it runs in, so a larger disk for every sandbox is a pool setting: ask your Union.ai solutions team.
+
+To give one sandbox more room, mount a [block volume](./volumes) of the size you want, read-write, and work in it. `BlockVolume.new()` takes the size. The image is sparse, so a generous size costs nothing until something is written to it. A sandbox mounts only a committed volume, so a task formats it first:
+
+```python
+import flyte
+from flyteplugins.union import sandbox
+from flyteplugins.union.io import BlockVolume, ROBlockVolume, allow_volumes
+
+builder = sandbox.SandboxEnvironment(name="builder", resources=flyte.Resources(cpu=4, memory="8Gi"))
+env = flyte.TaskEnvironment(
+    name="build-space",
+    image=flyte.Image.from_debian_base().with_pip_packages("flyteplugins-union>=0.27.0"),
+    pod_template=allow_volumes(),  # the task mounts the volume once, to format it
+)
+
+
+@env.task
+async def make_space(size: str = "64G") -> ROBlockVolume:
+    vol = BlockVolume.new(name="build-space", size=size)
+    await vol.mount()  # the first mount creates and formats the image
+    return await vol.finalize(message=f"empty, {size}")
+
+
+@env.task
+async def build(space: ROBlockVolume) -> str:
+    async with builder.session("build", mounts={"/data": sandbox.Mount(space, mode="rw")}) as sb:
+        return (await sb.run("df -h /data")).stdout
+
+
+@env.task
+async def main() -> str:
+    return await build(await make_space())
+```
+
+- **Work under the mount path.** Commands run in `/work` on the sandbox's own disk by default. Pass `cwd="/data"` to `sb.run()`, or point your tools' download and cache directories at `/data`.
+- **The size is the volume's.** Sizes use binary units, such as `"512M"`, `"64G"`, or `"1T"`.
+- **What a session writes there is dropped** when it ends, unless you call `await sb.mounts["/data"].commit()`. That returns a new version of the volume, which a later task or sandbox can mount.
+- **A sandbox can't grow a mounted volume.** To make a volume larger, grow it in a task: fork it, mount the fork, call `await fork.grow("128G")`, and finalize it. Growing never shrinks a volume. See [Block volumes](../tasks/task-programming/volumes/block-volumes).
+- **For caches, use `mount_cache=True` instead.** It mounts a separate cache disk at `/cache` (microVM only) and points pip, uv, npm, Hugging Face, and other tools at it, which keeps their downloads off the main disk.
 
 ## Set environment variables and secrets
 
@@ -112,4 +157,4 @@ Inside a task, a session is an action of the task's run and uses the run's label
 
 A session runs the platform's base image: Debian 13 with Python, running as root, with `apt-get` and `pip`. It does not include `curl`, `git`, or `sudo` until you install them. To use your own tools, install them at runtime and commit the disk, then start later sessions on that disk. See [Save and fork disks](./persist-and-fork).
 
-Custom images (`image=`) are not supported. See [Limits and errors](./limits) for the full description of the machine.
+Custom images are not supported: `SandboxEnvironment` takes no `image=`. See [Limits and errors](./limits) for the full description of the machine.

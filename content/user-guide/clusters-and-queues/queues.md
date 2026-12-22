@@ -377,9 +377,9 @@ Click a queue to open its detail view, which has four tabs: **Overview**,
 connected to and their CPU, GPU, and memory capacity, and live counts against the
 queue's limits:
 
-- **Total depth**: every admitted action the queue is still processing, whether
+- **Queue depth (actions)**: every admitted action the queue is still processing, whether
   waiting, in flight, or finishing up. This is what counts against `depth`.
-- **Waiting**: the subset of actions not yet dispatched to a worker.
+- **Actions waiting**: the subset of actions not yet dispatched to a worker.
 - **Runs in flight** and **Actions in flight**, against `run_concurrency` and
   `action_concurrency`.
 
