@@ -70,19 +70,19 @@ The load balancer gets a different address if its Service is deleted and recreat
 
 ## Use per-cluster app URLs
 
-Set the `app.app_dns_strategy` setting to `dataplane_specific` so that each app gets the URL of the cluster it runs on, `https://<app>.apps.<cluster>.dp.<tenant-host>`. Put the setting in a file:
+Set the organization's `app.app_dns_strategy` setting to `dataplane_specific` so that each app gets the URL of the cluster it runs on, `https://<app>.apps.<cluster>.dp.<tenant-host>`. Put the setting in a file:
 
 ```yaml
 app.app_dns_strategy: dataplane_specific
 ```
 
-Apply it to the organization:
+Apply it:
 
 ```bash
 flyte edit settings --from-file app-dns.yaml
 ```
 
-To apply it only to the projects and domains whose apps run on the private cluster, add `--project` and `--domain`. Apps under the default `shared` strategy keep the tenant-wide URL.
+This applies to apps on every cluster in the organization. Apps on clusters that still serve apps publicly also move to their cluster's URL, which those clusters publish, so they keep working; links to their old tenant-wide URL stop reaching them.
 
 The setting takes effect when an app is next placed on a cluster. Running apps keep their current URL until you stop and start them, or deploy them again.
 
