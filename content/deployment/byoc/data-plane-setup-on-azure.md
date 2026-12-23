@@ -25,7 +25,7 @@ In Azure, you need Contributor on the subscription and the right to assign roles
 
    ![The Cloud account step with Azure selected and an Azure subscription ID entered](../../_static/images/deployment/connect-wizard/azure-cloud-account.png)
 
-4. On **Size & region**, enter a **Cluster name** and choose a **Region**. The console offers `centralus` (Iowa) and `eastus2` (Virginia).
+4. On **Size & region**, enter a **Cluster name** and choose a **Region**. The console offers `eastus` (Virginia), `eastus2` (Virginia), `centralus` (Iowa), `southcentralus` (Texas), `westus` (California), `westus2` (Washington), `westus3` (Arizona), `canadacentral` (Toronto), `northeurope` (Ireland), `uksouth` (London), `germanywestcentral` (Frankfurt), `japaneast` (Tokyo), `koreacentral` (Seoul), `southeastasia` (Singapore), `centralindia` (Pune), and `australiaeast` (New South Wales). If your console lists only `centralus` (Iowa) and `eastus2` (Virginia), it doesn't have this list yet.
 5. Answer **What will you mostly run?** and **How much will you run?**. The wizard recommends a size from your answers. Select any size to override it. See [Cluster sizes](#cluster-sizes). Select **Continue**.
 
    ![The Size & region step: cluster name prod, region centralus (Iowa), the two sizing questions, and the Basic, Standard and Advanced size cards with Standard recommended](../../_static/images/deployment/connect-wizard/azure-size-and-region.png)
