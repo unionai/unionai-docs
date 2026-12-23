@@ -63,7 +63,7 @@ leaseworker:
             - displayName: "Cloudwatch Logs"
               scheme: TaskExecution
               templateUris:
-                - 'https://{{ ternary .Values.storage.region "us-east-2" (eq .Values.storage.provider "s3") }}.console.aws.amazon.com/cloudwatch/home?region={{ ternary .Values.storage.region "us-east-2" (eq .Values.storage.provider "s3") }}#logsV2:log-groups/log-group/$252Funion$252Fcluster-{{.Values.clusterName}}$252Ftask/log-events/kube.namespace-{{`{{.namespace}}`}}.pod-{{`{{.podName}}`}}.cont-job-runner'
+                - 'https://{{ tpl .Values.storage.region . }}.console.aws.amazon.com/cloudwatch/home?region={{ tpl .Values.storage.region . }}#logsV2:log-groups/log-group/$252Funion$252Fcluster-{{.Values.clusterName}}$252Ftask/log-events/kube.namespace-{{`{{.namespace}}`}}.pod-{{`{{.podName}}`}}.cont-job-runner'
             - displayName: Dask Dashboard
               linkType: dashboard
               scheme: TaskExecution
@@ -181,7 +181,7 @@ leaseworker:
             - displayName: "Cloudwatch Logs (Ray All)"
               scheme: TaskExecution
               templateUris:
-                - 'https://{{ternary .Values.storage.region "us-east-2" (eq .Values.storage.provider "s3")}}.console.aws.amazon.com/cloudwatch/home?region={{ternary .Values.storage.region "us-east-2" (eq .Values.storage.provider "s3")}}#logsV2:log-groups/log-group/$252Funion$252Fcluster-{{.Values.clusterName}}$252Ftask$3FlogStreamNameFilter$3Dkube.namespace-{{`{{.namespace}}`}}.pod-{{`{{.executionName}}`}}-{{`{{.nodeID}}`}}-{{`{{.taskRetryAttempt}}`}}'
+                - 'https://{{ tpl .Values.storage.region . }}.console.aws.amazon.com/cloudwatch/home?region={{ tpl .Values.storage.region . }}#logsV2:log-groups/log-group/$252Funion$252Fcluster-{{.Values.clusterName}}$252Ftask$3FlogStreamNameFilter$3Dkube.namespace-{{`{{.namespace}}`}}.pod-{{`{{.executionName}}`}}-{{`{{.nodeID}}`}}-{{`{{.taskRetryAttempt}}`}}'
             - displayName: Ray Head logs
               scheme: TaskExecution
               templateUris:
