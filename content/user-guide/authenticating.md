@@ -413,7 +413,7 @@ Rotating gives an API key a new client secret. The client ID, name and policies 
 {{< tab "UI" >}}
 {{< markdown >}}
 
-1. Go to **Settings > User Management > OAuth Apps** and open the key.
+1. Go to **Settings → User Management → OAuth Apps** and open the key.
 2. Under **Danger zone**, click **Rotate Client Secret**.
 
    ![The Danger zone section of an OAuth app, with Rotate Client Secret above Delete OAuth App](../_static/images/user-guide/authenticating/rotate-client-secret-danger-zone.png)
@@ -447,7 +447,7 @@ After rotating, replace the old value everywhere the key is used, such as CI sec
 
 If the old secret was used in the last 10 minutes, it keeps working for up to 10 minutes after the rotation. Rotation doesn't cut off a leaked secret instantly.
 
-Older keys can't be rotated. For those, **Rotate Client Secret** is disabled and the CLI returns an error. Create a new key and delete the old one instead.
+Some older keys can't be rotated. For one of those, create a new key and delete the old one instead.
 
 #### Using API keys with Union apps
 
