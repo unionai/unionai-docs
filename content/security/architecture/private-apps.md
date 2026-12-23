@@ -10,7 +10,7 @@ variants: -flyte +union
 
 Private apps keeps a cluster's apps off the public internet. The control plane publishes no public hostname for them, and the data plane serves them through an internal load balancer that only your private network can reach. Use it when apps and model endpoints must be reachable only by users and services inside your corporate network.
 
-Private apps applies to [Self-Managed](../../deployment/selfmanaged/_index) data planes. Requires data plane Helm chart `2026.12.4` or later, and a control plane that supports private apps. A control plane that doesn't support it ignores the setting and keeps publishing the apps hostnames; the [verification](#verification) steps catch this.
+Private apps applies to [Self-Managed](../../deployment/selfmanaged/_index) data planes. Requires data plane Helm chart `2026.12.4` or later.
 
 ## How apps are reached
 
