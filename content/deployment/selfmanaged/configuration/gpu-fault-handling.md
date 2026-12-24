@@ -12,19 +12,22 @@ The data plane can detect NVIDIA GPU faults and keep new work off a node whose G
 
 | Feature | Chart value | What it does |
 |---|---|---|
-| **GPU fault watcher** | `gpuFaultWatcher.enabled` | Reads GPU faults (Xid and SXid codes) from each GPU node's kernel log. Records a Warning event on the pods that held the GPU, so the fault shows on the run. For a fault that the GPU doesn't recover from, sets the node condition `GPUXidCritical`. It never takes a node out of scheduling. |
+| **GPU fault watcher** | `unionNodeAgent.components.gpuFaultWatcher.enabled` | Runs in the Union node agent DaemonSet on GPU nodes. Reads GPU faults (Xid and SXid codes) from each GPU node's kernel log. Records a Warning event on the pods that held the GPU, so the fault shows on the run. For a fault that the GPU doesn't recover from, sets the node condition `GPUXidCritical`. It never takes a node out of scheduling. |
 | **GPU quarantine** | `config.gpuQuarantine.enabled` | When `GPUXidCritical` becomes true, taints the node with `union.ai/gpu-quarantine:NoSchedule` and cordons it, so new work and retries go to other nodes. |
 
 With the watcher on, a task that fails because of a GPU fault raises a typed error that names the fault. See [Handling GPU hardware faults](../../../user-guide/tasks/task-programming/error-handling#handling-gpu-hardware-faults-xid-errors).
 
 ## Requirements
 
-- A `dataplane` chart later than 2026.12.3.
-- The Union.ai image at 2026.12.3 or later for quarantine, and 2026.11.3 or later for the watcher's alerts and per-GPU metrics.
-- [Multi-namespace mode](../kubernetes-rbac#multi-namespace-mode) (`singleNamespace: false`), with `config.operator.disableClusterPermissions` off. The default is single-namespace mode, and the chart doesn't render with either feature on in that mode.
+- A `dataplane` chart at 2026.12.5 or later.
+- The Union.ai image at 2026.11.3 or later for the watcher, and 2026.12.3 or later for quarantine. The chart doesn't render with an older release tag.
+- `config.operator.disableClusterPermissions` off, for both features.
+- For quarantine, [multi-namespace mode](../kubernetes-rbac#multi-namespace-mode) (`singleNamespace: false`). The default is single-namespace mode, and the chart doesn't render with quarantine on in that mode.
 - For quarantine, [a service account for each component](../kubernetes-rbac#service-accounts) (`commonServiceAccount.enabled: false`). Quarantine can change any node, so the operator must not share its account.
 
-> [!WARNING] Change the mode before you turn on these features
+The watcher also runs in single-namespace mode. There it needs a cluster that serves ValidatingAdmissionPolicy (Kubernetes 1.30 or later), with `unionNodeAgent.restrictNodeWrites` left at its default, `true`. In that mode it records Warning events only on pods in the release namespace, and no events on nodes. The chart sets `GPU_FAULT_WATCHER_NODE_EVENTS=false`, so a Union.ai image that reads this variable logs a fault that no pod held, in place of a node event. An older image ignores it: the API server refuses each node event and the watcher logs the refusal. A critical fault still sets `GPUXidCritical`.
+
+> [!WARNING] Change the mode before you turn on quarantine
 > Multi-namespace mode needs a role binding in each work namespace, and separate service accounts each need a cloud identity. Without them, tasks fail with `Forbidden` or lose access to storage. Follow [Kubernetes access controls](../kubernetes-rbac) first, and check that tasks run.
 
 ## Turn on fault handling
@@ -35,8 +38,11 @@ With the watcher on, a task that fails because of a GPU fault raises a typed err
    singleNamespace: false
    commonServiceAccount:
      enabled: false
-   gpuFaultWatcher:
+   unionNodeAgent:
      enabled: true
+     components:
+       gpuFaultWatcher:
+         enabled: true
    config:
      gpuQuarantine:
        enabled: true
@@ -45,10 +51,10 @@ With the watcher on, a task that fails because of a GPU fault raises a typed err
 
    `dryRun: true` is the default. In dry run, quarantine reports what it would do and changes no nodes.
 
-2. [Upgrade the data plane](../upgrade), and check that each GPU node has a ready watcher:
+2. [Upgrade the data plane](../upgrade), and check that each GPU node has a ready node agent pod:
 
    ```bash
-   kubectl get pods -n <namespace> -o wide -l app.kubernetes.io/name=gpufaultwatcher
+   kubectl get pods -n <namespace> -o wide -l app.kubernetes.io/name=union-node-agent
    ```
 
 3. After a fault, read what quarantine would have done:
@@ -61,7 +67,7 @@ With the watcher on, a task that fails because of a GPU fault raises a typed err
 
 5. Set `dryRun: false` and upgrade again. Nodes that already have a true `GPUXidCritical` condition are quarantined right away.
 
-To use detection without quarantine, set only `singleNamespace: false` and `gpuFaultWatcher.enabled: true`. New work can then still land on a faulted node.
+To use detection without quarantine, set only `unionNodeAgent.enabled: true` and `unionNodeAgent.components.gpuFaultWatcher.enabled: true`. New work can then still land on a faulted node.
 
 ## What happens to a quarantined node
 
@@ -95,16 +101,16 @@ Release a node only with the annotation. If you clear `GPUXidCritical` another w
 
 ## Alerts
 
-Set `monitoring.alerting.enabled: true` to add these alerts. They are in a `PrometheusRule`, so they need the Prometheus Operator, such as the one in the [cluster health monitoring stack](./monitoring#cluster-health-monitoring). All of them have severity `warning`.
+Set `monitoring.alerting.enabled: true` to add these alerts for the features that are on. They read the watcher's metrics through the PodMonitor `union-gpufaultwatcher`, which the chart adds with `monitoring.serviceMonitors.enabled` (on by default). The alerts are in a `PrometheusRule`, so they need the Prometheus Operator, such as the one in the [cluster health monitoring stack](./monitoring#cluster-health-monitoring). All of them have severity `warning`.
 
 | Alert | Fires when | What to do |
 |---|---|---|
-| `UnionDPGPUFaultDetected` | A critical fault was recorded on a node in the last 10 minutes. | Check the GPU, then release or replace the node. |
+| `UnionDPGPUFaultDetected` | A critical fault was recorded on a node in the last 10 minutes, or the watcher reported one late after a restart or a scrape gap. | Check that the node's `GPUXidCritical` condition is true. Then check the GPU, and release or replace the node. |
 | `UnionDPGPUFaultUnresolved` | `GPUXidCritical` has been true on a node for 1 hour. | Release or replace the node. If it has no quarantine taint, new work can still land on it. |
 | `UnionDPGPUQuarantineHeld` | For 1 hour, a node has been quarantined although its condition was cleared without the release annotation. | Check the GPU, then release or replace the node. |
-| `UnionDPGPUFaultWatcherUnavailable` | For 30 minutes, a GPU node at least 10 minutes old has had no ready watcher. | Find the pod with the command in [Turn on fault handling](#turn-on-fault-handling). Look for an eviction, a node at its pod limit, or a crash loop. |
+| `UnionDPGPUFaultWatcherUnavailable` | For 30 minutes, a node at least 10 minutes old has had no ready node agent pod, or the agent DaemonSet has lacked a pod. With the watcher as the agent's only component, the agent runs on GPU nodes only. | Find the pod with the command in [Turn on fault handling](#turn-on-fault-handling). Look for an eviction, a node at its pod limit, or a crash loop. |
 
-The chart also adds a Grafana dashboard, **Union Dataplane: GPU Fault Handling**, with quarantined nodes, critical faults by node and GPU, and watcher availability.
+The chart also adds a Grafana dashboard, **Union Dataplane: GPU Fault Handling** followed by the release namespace and name, with quarantined and held nodes, critical faults by node and GPU, and watcher availability.
 
 ## Signals for your own automation
 
