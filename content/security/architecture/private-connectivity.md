@@ -2,7 +2,7 @@
 title: Private connectivity (Union-Managed)
 description: How Union.ai reaches a Union-Managed customer cluster, and the optional private endpoint over AWS PrivateLink or GCP Private Service Connect.
 icon: reception-4
-weight: 6
+weight: 7
 variants: -flyte +union
 ---
 

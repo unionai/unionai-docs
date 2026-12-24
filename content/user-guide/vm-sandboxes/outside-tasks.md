@@ -124,7 +124,7 @@ app_env = FastAPIAppEnvironment(
     name="sandbox-api",
     app=app,
     image=flyte.Image.from_debian_base().with_pip_packages(
-        "flyteplugins-union>=0.26.3", "fastapi", "uvicorn"
+        "flyteplugins-union>=0.27.0", "fastapi", "uvicorn"
     ),
 )
 ```

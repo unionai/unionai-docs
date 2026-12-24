@@ -2,7 +2,7 @@
 title: SSHDebug
 description: "Resolved SSH-into-task connect info for a running debug action."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---

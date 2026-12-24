@@ -1,8 +1,8 @@
 ---
 title: Tty
-description: "A terminal for a command to run on (``sb.start(command, tty=Tty(30, 120))``)."
+description: "Terminal configuration for `Sandbox.start` (``tty=Tty(rows, cols)``)."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,12 +11,12 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-A terminal for a command to run on (``sb.start(command, tty=Tty(30, 120))``).
+Terminal configuration for `Sandbox.start` (``tty=Tty(rows, cols)``).
 
-The command then sees a terminal on its stdin, stdout and stderr, as it
-would in a terminal window: a shell prints a prompt and does job control,
-programs use colour and redraw the screen, and Ctrl-C
-(``p.stdin.write(b"\x03")``) interrupts what is running. What it prints is one stream, ``p.stdout``.
+Attaches a pseudo-terminal to stdin, stdout, and stderr so shells show
+prompts and job control, interactive tools use color and cursor controls,
+and ``p.stdin.write(b"\x03")`` sends Ctrl-C. Output is merged into
+``p.stdout``.
 
 
 ## Parameters

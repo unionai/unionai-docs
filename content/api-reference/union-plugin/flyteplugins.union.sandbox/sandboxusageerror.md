@@ -1,8 +1,8 @@
 ---
 title: SandboxUsageError
-description: "A sandbox session was used in a way that can't work: started outside a task, with a flyte that has no sessions, or used after its ``async with`` block ended."
+description: "Invalid argument or disallowed operation on a sandbox (for example, bad options or calling a closed sandbox)."
 icon: exclamation-triangle
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,9 +11,9 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-A sandbox session was used in a way that can't work: started outside a
-task, with a flyte that has no sessions, or used after its ``async with``
-block ended. A ``flyte.errors`` *user* error.
+Invalid argument or disallowed operation on a sandbox (for example, bad options or calling a closed sandbox).
+
+Also a ``ValueError``.
 
 
 ## Parameters
