@@ -12,7 +12,7 @@ The data plane can detect NVIDIA GPU faults and keep new work off a node whose G
 
 | Feature | Chart value | What it does |
 |---|---|---|
-| **GPU fault watcher** | `unionNodeAgent.components.gpuFaultWatcher.enabled` | Runs in the Union node agent DaemonSet on GPU nodes. Reads GPU faults (Xid and SXid codes) from each GPU node's kernel log. Records a Warning event on the pods that held the GPU, so the fault shows on the run. For a fault that the GPU doesn't recover from, sets the node condition `GPUXidCritical`. It never takes a node out of scheduling. |
+| **GPU fault watcher** | `unionNodeAgent.components.gpuFaultWatcher.enabled` | Runs in the Union node agent DaemonSet, on GPU nodes when it is the agent's only component. Reads GPU faults (Xid and SXid codes) from each GPU node's kernel log. Records a Warning event on the pods that held the GPU, so the fault shows on the run. For a fault that the GPU doesn't recover from, sets the node condition `GPUXidCritical`. It never takes a node out of scheduling. |
 | **GPU quarantine** | `config.gpuQuarantine.enabled` | When `GPUXidCritical` becomes true, taints the node with `union.ai/gpu-quarantine:NoSchedule` and cordons it, so new work and retries go to other nodes. |
 
 With the watcher on, a task that fails because of a GPU fault raises a typed error that names the fault. See [Handling GPU hardware faults](../../../user-guide/tasks/task-programming/error-handling#handling-gpu-hardware-faults-xid-errors).
@@ -23,7 +23,8 @@ With the watcher on, a task that fails because of a GPU fault raises a typed err
 - The Union.ai image at 2026.11.3 or later for the watcher, and 2026.12.3 or later for quarantine. The chart doesn't render with an older release tag.
 - `config.operator.disableClusterPermissions` off, for both features.
 - For quarantine, [multi-namespace mode](../kubernetes-rbac#multi-namespace-mode) (`singleNamespace: false`). The default is single-namespace mode, and the chart doesn't render with quarantine on in that mode.
-- For quarantine, [a service account for each component](../kubernetes-rbac#service-accounts) (`commonServiceAccount.enabled: false`). Quarantine can change any node, so the operator must not share its account.
+- For quarantine, [a service account for each component](../kubernetes-rbac#service-accounts) (`commonServiceAccount.enabled: false`). Quarantine can change any node, so the operator must not share its account, and no other workload may use the operator's account by name.
+- Turn on the watcher and quarantine in one release per cluster only. If you turn on both, turn them on in the same release.
 
 The watcher also runs in single-namespace mode. There it needs a cluster that serves ValidatingAdmissionPolicy (Kubernetes 1.30 or later), with `unionNodeAgent.restrictNodeWrites` left at its default, `true`. In that mode it records Warning events only on pods in the release namespace, and no events on nodes. The chart sets `GPU_FAULT_WATCHER_NODE_EVENTS=false`, so a Union.ai image that reads this variable logs a fault that no pod held, in place of a node event. An older image ignores it: the API server refuses each node event and the watcher logs the refusal. A critical fault still sets `GPUXidCritical`.
 
@@ -108,7 +109,7 @@ Set `monitoring.alerting.enabled: true` to add these alerts for the features tha
 | `UnionDPGPUFaultDetected` | A critical fault was recorded on a node in the last 10 minutes, or the watcher reported one late after a restart or a scrape gap. | Check that the node's `GPUXidCritical` condition is true. Then check the GPU, and release or replace the node. |
 | `UnionDPGPUFaultUnresolved` | `GPUXidCritical` has been true on a node for 1 hour. | Release or replace the node. If it has no quarantine taint, new work can still land on it. |
 | `UnionDPGPUQuarantineHeld` | For 1 hour, a node has been quarantined although its condition was cleared without the release annotation. | Check the GPU, then release or replace the node. |
-| `UnionDPGPUFaultWatcherUnavailable` | For 30 minutes, a node at least 10 minutes old has had no ready node agent pod, or the agent DaemonSet has lacked a pod. With the watcher as the agent's only component, the agent runs on GPU nodes only. | Find the pod with the command in [Turn on fault handling](#turn-on-fault-handling). Look for an eviction, a node at its pod limit, or a crash loop. |
+| `UnionDPGPUFaultWatcherUnavailable` | For 30 minutes, a node at least 10 minutes old has had no ready node agent pod, an agent pod has waited more than 10 minutes without a node, the agent DaemonSet has lacked a pod, or no agent DaemonSet is reported. With the watcher as the agent's only component, the agent runs on GPU nodes only. | Find the pod with the command in [Turn on fault handling](#turn-on-fault-handling). Look for an eviction, a node at its pod limit, or a crash loop. Next to another component, the agent requests `unionNodeAgent.resources`, so look first for a crash loop or a component that is not ready. |
 
 The chart also adds a Grafana dashboard, **Union Dataplane: GPU Fault Handling** followed by the release namespace and name, with quarantined and held nodes, critical faults by node and GPU, and watcher availability.
 
@@ -118,7 +119,7 @@ The chart also adds a Grafana dashboard, **Union Dataplane: GPU Fault Handling**
 |---|---|---|
 | `GPUXidCritical` condition | Node status | True after a critical fault. The reason is the fault, such as `Xid79`. Only a release or a replacement clears it. |
 | `union.ai/gpu-quarantine` taint | Node | The node is quarantined. The value is the fault. |
-| `union.ai/gpu-fault-history` annotation | Node | The node's last 10 faults as JSON, newest first. Written when `config.gpuQuarantine` is enabled, including in dry run. It's lost when the node is deleted. |
+| `union.ai/gpu-fault-history` annotation | Node | The node's last 10 faults as JSON, newest first. Written when `config.gpuQuarantine` is enabled with `config.gpuQuarantine.faultHistory.enabled` (default `true`), including in dry run. It's lost when the node is deleted. |
 | `[gpu-health]` Warning events | Pods that held the GPU | The GPU and the fault code. |
 | `GPUQuarantine*` events | Nodes | What quarantine did or would do, such as `GPUQuarantined`, `GPUQuarantineDryRun`, `GPUQuarantineCapReached`, and `GPUQuarantineReleased`. |
 
