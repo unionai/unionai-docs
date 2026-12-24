@@ -69,8 +69,10 @@ On a data plane connected from the Union.ai UI, use the
   the exporter runs on every node that it tolerates, also on nodes without GPUs.
 - **Add tolerations for your taints.** If your GPU nodes have taints, set `dcgm-exporter.tolerations` to match them.
 - **The GPUs tab needs node reads.** From chart 2026.12.5, the operator proxy can list and watch nodes across the
-  cluster, and in single-namespace mode also pods, whether the exporter is on or off. To leave this out, set
-  `proxy.gpuNodes.enabled: false`. The **GPUs** tab then has no node data.
+  cluster, and in single-namespace mode also pods, whether the exporter is on or off. On the shared `union-system`
+  service account, a read that the chart adds reaches every workload on that account, Fluent Bit included. To leave
+  this out, set `proxy.gpuNodes.enabled: false`. The **GPUs** tab then has no node data, unless another role gives
+  the proxy's account these reads.
 - **The chart adds a ResourceQuota.** With the exporter on, the chart creates `union-dcgm-exporter-critical`, which GKE
   needs. If the namespace already has one, or you can't create ResourceQuotas, set
   `dcgm-exporter.priorityClassQuota.create: false`.
