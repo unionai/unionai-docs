@@ -64,7 +64,7 @@ Create a wildcard record for `*.apps.<cluster>.dp.<tenant-host>` in your private
 
 Scope the private zone to `apps.<cluster>.dp.<tenant-host>`. The rest of your tenant host, including the UI and the control plane API, stays on public DNS.
 
-Don't add a private record for `<cluster>.dp.<tenant-host>` itself. That hostname stays on its existing path, and the internal load balancer doesn't serve it. The operator checks it from inside the cluster, so a private record that points it at the load balancer makes that check fail, and the control plane stops sending work to the cluster.
+Don't add a private record for `<cluster>.dp.<tenant-host>` itself. That hostname stays on its existing path, and the internal load balancer doesn't serve it. The operator checks it from inside the cluster, so a private record that points it at the load balancer makes that check fail, and the control plane stops sending work to the cluster. The exception is a [Sovereign Data Plane](../../../security/architecture/sovereign-data-plane#setup), where the hostname gets a private record that points at a separate load balancer.
 
 The load balancer gets a different address if its Service is deleted and recreated. If every app on the cluster times out after an upgrade, compare the Service's address with your DNS record.
 

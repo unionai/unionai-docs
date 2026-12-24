@@ -232,7 +232,7 @@ Complete this step with Union Solutions Engineering, after the private path pass
 
 ### Apps
 
-[Apps](../../user-guide/apps/_index) are served at separate hostnames, `*.apps.<cluster>.dp.<tenant-host>` and `*.apps.<tenant-host>`, and the load balancer above doesn't serve them. To keep apps off the public internet too, serve them through an internal load balancer of their own.
+[Apps](../../user-guide/apps/_index) are served at separate hostnames, `*.apps.<cluster>.dp.<tenant-host>` and `*.apps.<tenant-host>`, and the load balancer above doesn't serve them. To keep apps off the public internet too, serve them through an internal load balancer of their own. See [Private apps](./private-apps) for how that works, and [Configure private apps](../../deployment/selfmanaged/configuration/private-apps) for the setup.
 
 ## Trade-offs
 
