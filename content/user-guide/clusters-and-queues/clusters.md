@@ -646,8 +646,6 @@ Before you turn it on:
 - **On AWS, check the node labels.** Without Karpenter or EKS Auto Mode, each GPU
   node needs the label `nvidia.com/gpu.present=true`, which NVIDIA GPU Feature
   Discovery sets. The exporter doesn't run on GPU nodes without it.
-- **Review the access it adds.** While the exporter is on, Union.ai can list and
-  watch nodes and pods in all namespaces of the cluster.
 
 ## Troubleshoot a cluster
 

@@ -83,7 +83,7 @@ On a [shared GPU](../task-configuration/resources#shared-gpus-time-slicing), the
 
 If every GPU chart says **Not reported by this GPU / cluster**, check that the cluster runs the NVIDIA DCGM exporter, which collects GPU metrics. On a Self-Managed data plane it is off by default. See [Monitoring](../../../deployment/selfmanaged/configuration/monitoring).
 
-On a data plane with a `dataplane` chart earlier than <X.Y.Z>, **Clocks**, **Throttling**, **Memory Errors**, and **PCIe Throughput** say **Not reported by this GPU / cluster**, and **Temperature** has no memory temperature. Upgrade the chart.
+On a data plane with a `dataplane` chart earlier than 2026.12.5, **Clocks**, **Throttling**, **Memory Errors**, and **PCIe Throughput** say **Not reported by this GPU / cluster**, and **Temperature** has no memory temperature. Upgrade the chart.
 
 ## Related pages
 
