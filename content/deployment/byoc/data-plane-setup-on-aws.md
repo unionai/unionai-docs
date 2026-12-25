@@ -28,7 +28,7 @@ To create a cluster you need permission to manage clusters in your Union.ai orga
 
    ![The Size & region step: cluster name prod, region us-east-2 (Ohio), the two sizing questions, and the Basic, Standard and Advanced size cards with Standard recommended](../../_static/images/deployment/connect-wizard/aws-size-and-region.png)
 
-6. On **Review & launch**, check the summary and use **Edit** to change a section. Select the checkbox that agrees to usage-based billing, then select **Create cluster**. The console opens the cluster's page. Nothing is created in your AWS account yet.
+6. On **Review & launch**, check the summary and use **Edit** to change a section. Select the checkbox that agrees to usage-based billing under Union.ai's Terms of Service (linked below the checkbox), then select **Create cluster**. The console opens the cluster's page. Nothing is created in your AWS account yet.
 7. On the cluster's page, select **Approve in AWS**. CloudFormation opens with the stack filled in. Check that you're signed in to the AWS account you entered, acknowledge that the stack creates IAM resources, and create the stack.
 
    ![The cluster's page before the stack exists: Finish setup in AWS, with Approve in AWS on the first step and the build and operator steps locked](../../_static/images/deployment/connect-wizard/aws-approve.png)
