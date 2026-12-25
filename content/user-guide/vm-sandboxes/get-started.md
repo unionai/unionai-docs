@@ -139,7 +139,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Replace `<your-project>` with a project you can create runs in. The same VMs start in your data plane. Your laptop reaches them through the Union.ai data proxy, signed in as you, so each call takes longer than it does from a task. See [Use sandboxes outside a task](./outside-tasks).
+Replace `<your-project>` with a project you can create runs in. The same VMs start in your data plane. Your laptop reaches them through Union.ai, signed in as you, so each call takes longer than it does from a task. See [Use sandboxes outside a task](./outside-tasks).
 
 ## Install packages in the sandbox
 

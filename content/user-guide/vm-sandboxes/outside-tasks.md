@@ -41,10 +41,10 @@ asyncio.run(main())
 
 Initialize `flyte` with a project and a domain before you open a session. Sessions are created there, as runs of their own.
 
-From outside your cluster, every call to a session goes through the Union.ai data proxy, signed in the way you initialized `flyte`. Commands, files, ports, commits, and snapshots all work as they do in a task.
+From outside your cluster, calls to a session go to the data plane that serves it, signed in the way you initialized `flyte`. That data plane must have the sandbox session route turned on. On a BYOC data plane, ask your Union.ai solutions team. Self-managed data planes don't offer the route yet, so calls from outside the cluster to their sessions fail. Commands, files, ports, commits, and snapshots all work as they do in a task.
 
 > [!NOTE] Calls from outside the cluster are slower
-> Each call from outside the cluster makes a round trip through the data proxy, so commands take noticeably longer than the few milliseconds they take from a task or an app. For high-volume workloads, such as many parallel RL rollouts, run the driver as a task or an app in your cluster.
+> Each call from outside the cluster makes a network round trip through Union.ai, so commands take noticeably longer than the few milliseconds they take from a task or an app. For high-volume workloads, such as many parallel RL rollouts, run the driver as a task or an app in your cluster.
 
 For runs with nobody at the keyboard, sign in with an API key. A browser sign-in that expires in the middle of a run waits for you to sign in again.
 
@@ -183,4 +183,4 @@ flyte get run --with-label job=eval-1115
 
 ## Choose how sessions are reached
 
-By default, a caller running in a Kubernetes cluster calls a session's address directly, and any other caller goes through the data proxy. Set `UNION_SANDBOX_ROUTE=proxy` or `UNION_SANDBOX_ROUTE=direct` to force one or the other.
+By default, a caller running in a Kubernetes cluster calls a session's address directly, and any other caller goes to the session's data plane, as described in [From a laptop or a script](#from-a-laptop-or-a-script). Set `UNION_SANDBOX_ROUTE=proxy` or `UNION_SANDBOX_ROUTE=direct` to force one or the other.
