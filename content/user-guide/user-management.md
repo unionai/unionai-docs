@@ -23,10 +23,11 @@ Union ships with three built-in policies:
 | Policy | Actions | Summary |
 |---|---|---|
 | **Admin** | All actions | Full control including user management and billing |
-| **Contributor** | `create_flyte_executions`, `register_flyte_inventory`, `view_flyte_executions`, `view_flyte_inventory`, `edit_execution_related_attributes`, `edit_cluster_related_attributes`, `view_llm_gateway`, `manage_llm_gateway_keys`, `view_secrets`, `manage_secrets`, `view_apps`, `manage_apps`, `view_triggers`, `manage_triggers`, `view_workspaces`, `manage_workspaces`, `view_artifacts`, `manage_artifacts`, `view_settings`, `edit_settings`, `manage_api_keys`, `view_clusters`, `view_usage`, `view_identities` | Register and run workflows |
+| **Contributor** | `create_flyte_executions`, `register_flyte_inventory`, `view_flyte_executions`, `view_flyte_inventory`, `edit_execution_related_attributes`, `edit_cluster_related_attributes`, `view_llm_gateway`, `manage_llm_gateway_keys`, `view_secrets`, `manage_secrets`, `view_apps`, `manage_apps`, `view_triggers`, `manage_triggers`, `view_workspaces`, `manage_workspaces`, `view_artifacts`, `manage_artifacts`, `view_settings`, `manage_api_keys`, `view_clusters`, `view_usage`, `view_identities` | Register and run workflows |
 | **Viewer** | `view_flyte_executions`, `view_flyte_inventory`, `view_llm_gateway`, `view_apps`, `view_triggers`, `view_workspaces`, `view_artifacts`, `view_settings`, `view_clusters`, `view_usage`, `view_identities` | Read-only access |
 
 Built-in policies are managed by Union. Custom roles only hold the actions you give them.
+To check which actions a custom role holds, run `flyte get role <name>`; to add one it lacks, run `flyte update role <name>`.
 
 Users can hold multiple policies: permissions are the union of all assigned policies.
 
@@ -47,7 +48,7 @@ This adds `role`, `policy`, `assignment`, `user`, and `member` subcommands to th
 > [!WARNING]
 > Use `flyteplugins-union` 0.20.2 or later.
 > With `flyte` 2.12.2 or later, earlier versions fail to import and the `flyte` CLI drops their subcommands.
-> Versions before 0.20.1 also don't support the actions listed after the table in [Available actions](#available-actions) (all except `view_identities`), which the built-in policies hold.
+> Versions before 0.20.1 also don't support `view_secrets`, `manage_secrets`, `view_apps`, `manage_apps`, `view_triggers`, `manage_triggers`, `view_workspaces`, `manage_workspaces`, `view_artifacts`, `manage_artifacts`, `view_settings`, `edit_settings`, `manage_api_keys`, `view_clusters`, `view_permissions`, or `view_usage`, which the built-in policies hold.
 > On a role that holds one, `Role.actions` and `flyte update role` fail,
 > and `Role.update` silently removes those actions.
 
@@ -222,9 +223,10 @@ On the **Policies** tab, select a policy to open its page, which lists the polic
 | Action | Description |
 |---|---|
 | `administer_project` | Archive/update projects, manage customizable resources |
-| `manage_permissions` | View and edit roles and policies, and manage users, applications, and policy assignments |
+| `manage_permissions` | Edit roles and policies, and manage users, applications, and policy assignments |
+| `view_permissions` | View roles, policies, applications, and policy assignments |
 | `create_flyte_executions` | Launch runs and upload inputs |
-| `register_flyte_inventory` | Register and deploy workflows, tasks, and launch plans |
+| `register_flyte_inventory` | Register and deploy workflows, tasks, and launch plans. Deploying a task environment with `flyte deploy` requires this action; `create_flyte_executions` alone doesn't allow it |
 | `view_flyte_executions` | View runs and actions |
 | `view_flyte_inventory` | View registered workflows, tasks, and launch plans |
 | `administer_account` | Manage billing and account-wide settings |
@@ -238,12 +240,22 @@ On the **Policies** tab, select a policy to open its page, which lists the polic
 | `view_llm_gateway` | View the inference gateway, its providers, guardrails, and virtual keys (without their values) |
 | `manage_llm_gateway` | Deploy and delete the inference gateway, and manage its upstream providers and guardrails |
 | `manage_llm_gateway_keys` | Issue, revoke, and view inference gateway virtual keys, and view inference gateway usage |
-
-Roles also accept the following actions, but no Union service checks them, so granting one has no effect:
-`view_secrets`, `manage_secrets`, `view_apps`, `manage_apps`, `view_triggers`, `manage_triggers`, `view_workspaces`, `manage_workspaces`, `view_artifacts`, `manage_artifacts`, `view_settings`, `edit_settings`, `manage_api_keys`, `view_clusters`, `view_permissions`, `view_usage`, `view_identities`.
-A role that holds `create_flyte_executions` can list, get, create, update, and delete secrets at the scope it's bound to.
-Viewing triggers requires `view_flyte_inventory`.
-Creating, activating, deactivating, and deleting triggers requires `register_flyte_inventory`.
+| `view_secrets` | View secrets (get, list) |
+| `manage_secrets` | Create, update, and delete secrets |
+| `view_apps` | View apps, replicas, app logs, and app metrics |
+| `manage_apps` | Deploy, update, and delete apps |
+| `view_triggers` | View triggers and their revision history |
+| `manage_triggers` | Activate and deactivate triggers (creating and deleting triggers requires `register_flyte_inventory`) |
+| `view_workspaces` | View workspace definitions and instances |
+| `manage_workspaces` | Create and update workspace definitions; start and stop workspace instances |
+| `view_artifacts` | View artifacts |
+| `manage_artifacts` | Create, declare, tag, and delete artifacts |
+| `view_settings` | View settings |
+| `edit_settings` | Create and update a project's settings (organization and domain settings require `administer_account`) |
+| `manage_api_keys` | Create and delete API keys by calling the API key service directly. `flyte create api-key` and `flyte delete api-key` don't use it: they go through the applications service, which requires `manage_permissions` |
+| `view_clusters` | View clusters, cluster pools, and cluster usage |
+| `view_usage` | View usage, metrics, quotas, and credits |
+| `view_identities` | View users and members |
 
 ## CLI command reference
 
