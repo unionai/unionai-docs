@@ -92,7 +92,7 @@ For untrusted code, mount volumes read-only or not at all. If such code must wri
 `sb.port_url(port)` is how your code reaches a server in the sandbox. What the URL exposes depends on where it was made:
 
 - **From a task or an app**, the URL is the session's address in your cluster and includes the session's token. Anyone who has the URL, and can reach your cluster's network, can call into the sandbox. Keep it in the driver. Do not send it to a browser, log it, or return it from an API.
-- **From outside the cluster**, the URL is a Union.ai data proxy URL with no token in it. Each request needs the caller's own Union.ai credentials.
+- **From outside the cluster**, the URL is a Union.ai URL on the session's data plane, with no token in it. Each request needs the caller's own Union.ai credentials.
 
 To show a sandbox's server to a user, have your app proxy the requests and keep the URL on the server side.
 
@@ -103,7 +103,7 @@ The code that drives a sandbox (calls `sb.run`, reads files, holds credentials) 
 ## Calls and permissions
 
 - Opening a session takes permission to create runs in the project, as running a task does.
-- From outside a cluster, every call to a session goes through the Union.ai data proxy and is authorized as the user or API key that signed in. Port URLs from `sb.port_url()` need the same credentials. Nothing on the path holds the session's own token except the platform.
+- From outside a cluster, every call to a session goes to the session's data plane and is authorized as the user or API key that signed in. Port URLs from `sb.port_url()` need the same credentials. Nothing on the path holds the session's own token except the platform.
 - Inside a cluster, tasks and apps call a session's address directly.
 
 ## Related pages

@@ -93,7 +93,7 @@ flowchart LR
         end
         S[("object store<br/>disks, snapshots")]
     end
-    L["laptop or script"] -. "through the data proxy" .-> V2
+    L["laptop or script"] -. "through Union.ai" .-> V2
     T -- "commands, files" --> V1
     V1 -. "commit, snapshot" .-> S
 ```
@@ -105,7 +105,7 @@ flowchart LR
 
 MicroVMs need nodes that can run hardware virtualization: bare-metal instances, or instance types with nested virtualization enabled. These nodes also need configuration that ordinary task nodes do not have, so you cannot enable microVMs by adding a node pool yourself. Your Union.ai solutions team sets up the microVM node pool in your data plane. gVisor sandboxes need none of this. See [Choose a runtime](./runtimes).
 
-You can open sessions from a task, from an app, or from a laptop or script outside your cluster. Tasks and apps talk to the sandbox directly, which is the fastest path. From outside the cluster, every call goes through the Union.ai data proxy, signed in as you, which adds latency to each command. See [Use sandboxes outside a task](./outside-tasks).
+You can open sessions from a task, from an app, or from a laptop or script outside your cluster. Tasks and apps talk to the sandbox directly, which is the fastest path. From outside the cluster, calls go to the session's data plane, signed in as you, which adds latency to each command. That data plane must have the sandbox session route turned on. See [Use sandboxes outside a task](./outside-tasks).
 
 ## When to use Sandbox VMs
 

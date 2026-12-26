@@ -125,7 +125,7 @@ url = sb.port_url(8000)  # http://.../port/8000
 ws_url = sb.port_url(9222, scheme="ws")  # WebSockets pass through too
 ```
 
-From a task or an app, the URL is the session's own address in your cluster. From outside the cluster, it is a Union.ai data proxy URL, and requests to it need your Union.ai credentials. See [Use sandboxes outside a task](./outside-tasks).
+From a task or an app, the URL is the session's own address in your cluster. From outside the cluster, it is a Union.ai URL on the session's data plane, and requests to it need your Union.ai credentials. See [Use sandboxes outside a task](./outside-tasks).
 
 > [!WARNING] Inside your cluster, a port URL carries the session's token
 > From a task or an app, the URL from `sb.port_url()` includes the session's token. Anyone who has the URL can call into the sandbox. Use it from your own code, and do not send it to a browser, write it to logs, or return it to a user. To expose a sandbox's server to users, proxy requests through your app.
