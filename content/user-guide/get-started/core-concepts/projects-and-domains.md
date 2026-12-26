@@ -152,9 +152,25 @@ project = await flyte.remote.Project.get.aio(name="my-project")
 
 ## Managing projects via the UI
 
+{{< variant flyte >}}
+{{< markdown >}}
 When you log in to your {{< key product_name >}} instance, you land on the **Projects** page, which lists all projects in your organization. By default, the domain is set to `development`. You can change the active domain using the selector in the top left.
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant union >}}
+{{< markdown >}}
+When you log in to your {{< key product_name >}} instance, you land on the **Home** page. Open **Projects** in the left sidebar to see all projects in your organization. By default, the domain is set to `development`. You can change the active domain using the selector at the top of the **Projects** page.
+{{< /markdown >}}
+{{< /variant >}}
 
 A **Recently viewed** list on the left sidebar provides quick access to your most commonly used projects.
+
+{{< variant union >}}
+{{< markdown >}}
+The left sidebar stays in place as you move around the UI. It shows organization pages, the open project's pages, or the **Settings** pages, which the gear icon at the bottom of the sidebar opens.
+To search, use the search control at the top of the sidebar or press ⌘K (macOS) or Ctrl+K. Search finds projects and pages. When a project is open, it also finds that project's runs, tasks, and apps in the selected domain.
+{{< /markdown >}}
+{{< /variant >}}
 
 From the project list you can:
 
