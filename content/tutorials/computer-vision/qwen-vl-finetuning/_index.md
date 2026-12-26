@@ -17,7 +17,7 @@ This tutorial makes that pattern concrete. We take a partially-occluded image cl
 The machine learning is interesting, but the real focus here is on shipping a production-grade training pipeline:
 
 - **Multi-node distributed training** across 2 nodes × 4 GPUs using PyTorch Elastic and DeepSpeed Stage 2
-- **Automatic fault tolerance**: checkpoints upload to object storage after every validation epoch; if training fails, the pipeline returns the last known-good checkpoint instead of crashing
+- **Automatic fault tolerance**: checkpoints upload to object storage after every validation epoch; if training fails with a user error, the pipeline returns the last known-good checkpoint instead of crashing
 - **Live observability**: a streaming HTML dashboard in the Flyte UI updates in real-time as training runs, no separate monitoring infrastructure required
 - **Cached data preparation**: dataset processing runs once and is reused across all reruns
 - **Clean task isolation**: each stage runs with exactly the resources it needs, nothing more
@@ -138,15 +138,15 @@ The trainer brings everything together:
 
 ### Fault tolerance and recovery
 
-Multi-node GPU jobs fail. Hardware hiccups, spot instance preemptions, NCCL timeouts, memory spikes, etc. and the question is when, not if. This pipeline handles it with a two-part system.
+Multi-node GPU jobs fail: hardware faults, spot instance preemptions, NCCL timeouts, and memory spikes. When a recovery base URI is configured (`checkpoint_base_uri` or `FLYTE_RECOVERY_BASE_URI`), this pipeline recovers from failures that reach the driver as user errors, using a two-part system.
 
 After every validation epoch, the `RecoveryArtifactCallback` calls `trainer.save_checkpoint()` to write a DeepSpeed checkpoint directory, then uploads all shard files to the recovery URI. Each node's local rank 0 uploads its own shards; global rank 0 uploads the metadata files (`metrics.json`, `summary.json`). A distributed barrier between save and upload ensures all workers finish before training continues.
 
-If training fails, the driver task catches the error and returns the last recovery artifact instead of propagating the failure:
+If training fails with a user error (`flyte.errors.RuntimeUserError` or a subclass), the driver task catches it and returns the last recovery artifact instead of propagating the failure. System and unknown errors (`flyte.errors.RuntimeSystemError`, `flyte.errors.RuntimeUnknownError`) aren't caught, and the run fails. If the recovery step itself fails (downloading the artifact, or building and logging its report), the handler re-raises the original training error:
 
 {{< code file="/unionai-examples/v2/tutorials/qwen_vl_frozen_backbone_finetuning/tasks.py" fragment="recovery-handler" lang="python" >}}
 
-A failed run still produces useful output: the latest checkpoint saved before the failure (`latest.ckpt`, not the best-scoring checkpoint), along with a partial training report. To resume from that point, pass the recovery artifact as `resume_training_artifacts` on the next run. The training task downloads it, finds the most recent `.ckpt` file, and passes it to `trainer.fit()` as `ckpt_path`. Training picks up at the last saved epoch with optimizer state and metrics history intact.
+A run recovered this way still produces useful output: the latest checkpoint saved before the failure (`latest.ckpt`, not the best-scoring checkpoint), along with a partial training report. To resume from that point, pass the recovery artifact as `resume_training_artifacts` on the next run. The training task downloads it, finds the most recent `.ckpt` file, and passes it to `trainer.fit()` as `ckpt_path`. Training picks up at the last saved epoch with optimizer state and metrics history intact.
 
 The recovery URI is constructed from the configurable base path and the run name:
 
