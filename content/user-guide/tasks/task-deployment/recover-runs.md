@@ -22,10 +22,14 @@ recover are not supported in local mode.
 
 {{< variant flyte >}}
 {{< markdown >}}
-> [!NOTE] Recovery needs a Union backend
-> The open-source Flyte backend does not implement recovery. A `--recover` run there re-executes
-> every action, like a plain re-run, and no action is marked `RECOVERED`. Everything this page
-> says about reusing succeeded actions applies only on a Union backend.
+> [!NOTE] Recovery needs a backend that implements it
+> On the open-source Flyte backend, recovery requires a backend image built from flyteorg/flyte
+> `main` that includes [flyteorg/flyte#7825](https://github.com/flyteorg/flyte/pull/7825), with
+> the `TaskAction` CRD from the same version installed: that change also updates the CRD, so
+> upgrading the image alone may not be enough. On a backend without that change, a `--recover` run
+> re-executes every action, like a plain re-run, and no action is marked `RECOVERED`. What this
+> page says about reusing succeeded actions applies only on a Union backend or an open-source
+> backend that meets these requirements.
 {{< /markdown >}}
 {{< /variant >}}
 
@@ -173,13 +177,13 @@ flyte.rerun("<run-name>")
 flyte.rerun("<run-name>", recover=True)
 
 # Force specific actions to re-execute even though they succeeded:
-flyte.rerun("<run-name>", recover=True, force_rerun_actions=["a3", "a7"])
+flyte.rerun("<run-name>", recover=True, force_rerun_actions=["<action-name>", "<other-action-name>"])
 
 # Change inputs, keeping the ones you leave out, and still reuse succeeded actions:
 flyte.rerun("<run-name>", recover=True, threshold=0.9)
 
 # Re-run a single action, rooted at its task with the inputs it received:
-flyte.rerun("<run-name>", action_name="a3")
+flyte.rerun("<run-name>", action_name="<action-name>")
 ```
 
 `allow_missing_source_outputs=True` is the programmatic equivalent of `--allow-missing-outputs`.
