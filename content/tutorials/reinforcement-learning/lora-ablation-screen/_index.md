@@ -50,7 +50,7 @@ Everything that defines an arm is a field on `Arm`, so the arm is its own cache 
 
 {{< code file="/unionai-examples/v2/tutorials/lora_ablation_screen/lora_screen.py" fragment="arms" lang="python" >}}
 
-The algorithm defaults in `ScreenConfig` follow the config of Mercor's 35B ablations: 16 prompts × 16 samples per step, no standard-deviation normalization of advantages, zero-variance groups dropped and refilled, and AdamW weight decay 0.01. Completions run up to 3,072 tokens with thinking off, and an overlong completion scores 0.
+The algorithm defaults in `ScreenConfig` follow the config of Mercor's 35B ablations: 16 prompts × 16 samples per step, no standard-deviation normalization of advantages, zero-variance groups dropped and refilled, and AdamW weight decay 0.01. Completions run up to 3,072 tokens with thinking off.
 
 Each family (full weight, and each LoRA rank) gets its own learning rate. The screen sweeps three rates on `token_mean`, with a seed the main arms don't use, and scores them on 800 problems held out from the training split. The best rate is then used for every aggregation and seed in that family, so the test set never picks a learning rate. To skip a family's sweep, set `Plan.fixed_lr` for its mode.
 
