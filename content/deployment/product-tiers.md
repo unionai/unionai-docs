@@ -57,8 +57,8 @@ In the tables below, ✓ means included and – means not included.
 | Secrets per organization on Union-Managed data planes, not counting those Union.ai provisions | 100 | 1,000 by default |
 | Named artifacts | Unlimited. Each version is billed as an action. | Unlimited. Each version is billed as an action. |
 | Tracked runs | Unlimited. Each finished action of a tracked run is billed at the action ladder's rates, counted on a separate ladder and invoice line. | Unlimited. Each finished action of a tracked run is billed at the action rate, on its own invoice line. |
-| Retention | 30 days, with 60-day trends. Runs that finished longer ago are hidden, and stopped apps and inactive triggers last changed longer ago are hidden from lists. 30 days after that, they are deleted, along with the runs' actions and cache entries written longer ago. | Custom, contractual. Runs, stopped apps, and inactive triggers past it are hidden the same way. |
-| Analytics data | Dashboards and trends read from an analytics copy of your runs, apps, and triggers. Anything deleted, whether by you or by retention, is removed from that copy within about a week. | Same as Team |
+| Retention | 30 days, with 60-day trends. Runs that finished longer ago are hidden, and stopped apps and inactive triggers last changed longer ago are hidden from lists. | Custom, contractual. Runs, stopped apps, and inactive triggers past it are hidden the same way. |
+| Analytics data | Dashboards and trends read from an analytics copy of your runs, apps, and triggers. | Same as Team |
 | Extended retention or deletion terms beyond 30 days | – | ✓ |
 
 The Deploys, Run creation, and Runtime rate limits apply per organization.
@@ -74,7 +74,6 @@ The control plane refuses a request over its limit with `RESOURCE_EXHAUSTED`.
 | Managed secrets | ✓ | ✓ |
 | Customer-owned secrets backend (Vault and similar) | – | ✓ |
 | CMEK (customer-managed encryption keys) | – | ✓ |
-| BYOK (bring your own key) | – | ✓ |
 
 ### Networking
 
