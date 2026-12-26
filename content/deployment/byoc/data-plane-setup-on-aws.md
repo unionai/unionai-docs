@@ -23,7 +23,7 @@ To create a cluster you need permission to manage clusters in your Union.ai orga
 
    ![The Cloud account step with AWS selected and a 12-digit AWS account ID entered](../../_static/images/deployment/connect-wizard/aws-cloud-account.png)
 
-4. On **Size & region**, enter a **Cluster name** and choose a **Region**. The console offers `us-east-2` (Ohio).
+4. On **Size & region**, enter a **Cluster name** and choose a **Region**. The console offers `us-east-1` (N. Virginia), `us-east-2` (Ohio), `us-west-2` (Oregon), `ca-central-1` (Canada), `sa-east-1` (São Paulo), `eu-west-2` (London), `eu-central-1` (Frankfurt), `eu-north-1` (Stockholm), `ap-northeast-1` (Tokyo), `ap-south-1` (Mumbai), and `ap-southeast-2` (Sydney). If your console lists only `us-east-2` (Ohio), it doesn't have this list yet.
 5. Answer **What will you mostly run?** and **How much will you run?**. The wizard recommends a size from your answers. Select any size to override it. See [Cluster sizes](#cluster-sizes). Select **Continue**.
 
    ![The Size & region step: cluster name prod, region us-east-2 (Ohio), the two sizing questions, and the Basic, Standard and Advanced size cards with Standard recommended](../../_static/images/deployment/connect-wizard/aws-size-and-region.png)

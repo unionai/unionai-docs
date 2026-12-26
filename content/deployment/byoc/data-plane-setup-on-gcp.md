@@ -24,7 +24,7 @@ The project must have a billing account linked: the setup script enables the Com
 
    ![The Cloud account step with Google Cloud selected and a GCP project ID and project number entered](../../_static/images/deployment/connect-wizard/gcp-cloud-account.png)
 
-4. On **Size & region**, enter a **Cluster name** and choose a **Region**. The console offers `us-central1` (Iowa).
+4. On **Size & region**, enter a **Cluster name** and choose a **Region**. The console offers `us-central1` (Iowa), `us-west1` (Oregon), `us-west4` (Las Vegas), `europe-west4` (Netherlands), `asia-northeast1` (Tokyo), `asia-northeast3` (Seoul), and `asia-southeast1` (Singapore). If your console lists only `us-central1` (Iowa), it doesn't have this list yet.
 5. Answer **What will you mostly run?** and **How much will you run?**. The wizard recommends a size from your answers. Select any size to override it. See [Cluster sizes](#cluster-sizes). Select **Continue**.
 
    ![The Size & region step: cluster name prod, region us-central1 (Iowa), the two sizing questions, and the Basic, Standard and Advanced size cards with Standard recommended](../../_static/images/deployment/connect-wizard/gcp-size-and-region.png)
