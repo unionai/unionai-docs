@@ -170,7 +170,8 @@ Both forms build the container image (if not already built), start the container
 
 ### Error handling
 
-If the sandbox code fails (non-zero exit code, Python exception, or timeout), `.run()` raises an exception with the error details.
+When the sandbox runs on the cluster, `.run()` raises an exception with the error details if the sandbox code fails (non-zero exit code, Python exception, or timeout).
+When `.run()` executes locally, Flyte doesn't check the container's exit code or enforce `timeout`. An output the failed code didn't write comes back as a placeholder value (for example, the string `"None"` for a `str` output), or `.run()` fails with a type-conversion error that doesn't include the code's error.
 If `retries` is set, Flyte automatically retries the execution before surfacing the error.
 
 If the image build fails, `.run()` raises `flyte.errors.ImageBuildError`.
@@ -192,7 +193,8 @@ Inputs and outputs must use one of the following types:
 
 - **Primitive and date/time inputs** are injected as local variables with the correct Python type. Flyte generates an `argparse` preamble behind the scenes. Your code just uses the variable names directly.
 - **`File` and `Dir` inputs** are bind-mounted into the container. The input variable contains the path as a string (e.g., `"/var/inputs/payload"`), so you can read a file with `pathlib.Path(payload).read_text()`.
-- **Primitive and date/time outputs** are written to `/var/outputs/<name>` automatically. Just assign the value to a variable matching the declared output name.
+- **Primitive and `datetime.datetime` outputs** are written to `/var/outputs/<name>` automatically. Assign the value to a variable matching the declared output name. When the sandbox runs on the cluster, a `datetime.datetime` output must be timezone-aware: the cluster rejects a value without a UTC offset.
+- **`datetime.timedelta` outputs** are written in Python's `str()` format (for example, `1 day, 0:00:00`). The cluster can't parse that format, so a `timedelta` output fails to upload when the sandbox runs on the cluster.
 - **`File` and `Dir` outputs** are the exception: your code must write them to `/var/outputs/<name>` manually.
 
 **In verbatim mode:**
@@ -323,7 +325,7 @@ sandbox = flyte.sandbox.create(
 
 ### Timeout
 
-Set a maximum execution time in seconds:
+Set a maximum execution time in seconds. The limit applies when the sandbox runs on the cluster. A local `.run()` doesn't enforce it.
 
 ```python{hl_lines=[6]}
 sandbox = flyte.sandbox.create(
