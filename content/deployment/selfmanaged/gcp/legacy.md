@@ -86,7 +86,7 @@ Union supports Autoscaling and the use of preemptible (spot) instances.
 
 ### BuildKit node pool
 
-Image Builder (BuildKit) requires 4 CPUs and 50Gi ephemeral storage, which can exceed what's allocatable on a standard `e2-standard-4` node when other pods are running. Add a dedicated node pool with a larger machine type and boot disk:
+Image Builder (BuildKit) requests 50Gi of ephemeral storage, which can exceed what's allocatable on a standard `e2-standard-4` node when other pods are running. Add a node pool with a larger boot disk:
 
 ```bash
 gcloud container node-pools create buildkit-pool \
