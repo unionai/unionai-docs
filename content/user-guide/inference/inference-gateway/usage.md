@@ -8,6 +8,9 @@ variants: -flyte +union
 
 # Usage
 
+> [!NOTE] Not available
+> The Inference Gateway is not available to Union.ai customers. See [Inference Gateway](./_index).
+
 The **Usage** tab shows what each virtual key has done over a time range you pick: how much it spent, how many requests it sent, how many failed, how many tokens it used, and how fast the calls were. Use it to see which team or user is driving spend, catch a key whose error rate suddenly climbs, or check a month's estimated spend so far.
 
 ![The Usage tab of an Inference Gateway, showing spend, requests, errors, tokens, and latency over time, and totals by virtual key and by model](../../../_static/images/user-guide/inference/inference-gateway/usage/usage-tab.png)

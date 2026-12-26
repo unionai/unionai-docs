@@ -8,6 +8,9 @@ variants: -flyte +union
 
 # Virtual keys
 
+> [!NOTE] Not available
+> The Inference Gateway is not available to Union.ai customers. See [Inference Gateway](./_index).
+
 A virtual key (`sk-un-...`) is the credential every caller presents to the gateway. Give each team, app, or developer their own key. For example, the support bot gets a key limited to `claude-sonnet-4-5` with a $200 monthly budget, and the research team gets a key for any model with $2,000 a month. Neither ever sees a provider API key, and revoking one key affects no one else.
 
 ## Issue a key

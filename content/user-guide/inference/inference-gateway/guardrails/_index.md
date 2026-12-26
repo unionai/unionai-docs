@@ -8,6 +8,9 @@ variants: -flyte +union
 
 # Guardrails
 
+> [!NOTE] Not available
+> The Inference Gateway is not available to Union.ai customers. See [Inference Gateway](../_index).
+
 A guardrail is your own code, run by the gateway around every model call. Use one to keep personal data out of third-party models, to withhold answers that leak credentials, to refuse off-limits topics, or to answer common questions from your own cache without paying for a model call.
 
 Guardrails are global. One guardrail applies to every virtual key on the gateway, so a new team or app is covered from its first request.
