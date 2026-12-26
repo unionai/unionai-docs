@@ -647,6 +647,56 @@ Event the API server rejects as invalid or forbidden is logged by the executor a
 dropped. Kubernetes deletes Events after the API server's `--event-ttl` (one hour by
 default), so an exporter that is down longer than that misses them.
 
+## Task logs after pod deletion
+
+By default the Run Logs pane reads a task's logs from its pod, so they are unavailable
+once the pod is deleted (for example, an earlier attempt's pod after a retry). If a
+collector such as Promtail or Alloy ships pod logs to Loki, the `dataproxy` can read
+them from Loki instead. The Flyte v2.0.59 release notes are the first to list this
+feature.
+
+Set `configuration.dataproxy.logs.streamers` to `[k8s, loki]` and
+`configuration.dataproxy.logs.loki.url` to your Loki base URL. The `dataproxy` tries the
+streamers in order and moves to the next only when one reports the logs as not found:
+with `[k8s, loki]` it reads from the pod while it exists and from Loki after it is
+deleted. The default is `[k8s]`.
+
+The keys under `configuration.dataproxy.logs.loki`:
+
+| Key | Default | Purpose |
+|---|---|---|
+| `url` | none (required) | Loki base URL |
+| `queryTemplate` | `{namespace="…", pod="…", container="…"}` | LogQL selector, with the fields `.Namespace`, `.PodName`, and `.ContainerName` |
+| `tenantId` | empty | Sent as the `X-Scope-OrgID` header; leave empty for single-tenant Loki |
+| `basicAuth.username`, `basicAuth.password` / `basicAuth.passwordPath` | empty | Basic auth |
+| `bearerToken` / `bearerTokenPath` | empty | Bearer token sent in the `Authorization` header |
+| `timeout` | `30s` | Per-request timeout |
+| `pageSize` | `1000` | Lines per Loki `query_range` request; keep it at or below Loki's `max_entries_limit_per_query` |
+| `maxLines` | `0` (unlimited) | Maximum lines returned per attempt |
+| `timePadding` | `1m` | Widens the query window around the container's recorded start and end times |
+| `lookback` | `168h` | Window queried, ending now, when no container start time is recorded |
+
+- **Labels.** The default `queryTemplate` matches the `namespace`, `pod`, and `container`
+  labels that Promtail and Alloy attach. If your collector uses other label names, set
+  your own. The chart renders it through `tpl`, so escape the braces, for example
+  `'{k8s_pod_name="{{ "{{" }} .PodName {{ "}}" }}"}'`. Leave it empty to use the default.
+- **Credentials.** The chart writes `basicAuth.password` and `bearerToken` into the
+  configuration Secret, not the ConfigMap. To keep them out of the values file, mount
+  the credential as a file and set `basicAuth.passwordPath` or `bearerTokenPath`
+  instead. Each value and its path are mutually exclusive: the chart fails to render
+  when both are set.
+- **Query window.** Flyte queries from the container's start time minus `timePadding`
+  to its end time plus `timePadding`. The end time comes from the last event recorded
+  for the attempt. If the container was still running at that event, which can happen
+  for an attempt that was retried, no end time is recorded and the window runs to now.
+- **No lines.** When Loki is the last streamer and returns no lines, the logs are
+  reported as not found.
+- **Tied timestamps.** If more than `pageSize` entries share one timestamp, those beyond
+  `pageSize` are skipped.
+- **Startup.** An unknown or repeated streamer name, a `loki` streamer without `url`, an
+  invalid `queryTemplate`, or a `pageSize` that isn't positive stops the `dataproxy` from
+  starting, with `failed to configure log streamer`.
+
 ## Configuring passwords from Secrets
 
 When you set `configuration.database.postgres.password`, the chart writes it into a
@@ -698,7 +748,7 @@ keys. The settings that move:
 |---|---|---|
 | Run storage prefix | `flyte-core-components.runs.storagePrefix` | `configuration.runs.storagePrefix` |
 | Task-pod namespace | `flyte-core-components.actions.kubernetes.namespace` | `configuration.kubernetes.namespace` |
-| Data proxy upload/download | `flyte-core-components.dataproxy.*` | `configuration.dataproxy.*` |
+| Data proxy upload, download, and logs | `flyte-core-components.dataproxy.*` | `configuration.dataproxy.*` |
 | Task service account | `configuration.inline.executor.defaultK8sServiceAccount` | `configuration.executor.defaultK8sServiceAccount` (a pass-through, not in `values.yaml`) |
 | Enabled task plugins | `enabled_plugins` | `enabledPlugins` |
 | Co-pilot image | `configuration.co-pilot.image` | `configuration.coPilot.image` |
