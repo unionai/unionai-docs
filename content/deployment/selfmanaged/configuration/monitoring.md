@@ -43,9 +43,41 @@ http://union-operator-prometheus.<NAMESPACE>.svc/prometheus
 | `kubernetes-apiservers` | API server object counts and request rates | Each API server endpoint behind the `default/kubernetes` Service |
 | `kubernetes-cadvisor` | Container CPU and memory usage, from the kubelet through the API server proxy | |
 | `serving-envoy` | Envoy request counts and latency for app serving | No targets unless app serving is on (`apps.enabled`, on by default) |
-| `gpu-metrics` | DCGM exporter GPU metrics | No targets unless `dcgm-exporter.enabled` |
+| `gpu-metrics` | DCGM exporter GPU metrics | No targets unless `dcgm-exporter.enabled` (off by default). See [GPU metrics](#gpu-metrics) |
 | `opencost` | Node hourly cost rates | No targets unless `opencost.enabled` (off by default) |
 | `flytepropeller` | Propeller execution metrics | No targets unless `flytepropeller.enabled` (off by default) |
+
+### GPU metrics
+
+The GPU charts on a run's **Metrics** tab, and the metrics on a cluster's **GPUs** tab, come from the NVIDIA DCGM
+exporter. The chart includes the exporter, and it is off by default. To turn it on:
+
+```yaml
+dcgm-exporter:
+  enabled: true
+```
+
+On a data plane connected from the Union.ai UI, use the
+[switch in the console](../../../user-guide/clusters-and-queues/clusters#turn-gpu-metrics-on-or-off) instead.
+
+- **Run only one DCGM exporter on each GPU.** If the cluster runs the NVIDIA GPU Operator, which has its own exporter,
+  keep the chart's exporter off. Two exporters on one GPU conflict.
+- **Check where the exporter runs.** It must run on GPU nodes only. Install with the cloud values file of the chart
+  release that you install: `values.aws.yaml` and `values.azure.yaml` set `dcgm-exporter.affinity`, and so does
+  `values.gcp.yaml` from 2026.12.5. If you upgrade with values saved from an
+  earlier release, or on another platform, set `dcgm-exporter.affinity` to match your GPU nodes. Without an affinity,
+  the exporter runs on every node that it tolerates, also on nodes without GPUs.
+- **Add tolerations for your taints.** If your GPU nodes have taints, set `dcgm-exporter.tolerations` to match them.
+- **The GPUs tab needs node reads.** From chart 2026.12.5, the operator proxy can list and watch nodes across the
+  cluster, and in single-namespace mode also pods, whether the exporter is on or off. On the shared `union-system`
+  service account, a read that the chart adds reaches every workload on that account, Fluent Bit included. To leave
+  this out, set `proxy.gpuNodes.enabled: false`. The **GPUs** tab then has no node data, unless another role gives
+  the proxy's account these reads.
+- **The chart adds a ResourceQuota.** With the exporter on, the chart creates `union-dcgm-exporter-critical`, which GKE
+  needs. If the namespace already has one, or you can't create ResourceQuotas, set
+  `dcgm-exporter.priorityClassQuota.create: false`.
+- **If you override `dcgm-exporter.customMetrics`**, keep `DCGM_FI_DEV_POWER_VIOLATION`, `DCGM_FI_DEV_THERMAL_VIOLATION`,
+  and `DCGM_FI_DEV_ECC_DBE_VOL_TOTAL`, or the **Throttling** and **Memory Errors** charts stay empty.
 
 ### Recording rules
 
