@@ -381,6 +381,8 @@ Open the build run from the URL printed after `Started build at:` to see which s
 Steps are BuildKit operations, not image layers: source downloads and the image export appear alongside the commands from your `Image` definition.
 A step served from the build cache has `[cached]` after its name, and steps that run in parallel overlap, so their durations don't add up to the build's total time.
 Step records are best effort and can be missing, most often the final export step. The build logs remain the complete record.
+Recent image builder versions put the steps in a group for each attempt, starting with `Attempt 1`, so a retried build shows each attempt's steps separately. Earlier versions list the steps of all attempts together under the build run.
+A retry never uses an earlier attempt's step records to skip work: it runs the build again, and only steps served from the build cache are skipped.
 {{< /markdown >}}
 {{< /variant >}}
 
