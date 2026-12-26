@@ -32,7 +32,7 @@ Here's a complete example where one FastAPI app calls another:
 
 {{< code file="/unionai-examples/v2/user-guide/build-apps/fastapi/app_calling_app.py" lang=python >}}
 
-When you deploy `env2`, Flyte deploys `env1` (backend-api) and `env2` (frontend-api) together. `env2` then reaches `env1` through `env1.endpoint`.
+When you deploy `env2`, Flyte deploys `env1` (`app1-is-called-by-app2`) and `env2` (`app2-calls-app1`) together. `env2` then reaches `env1` through `env1.endpoint`.
 
 ## Dependency chain
 
