@@ -116,6 +116,12 @@ print(run.url)  # Console URL for the run
 
 From the run view, select an action to see its logs, phases, inputs, and outputs. Each attempt of an action has its own logs, as with the CLI.
 
+{{< variant union >}}
+{{< markdown >}}
+When an action has more than one attempt, the run view has an attempt picker that lists them. Where your Union control plane reports retry budgets, the picker names, under each failed attempt, the retry limit the failure counted against, user or system, and the failure's position among the failures that limit allows. For example, a task with `retries=1` that fails twice shows `User error · failure 1 of 2` and `User error · failure 2 of 2`. A limit of N retries allows N + 1 failures. Attempts that didn't fail have no such line. See [User and system failures](../task-configuration/retries-and-timeouts#user-and-system-failures) for which failures count against which limit.
+{{< /markdown >}}
+{{< /variant >}}
+
 > [!NOTE]
 > The exact log-viewing controls in the console depend on your deployment and console version. If the layout differs from what is described here, verify the current behavior in your live console.
 

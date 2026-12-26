@@ -144,6 +144,8 @@ These are user failures, so they use the task's `retries`. An automatic retry ru
 {{< variant union >}}
 {{< markdown >}}
 A system failure doesn't use one of the task's `retries`, and a user failure doesn't use a system retry. Every retry of either kind starts a new attempt. With `retries=3` and the default limit of 4 system retries, a task can run up to 8 attempts: the 1st one, 3 user retries, and 4 system retries.
+
+Where your Union control plane reports retry budgets, the console's attempt picker shows which limit each failed attempt counted against. See [View logs in the console](../task-deployment/view-logs#view-logs-in-the-console).
 {{< /markdown >}}
 {{< /variant >}}
 {{< variant flyte >}}
