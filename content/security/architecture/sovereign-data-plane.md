@@ -68,9 +68,171 @@ The data plane never accepts a connection from any third-party network. The load
 
 ## Setup
 
-The Sovereign Data Plane is a deployment-time configuration. The customer's SRE/DevOps team provisions a load balancer inside their VPC that is reachable only from the corporate VPN, and the Union.ai data plane is deployed behind it instead of behind the Direct-to-Data-Plane tunnel. The exact form of the load balancer (cloud-native, ingress controller, internal ALB/NLB/ILB, route reflector, etc.) depends on the customer's existing infrastructure conventions; Union.ai supports the common patterns.
+You put an internal load balancer in front of the Envoy router, give it a certificate for the cluster's data plane hostname, and resolve that hostname to it in your private DNS. The Union.ai UI, CLI, and SDK keep using the same hostname, so users change nothing. Union Solutions Engineering works with you on the rollout, and takes the hostname off the tunnel with you as the [last step](#5-take-the-hostname-off-the-tunnel).
 
-Existing Union RBAC and SSO continue to apply -- the network perimeter changes, but the identity perimeter does not. Engagement is through Union Solutions Engineering as part of an Enterprise deployment.
+These steps use the following placeholders:
+
+| Placeholder | Meaning |
+|---|---|
+| `<cluster>` | The cluster's name in Union.ai, the `clusterName` value of the data plane Helm chart |
+| `<tenant-host>` | Your tenant endpoint without the scheme, for example `<tenant>.hosted.unionai.cloud` |
+| `<namespace>` | The namespace the data plane is installed in |
+
+Clients reach the data plane at `<cluster>.dp.<tenant-host>`. Each cluster has its own hostname, so repeat the setup for each cluster.
+
+### Before you start
+
+You need:
+
+- **A private network path** from the corporate network to the cluster's VPC, over a VPN or an interconnect.
+- **Private DNS** that serves both the corporate network and the cluster's own VPC. The data plane operator connects to the hostname from inside the cluster.
+- **A TLS certificate** for `<cluster>.dp.<tenant-host>`. When the hostname is under a Union.ai domain, you can't complete a public CA's domain validation yourself, so issue the certificate from your private CA. Every client must trust that CA: browsers, machines that run the `flyte` CLI or SDK, and the [data plane operator](#3-trust-a-private-ca).
+- **A path to your tenant host.** Sign-in, the UI, and the control plane API stay at `<tenant-host>`, outside your network. If your VPN routes all traffic, allow `<tenant-host>` through your proxy or firewall.
+
+### 1. Create the internal load balancer
+
+The data plane Helm chart runs the Envoy router behind a `ClusterIP` Service named `union-operator-gateway`. Its port `8888` serves the data path over plain HTTP. The load balancer in front of it must:
+
+- Have a private address only.
+- Listen on port 443 and terminate TLS with your certificate.
+- Pass the `Host` header through unchanged. Envoy serves the data path only for `<cluster>.dp.<tenant-host>`, and answers signed-in requests for any other hostname with `404`.
+- Allow WebSocket upgrades, which the Ray, Spark, and Dask dashboards use.
+- Allow long-lived responses and large request bodies, for log streams and input uploads.
+
+On EKS with the AWS Load Balancer Controller, create a Network Load Balancer with a TLS listener. Import your certificate into AWS Certificate Manager first, then apply this Service:
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: union-data-plane-internal
+  namespace: <namespace>
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: external
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internal
+    service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+    service.beta.kubernetes.io/aws-load-balancer-ssl-cert: <acm-certificate-arn>
+    service.beta.kubernetes.io/aws-load-balancer-ssl-ports: "443"
+    service.beta.kubernetes.io/aws-load-balancer-backend-protocol: tcp
+    service.beta.kubernetes.io/aws-load-balancer-alpn-policy: HTTP2Preferred
+spec:
+  type: LoadBalancer
+  # The corporate network and the cluster's VPC.
+  loadBalancerSourceRanges:
+    - <corporate-cidr>
+    - <vpc-cidr>
+  selector:
+    app: gateway
+  ports:
+    - name: https
+      port: 443
+      targetPort: 8888
+      protocol: TCP
+```
+
+On GKE and AKS, a `LoadBalancer` Service passes TCP through and can't terminate TLS. Use an ingress controller that is itself exposed only on an internal load balancer. This example is for ingress-nginx:
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: union-data-plane-internal
+  namespace: <namespace>
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+spec:
+  ingressClassName: <internal-ingress-class>
+  tls:
+    - hosts:
+        - <cluster>.dp.<tenant-host>
+      secretName: <tls-secret>
+  rules:
+    - host: <cluster>.dp.<tenant-host>
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: union-operator-gateway
+                port:
+                  number: 8888
+```
+
+> [!WARNING]
+> Port `8888` is unencrypted. Expose it only through a listener that terminates TLS, and check that the load balancer has no public address before you continue.
+
+### 2. Create the private DNS record
+
+In your private DNS, create a record for `<cluster>.dp.<tenant-host>` that points at the load balancer: a `CNAME` or alias to its hostname on AWS, or an `A` record for its private address elsewhere.
+
+Scope the private zone to `<cluster>.dp.<tenant-host>`. A private zone for all of `<tenant-host>` would hide the public records for the UI and the control plane API.
+
+### 3. Trust a private CA
+
+Skip this step if a public CA issued the certificate.
+
+When the data plane operator starts, it makes a TLS connection to `<cluster>.dp.<tenant-host>` and reports the endpoint as ready once the handshake succeeds. The control plane sends clients to the cluster only after that. If the operator doesn't trust the certificate, the endpoint never becomes ready.
+
+Store the CA certificate in a ConfigMap:
+
+```bash
+kubectl -n <namespace> create configmap corporate-ca --from-file=ca.crt=<ca-file>
+```
+
+Then add it to the operator in your data plane Helm values, and upgrade the release:
+
+```yaml
+operator:
+  podEnv:
+    - name: SSL_CERT_DIR
+      value: /etc/corporate-ca
+  additionalVolumes:
+    - name: corporate-ca
+      configMap:
+        name: corporate-ca
+  additionalVolumeMounts:
+    - name: corporate-ca
+      mountPath: /etc/corporate-ca
+      readOnly: true
+```
+
+The operator trusts this CA in addition to the public CAs in its image.
+
+### 4. Test the private path
+
+From a host on the corporate network, check the name, the certificate, and the response:
+
+```bash
+dig +short <cluster>.dp.<tenant-host>
+curl -sS -o /dev/null -w '%{http_code}\n' https://<cluster>.dp.<tenant-host>/
+```
+
+The name resolves to a private address. The request has no credentials, so Envoy denies it with `401`. If `curl` reports a certificate error, the host doesn't trust the issuing CA.
+
+Restart the operator so that it checks the endpoint over the private path:
+
+```bash
+kubectl -n <namespace> rollout restart deployment union-operator
+```
+
+Then submit a run from the corporate network and open its inputs, outputs, and logs in the UI. If these requests fail with `404`, check that the load balancer passes the `Host` header through unchanged.
+
+### 5. Take the hostname off the tunnel
+
+Private DNS moves clients on your network to the load balancer. It doesn't close the tunnel: until this step is complete, `<cluster>.dp.<tenant-host>` still resolves on public DNS and is served through the Direct-to-Data-Plane tunnel.
+
+Complete this step with Union Solutions Engineering, after the private path passes its tests.
+
+> [!WARNING]
+> Don't set `operator.enableTunnelService: false` in the Helm values on your own. The control plane uses the tunnel's status to choose a cluster for uploads and secrets, so those requests fail if the tunnel stops before Union.ai has prepared your organization.
+
+### Apps
+
+[Apps](../../user-guide/apps/_index) are served at separate hostnames, `*.apps.<cluster>.dp.<tenant-host>` and `*.apps.<tenant-host>`, and the load balancer above doesn't serve them. To keep apps off the public internet too, serve them through an internal load balancer of their own. See [Private apps](./private-apps) for how that works, and [Configure private apps](../../deployment/selfmanaged/configuration/private-apps) for the setup.
 
 ## Trade-offs
 
