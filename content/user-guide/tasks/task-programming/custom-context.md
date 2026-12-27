@@ -74,7 +74,7 @@ Set base metadata once when starting the run:
 Output (every task sees the base keys unless overridden):
 
 ```bash
-leaf sees: {"trace_id": "root-abc", "experiment": "v1"}
+leaf sees: {'trace_id': 'root-abc', 'experiment': 'v1'}
 ```
 
 ### From the CLI
@@ -106,9 +106,9 @@ Use `flyte.custom_context(...)` inside a task to override or add keys for downst
 If the run was started with `{"trace_id": "root-abc"}`, this prints:
 
 ```bash
-parent initial: {"trace_id": "root-abc"}
-downstream sees: {"trace_id": "child-override"}
-parent after: {"trace_id": "root-abc"}
+parent initial: {'trace_id': 'root-abc'}
+downstream sees: {'trace_id': 'child-override'}
+parent after: {'trace_id': 'root-abc'}
 ```
 
 Note that the override affected the nested downstream task because it was invoked while the `flyte.custom_context` block was active.
@@ -131,7 +131,13 @@ ctx = flyte.ctx().custom_context
 value = ctx.get("key")
 ```
 
-You can access the custom context using either `flyte.ctx().custom_context` or the shorthand `flyte.get_custom_context()`, which returns the same dictionary of key/value pairs.
+You can also use `flyte.get_custom_context()`. It returns the same key/value pairs as `flyte.ctx().custom_context`, minus the keys Flyte reserves for internal use.
+
+{{< variant union >}}
+{{< markdown >}}
+For example, in a [forked run](../task-deployment/fork-runs) with action overrides, `flyte.ctx().custom_context` also includes `_u_action_overrides`.
+{{< /markdown >}}
+{{< /variant >}}
 
 Values are always strings, so parse as needed:
 
