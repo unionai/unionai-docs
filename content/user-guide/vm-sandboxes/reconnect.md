@@ -151,7 +151,7 @@ This is `sb.fork(name, memory=True)` from a terminal. See [Fork with memory](./s
 - **The fork's network is `--network`, `none` by default.** It does not copy the source's network policy, so repeat the source's setting to keep it.
 - **Taking the snapshot pauses the source for about a second.** A command running in it at that moment is cut, and its network connections close. Processes it started keep running.
 - **The fork shares what the source's processes held,** such as secrets they had read and random state they had already drawn.
-- **MicroVMs only.** The fork is restored from a memory snapshot, which only a microVM can restore.
+- **MicroVMs only.** The command always creates the fork as a microVM, and a snapshot starts only sandboxes of the runtime that made it, so the source must be a microVM too. See [Choose a runtime](./runtimes#disks-and-snapshots-belong-to-their-runtime).
 
 Delete sandboxes you are done with:
 
