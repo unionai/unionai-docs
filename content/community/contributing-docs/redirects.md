@@ -28,7 +28,7 @@ Redirects are recorded in `unionai-docs-infra/redirects.csv`, one per line, in C
 A real row:
 
 ```
-docs.union.ai/administration,https://www.union.ai/docs/v2/union/user-guide/user-management,301,TRUE,TRUE,TRUE,TRUE
+docs.union.ai/administration,https://www.union.ai/docs/v2/union/user-guide/user-management/,301,TRUE,TRUE,TRUE,TRUE
 ```
 
 **Merging a `redirects.csv` change deploys nothing by itself.** The CSV lives in
@@ -61,8 +61,8 @@ For redirects from the old `docs.union.ai` site to the new `www.union.ai/docs` s
 | | |
 |---|---|
 | Request URL | `https://docs.union.ai/building-workflows/launch-plans/triggers` |
-| Target URL | `https://www.union.ai/docs/v2/union/user-guide/triggers` |
-| Redirect Entry | `docs.union.ai/building-workflows/launch-plans/triggers,https://www.union.ai/docs/v2/union/user-guide/triggers,301,TRUE,TRUE,TRUE,TRUE` |
+| Target URL | `https://www.union.ai/docs/v2/union/user-guide/triggers/` |
+| Redirect Entry | `docs.union.ai/building-workflows/launch-plans/triggers,https://www.union.ai/docs/v2/union/user-guide/triggers/,301,TRUE,TRUE,TRUE,TRUE` |
 
 ## `docs.flyte.org` redirects
 
