@@ -851,13 +851,15 @@ task:
 > from) before `~/.flyte/config.yaml`. Make sure the flag is in whichever file actually
 > applies.
 
-> [!NOTE] Match `endpoint` to what `SelectCluster` returns
+> [!WARNING] Match `endpoint` to what `SelectCluster` returns
 > Before uploading, the SDK calls `SelectCluster`. If the returned `clusterEndpoint` is
 > your `admin.endpoint` written as a URL (`dns:///flyte.local` becomes
 > `https://flyte.local`), the upload reuses your configured session. Otherwise the SDK
 > builds a *separate* session for the upload. That session keeps your TLS and auth
 > settings and gets its tokens from `admin.endpoint`, but it sends the upload to the host
-> `clusterEndpoint` names. Check the value and match it exactly:
+> `clusterEndpoint` names. If `clusterEndpoint` starts with `http://`, your proxy isn't
+> passing `X-Forwarded-Proto: https`, and the upload, including your token, goes over
+> plain HTTP. Check the value and match it exactly:
 >
 > ```bash
 > curl -s -X POST --resolve flyte.local:443:127.0.0.1 -k \
