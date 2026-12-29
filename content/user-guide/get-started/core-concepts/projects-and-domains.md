@@ -163,12 +163,16 @@ When you log in to your {{< key product_name >}} instance, you land on the **Hom
 {{< /markdown >}}
 {{< /variant >}}
 
+{{< variant flyte >}}
+{{< markdown >}}
 A **Recently viewed** list on the left sidebar provides quick access to your most commonly used projects.
+{{< /markdown >}}
+{{< /variant >}}
 
 {{< variant union >}}
 {{< markdown >}}
-The left sidebar stays in place as you move around the UI. It shows organization pages, the open project's pages, or the **Settings** pages, which the gear icon at the bottom of the sidebar opens.
-To search, use the search control at the top of the sidebar or press ⌘K (macOS) or Ctrl+K. Search finds projects and pages. When a project is open, it also finds that project's runs, tasks, and apps in the selected domain.
+The left sidebar stays in place as you move around the UI. It shows organization pages with a **Recently viewed** list of projects, the open project's pages, or the **Settings** pages, which the gear icon at the bottom of the sidebar opens.
+To search, use the search control at the top of the sidebar or press Command+K (macOS) or Ctrl+K. Search finds projects and pages. When a project is open, it also finds that project's runs, tasks, and apps in the selected domain.
 {{< /markdown >}}
 {{< /variant >}}
 

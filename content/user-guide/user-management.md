@@ -208,7 +208,7 @@ Navigate to **Settings → User Management** to:
 * **Change policies**: select a user and edit their assignments.
 * **Remove a user**: select a user and remove them.
 
-**Settings → Profile** shows your own user details. **Manage account** in the account menu also opens it. If you have permission to view organization access details, the page also lists your assigned policies. If you hold the `manage_permissions` action organization-wide, the page has an **Edit Policies** button for changing your own policy assignments.
+**Settings → Profile** shows your own user details. **Manage account** in the account menu also opens it. The page also lists your assigned policies. If you hold the `manage_permissions` action organization-wide, the page has an **Edit Policies** button for changing your own policy assignments.
 
 On the **Policies** tab, select a policy to open its page, which lists the policy's bindings. If you hold the `manage_permissions` action organization-wide (the **Admin** policy does), you can:
 
