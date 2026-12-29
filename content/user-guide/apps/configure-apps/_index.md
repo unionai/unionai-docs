@@ -15,13 +15,13 @@ Similar to `[[TaskEnvironment]]`, configuration can be set when creating the `[[
 - `port`: What port the app listens on
 - `command` and `args`: How to start the app
 - `scaling`: Autoscaling configuration for handling variable load
-- `domain`: Custom domains and subdomains for your app
+- `domain`: The custom domain or subdomain to request for your app
 - `requires_auth`: Whether the app requires authentication to access
 - `depends_on`: Other app or task environments that the app depends on
 
 ## Hello World example
 
-Here's a complete example of deploying a simple Streamlit "hello world" app with a custom subdomain.
+Here's a complete example of deploying a simple Streamlit "hello world" app that also sets a custom subdomain.
 
 There are two ways to build apps in Flyte:
 
@@ -41,7 +41,7 @@ This example demonstrates:
 - Configuring the port
 - Setting resource limits
 - Disabling authentication (for public access)
-- Using a custom subdomain
+- Setting a custom subdomain
 {{< /markdown >}}
 
 {{< /tab >}}
@@ -56,13 +56,18 @@ This example demonstrates:
 - Configuring the port
 - Setting resource limits
 - Disabling authentication (for public access)
-- Using a custom subdomain
+- Setting a custom subdomain
 {{< /markdown >}}
 
 {{< /tab >}}
 {{< /tabs >}}
 
-Once deployed, your app will be accessible at the generated URL or your custom subdomain.
+{{< variant union >}}{{< markdown >}}
+Once deployed, your app is accessible at the generated URL or your custom subdomain.
+{{< /markdown >}}{{< /variant >}}
+{{< variant flyte >}}{{< markdown >}}
+To see how the Flyte backend builds a deployed app's URL, and which `flyte.app.Domain` settings it applies, see [How app custom domains work](../serve-and-deploy-apps/how-app-custom-domain-works).
+{{< /markdown >}}{{< /variant >}}
 
 ## Differences from `TaskEnvironment`
 
