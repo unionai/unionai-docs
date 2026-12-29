@@ -66,7 +66,7 @@ A guardrail block is never retried on a fallback. A prompt your guardrail refuse
 
 ## Tag requests with custom dimensions
 
-Add `x-un-dim-<name>` headers to tag requests, for example `x-un-dim-team: search` or `x-un-dim-customer: acme`. The [guardrail protocol](./guardrails/protocol#request) defines a `metadata` field in each check request for these values. The values are not recorded with the request's usage, so they can't break down a key's spend. To track spend separately, issue separate keys.
+Add `x-un-dim-<name>` headers to tag requests, for example `x-un-dim-team: search` or `x-un-dim-customer: acme`. The gateway passes the values to your guardrails in the [`metadata`](./guardrails/protocol#request) field of each check. They don't appear in the gateway's usage data, so they can't break down a key's spend. To track spend separately, issue separate keys.
 
 ## Errors
 
