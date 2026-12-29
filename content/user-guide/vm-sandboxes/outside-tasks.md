@@ -183,4 +183,4 @@ flyte get run --with-label job=eval-1115
 
 ## Choose how sessions are reached
 
-By default, a caller running in a Kubernetes cluster calls a session's address directly, and any other caller goes to the session's data plane, as described in [From a laptop or a script](#from-a-laptop-or-a-script). Set `UNION_SANDBOX_ROUTE=proxy` or `UNION_SANDBOX_ROUTE=direct` to force one or the other.
+By default, a caller running in a Kubernetes cluster calls a session's address directly, and any other caller goes to the session's data plane, as described in [From a laptop or a script](#from-a-laptop-or-a-script). To override this, set `UNION_SANDBOX_ROUTE=direct` to always call the session's address directly, or `UNION_SANDBOX_ROUTE=proxy` to always go through the authenticated proxy.
