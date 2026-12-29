@@ -1,6 +1,6 @@
 ---
 title: Recover a failed run
-description: Relaunch a failed run so it reuses the actions that already succeeded (on a Union backend).
+description: Relaunch a failed run so it reuses the actions that already succeeded.
 icon: arrow-counterclockwise
 weight: 15
 variants: +flyte +union
@@ -22,14 +22,11 @@ recover are not supported in local mode.
 
 {{< variant flyte >}}
 {{< markdown >}}
-> [!NOTE] Recovery needs a backend that implements it
-> On the open-source Flyte backend, recovery requires a backend image built from flyteorg/flyte
-> `main` that includes [flyteorg/flyte#7825](https://github.com/flyteorg/flyte/pull/7825), with
-> the `TaskAction` CRD from the same version installed: that change also updates the CRD, so
-> upgrading the image alone may not be enough. On a backend without that change, a `--recover` run
-> re-executes every action, like a plain re-run, and no action is marked `RECOVERED`. What this
-> page says about reusing succeeded actions applies only on a Union backend or an open-source
-> backend that meets these requirements.
+> [!NOTE] Flyte v2.0.60 or later
+> On the open-source Flyte backend, recovery requires Flyte v2.0.60 or later. Upgrade the Helm
+> chart, not only the image, because the release also updates the `TaskAction` CRD. On an earlier
+> version, a `--recover` run re-executes every action, like a plain re-run, and no action is
+> marked `RECOVERED`.
 {{< /markdown >}}
 {{< /variant >}}
 
@@ -93,7 +90,7 @@ involved, and nothing you edit locally is picked up.
 | Call | What happens |
 |---|---|
 | `flyte rerun <run>` | A whole new run with the same inputs. Every action executes again, subject to global caching. |
-| `flyte rerun <run> --recover` | A whole new run. On a Union backend, actions that already succeeded are reused as-is, and only what failed or never ran executes. |
+| `flyte rerun <run> --recover` | A whole new run. Actions that already succeeded are reused as-is, and only what failed or never ran executes. |
 
 Recovery always replays the source run's **code** as-is. It is durability against intermittent
 failures, not a way to patch a run.

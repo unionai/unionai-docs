@@ -257,7 +257,7 @@ Each action captures the logs emitted by its task, per attempt. Stream them from
 flyte get logs my_run_name
 
 # Logs for a specific action
-flyte get logs my_run_name a1
+flyte get logs my_run_name <action-name>
 ```
 
 {{< variant union >}}
