@@ -61,8 +61,8 @@ When you configure a `TaskEnvironment` with a `ReusePolicy`, the system does the
 > It does not need to be installed in your local development environment.
 >
 > Pin `unionai-reuse>=0.2.3`, as the examples on this page do. Each release declares the range of
-> `flyte` versions it supports (0.2.0 through 0.2.2 accept `flyte>=2.10.5,<2.15.0`, and 0.2.3 and
-> later accept `flyte>=2.10.5,<2.18.0`), but some early releases declare none. What the resolver
+> `flyte` versions it supports (0.2.0 through 0.2.2 accept `flyte>=2.10.5,<2.15.0`, and 0.2.3
+> accepts `flyte>=2.10.5,<2.18.0`), but some early releases declare none. What the resolver
 > does depends on how `flyte` gets into the image:
 >
 > - Where `flyte` 2.18 or later is required next to `unionai-reuse`, for example in a requirements file, an
