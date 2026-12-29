@@ -23,7 +23,7 @@ This page starts with a quick list of common gotchas you'll hit during a migrati
 - **Retries no longer have a platform cap.** In Flyte 1 the control plane capped attempts at 3; in Flyte 2 total attempts equal `retries + 1`. Audit any large `retries` values before deploying.
 - **You can only `await` async tasks.** Call a sync task from an async context with `.aio()`; see the [Asynchronous model](./overview#asynchronous-model).
 - **Pick an entrypoint task name.** There's no `@workflow`, so the top-level task is just a task (commonly `main`); run it with `flyte run module.py main`.
-- **Type annotations are more lenient.** Flyte 2 will pickle untyped I/O rather than rejecting it at registration.
+- **Type annotations are more lenient for inputs.** Flyte 2 pickles task parameters that have no type annotation rather than rejecting them at registration. Return values still need an annotation: a task without one has no outputs, and returning a value from it fails the task.
 - **Keep orchestration lightweight.** A task that calls other tasks acts as a driver pod. Avoid heavy CPU work in it — see [Driver pod requirements](#driver-pod-requirements) below.
 
 ## Non-deterministic behavior
@@ -38,7 +38,7 @@ For example, assume you have the following tasks
 @env.task
 async def t1():
     val = get_int_input()
-    await t2(int=val)
+    await t2(val=val)
 
 @env.task
 async def t2(val: int): ...
@@ -57,9 +57,9 @@ async def t1():
     now = datetime.now()
 
     if now.second % 2 == 0:
-        await t2(int=val)
+        await t2(val=val)
     else:
-        await t3(int=val)
+        await t3(val=val)
 ```
 
 Here, depending on what time it is, either `t2` or `t3` may end up running.
