@@ -59,7 +59,7 @@ transitively, so you only ever name the entry-point app:
 >    Union.ai, so `env2` fails at startup.
 > 2. Let `app2` call `app1`. `env1` sets `requires_auth=True` and the proxy's
 >    client sends no credentials, so its requests are rejected. Send a Union API
->    key in the `Authorization` header, or set `requires_auth=False` on `env1`.
+>    key in an `Authorization: Bearer <your-api-key>` header, or set `requires_auth=False` on `env1`.
 >    With `requires_auth=False`, anyone who has `app1`'s URL can call it.
 {{< /markdown >}}
 {{< /variant >}}
@@ -182,8 +182,8 @@ public URL, not the cluster-internal endpoint pattern that the comment in the
 CPU app's lifespan mentions (see
 [Getting an upstream app's endpoint](#getting-an-upstream-apps-endpoint)).
 The GPU app sets `requires_auth=True` and the CPU app's client sends no
-credentials, so on Union.ai add a Union API key to the client's `Authorization`
-header. The GPU app still gets
+credentials, so on Union.ai add an
+`Authorization: Bearer <your-api-key>` header with a Union API key to the client. The GPU app still gets
 its own public URL (on Union.ai, every app does):
 
 {{< code file="/unionai-examples/v2/user-guide/build-apps/serving_graphs/image_classification.py" fragment=deploy lang=python >}}
