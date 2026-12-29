@@ -74,7 +74,6 @@ The control plane refuses a request over its limit with `RESOURCE_EXHAUSTED`.
 | Managed secrets | ✓ | ✓ |
 | Customer-owned secrets backend (Vault and similar) | – | ✓ |
 | CMEK (customer-managed encryption keys) | – | ✓ |
-| BYOK (bring your own key) | – | ✓ |
 
 ### Networking
 
