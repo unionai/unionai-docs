@@ -118,7 +118,7 @@ From the run view, select an action to see its logs, phases, inputs, and outputs
 
 {{< variant union >}}
 {{< markdown >}}
-When an action has more than one attempt, the run view has an attempt picker that lists them. Where your Union control plane reports retry budgets, the picker names, under each failed attempt, the retry limit the failure counted against, user or system, and the failure's position among the failures that limit allows. For example, a task with `retries=1` that fails twice shows `User error · failure 1 of 2` and `User error · failure 2 of 2`. A limit of N retries allows N + 1 failures. Attempts that didn't fail have no such line. See [User and system failures](../task-configuration/retries-and-timeouts#user-and-system-failures) for which failures count against which limit.
+When an action has more than one attempt, the run view has an attempt picker. Under each failed attempt, the picker shows the kind of failure, `User error` or `System error`, and its count against that kind's retry limit. For example, if a task with `retries=1` raises an exception twice, the picker shows `User error · failure 1 of 2` and `User error · failure 2 of 2`. See [User and system failures](../task-configuration/retries-and-timeouts#user-and-system-failures) for which failures count against which limit.
 {{< /markdown >}}
 {{< /variant >}}
 
