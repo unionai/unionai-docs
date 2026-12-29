@@ -14,7 +14,7 @@ Each image version is identified by its digest. A build that produces a digest a
 
 ## Browse images in the UI
 
-On the project's **Artifacts** page, select the **Images** tab. The list shows one row per image name:
+In the project sidebar, under **Infrastructure**, select **Images**, or select the **Images** tab on the project's **Artifacts** page. The list shows one row per image name:
 
 | Column | Shows |
 |--------|-------|
