@@ -53,14 +53,14 @@ transitively, so you only ever name the entry-point app:
 {{< variant union >}}
 {{< markdown >}}
 > [!WARNING]
-> On Union.ai, `env2` as shown fails at startup: its `AppEndpoint` parameter
-> keeps the default `public=False`, which doesn't resolve on Union.ai (see
-> [Getting an upstream app's endpoint](#getting-an-upstream-apps-endpoint)).
-> Remove the `app1_url` parameter and the `/app1-url` route that reads it,
-> and use `env1.endpoint`, as `app2`'s proxy endpoint already does. On
-> Union.ai `env1.endpoint` is `app1`'s public URL, and the proxy's client sends
-> no credentials, so its calls reach `app1` only if `app1`'s URL accepts
-> unauthenticated requests.
+> On Union.ai, this example needs two changes:
+>
+> 1. Set `public=True` on the `AppEndpoint`. A private one doesn't resolve on
+>    Union.ai, so `env2` fails at startup.
+> 2. Let `app2` call `app1`. `env1` sets `requires_auth=True` and the proxy's
+>    client sends no credentials, so its requests are rejected. Send a Union API
+>    key in the `Authorization` header, or set `requires_auth=False` on `env1`.
+>    With `requires_auth=False`, anyone who has `app1`'s URL can call it.
 {{< /markdown >}}
 {{< /variant >}}
 
@@ -76,8 +76,8 @@ and to the app's public URL otherwise. A `flyte.app.AppEndpoint` parameter
 with the default `public=False` resolves only from
 `INTERNAL_APP_ENDPOINT_PATTERN`: when it isn't set, the app fails at startup
 with `ValueError: Environment variable INTERNAL_APP_ENDPOINT_PATTERN is not set
-to create a private url.` Union.ai doesn't set this variable on app pods, so on
-Union.ai use `env.endpoint`. When you serve locally, only `env.endpoint`
+to create a private url.` Union.ai doesn't set this variable on app pods, so
+there use `env.endpoint`, or `AppEndpoint` with `public=True`. When you serve locally, only `env.endpoint`
 resolves, to `http://localhost:<port>`. A `flyte.app.AppEndpoint` parameter's
 environment variable holds the parameter's string form
 (`type='string' app_name='...' public=False`) instead of a URL.
@@ -181,8 +181,9 @@ calls the GPU app at `gpu_env.endpoint`. On Union.ai that's the GPU app's
 public URL, not the cluster-internal endpoint pattern that the comment in the
 CPU app's lifespan mentions (see
 [Getting an upstream app's endpoint](#getting-an-upstream-apps-endpoint)).
-The CPU app's client sends no credentials, so there its calls reach the GPU
-app only if the GPU app's URL accepts unauthenticated requests. The GPU app still gets
+The GPU app sets `requires_auth=True` and the CPU app's client sends no
+credentials, so on Union.ai add a Union API key to the client's `Authorization`
+header. The GPU app still gets
 its own public URL (on Union.ai, every app does):
 
 {{< code file="/unionai-examples/v2/user-guide/build-apps/serving_graphs/image_classification.py" fragment=deploy lang=python >}}
@@ -286,4 +287,4 @@ simpler to operate.
 3. **Pick the right wire format**: For tensor-shaped payloads, send raw bytes over `application/octet-stream` instead of JSON.
 4. **Size each node independently**: GPU narrow, CPU wide; use scale-to-zero (`replicas=(0, N)`) for bursty downstream services.
 5. **Authentication**: `requires_auth` (default `True`) doesn't make an app internal-only. On Union.ai, it only controls whether an app accepts unauthenticated requests: an app that only other apps call still has a public URL.
-6. **Endpoint access**: Prefer `app_env.endpoint` for in-module references; use `flyte.app.AppEndpoint` parameters when the upstream env isn't importable, except on Union.ai, where an `AppEndpoint` with the default `public=False` fails at startup.
+6. **Endpoint access**: Prefer `app_env.endpoint` for in-module references; use `flyte.app.AppEndpoint` parameters when the upstream env isn't importable, with `public=True` on Union.ai.
