@@ -41,10 +41,10 @@ asyncio.run(main())
 
 Initialize `flyte` with a project and a domain before you open a session. Sessions are created there, as runs of their own.
 
-From outside your cluster, calls to a session go to the data plane that serves it, signed in the way you initialized `flyte`. That data plane must have the sandbox session route turned on. On a BYOC data plane, ask your Union.ai solutions team. Self-managed data planes don't offer the route yet, so calls from outside the cluster to their sessions fail. Commands, files, ports, commits, and snapshots all work as they do in a task.
+From outside your cluster, calls to a session go to the data plane that serves it, signed in the way you initialized `flyte`. Commands, files, ports, commits, and snapshots all work as they do in a task. If these calls fail on a Union-Managed data plane, ask your Union.ai solutions team to turn on its sandbox session route. Self-Managed data planes don't serve calls from outside the cluster: run the driver as a task or an app in the cluster instead.
 
 > [!NOTE] Calls from outside the cluster are slower
-> Each call from outside the cluster makes a network round trip through Union.ai, so commands take noticeably longer than the few milliseconds they take from a task or an app. For high-volume workloads, such as many parallel RL rollouts, run the driver as a task or an app in your cluster.
+> Each call from outside the cluster makes a network round trip to your data plane, so commands take noticeably longer than the few milliseconds they take from a task or an app. For high-volume workloads, such as many parallel RL rollouts, run the driver as a task or an app in your cluster.
 
 For runs with nobody at the keyboard, sign in with an API key. A browser sign-in that expires in the middle of a run waits for you to sign in again.
 
