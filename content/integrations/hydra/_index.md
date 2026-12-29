@@ -268,7 +268,7 @@ Whenever an override starts with `hydra/`, the plugin invokes the full Hydra run
 
 Use `run_options` to pass Flyte runtime options through to every job:
 
-```python{hl_lines=["8-14"]}
+```python{hl_lines=["8-13"]}
 runs = hydra_sweep(
     pipeline,
     config_path="conf",
@@ -277,7 +277,6 @@ runs = hydra_sweep(
     dataset="s3://my-bucket/imagenet",
     mode="remote",
     run_options={
-        "name": "my-training-sweep",
         "service_account": "default",
         "copy_style": "all",
         "raw_data_path": "s3://my-bucket/raw-data",
@@ -288,7 +287,7 @@ runs = hydra_sweep(
 
 ## Flyte CLI (`flyte hydra run`)
 
-`flyte hydra run` is registered through the `flyte.plugins.cli.commands` entry point. It loads a task from a Python file, composes a Hydra config, and runs the task without requiring the script to have its own `@hydra.main` function. It also inherits the relevant flags from `flyte run` (`--project`, `--domain`, `--image`, `--name`, `--service-account`, `--raw-data-path`, `--copy-style`, `--debug`, `--local`, `--follow`).
+`flyte hydra run` is registered through the `flyte.plugins.cli.commands` entry point. It loads a task from a Python file, composes a Hydra config, and runs the task without requiring the script to have its own `@hydra.main` function. It also inherits the relevant flags from `flyte run` (`--project`, `--domain`, `--image`, `--name`, `--service-account`, `--raw-data-path`, `--copy-style`, `--debug`, `--local`, `--follow`). Don't pass `--name` with `--multirun`: every job in the sweep asks for the same run name, so on a remote backend only the first job runs.
 
 ### Single run
 
@@ -355,7 +354,7 @@ flyte hydra run --multirun --config-path conf --config-name training \
 
 ### `--follow` and `--no-wait`
 
-`--follow` streams logs from the launched run after submission; it implies waiting and cannot be combined with `--no-wait`. `--no-wait` returns immediately after submission and skips log streaming.
+`--follow` shows each run's logs after all remote runs reach a terminal phase, but only for runs that succeeded. A run that ends in any other phase shows no logs: open the URL printed when it was submitted. `--follow` can't be combined with `--no-wait`. `--no-wait` returns right after submission and shows no logs.
 
 ### Shell completion
 
