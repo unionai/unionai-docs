@@ -49,9 +49,7 @@ The data plane enforces several layers of Kubernetes security to protect workloa
 
 **Kubernetes RBAC** restricts what each service account can do within the cluster. Platform components have scoped permissions for their specific functions, and task pods run under service accounts with minimal privileges.
 
-**Network policies** control pod-to-pod communication within the cluster, limiting lateral movement in the event of a container compromise.
-
-**Resource quotas and limit ranges** prevent any single workload from consuming all cluster resources, providing both stability and a degree of isolation between tenants and projects.
+**Resource quotas** on each project namespace limit how much CPU, memory, and GPU its workloads can use, providing both stability and a degree of isolation between projects. Union-Managed data planes create them. A Self-Managed data plane creates them only in multi-namespace mode with `clusterresourcesync.enabled: true` (see [Kubernetes RBAC](../../deployment/selfmanaged/kubernetes-rbac#choose-a-scope)).
 
 **Pod security contexts** enforce non-root execution for platform components, reducing the impact of container escape vulnerabilities.
 
@@ -112,7 +110,7 @@ RBAC controls govern which users and service accounts can deploy applications an
 
 ### Kubernetes security
 
-**Reviewer focus:** Confirm that Kubernetes RBAC, network policies, resource quotas, and pod security contexts are in place and correctly scoped.
+**Reviewer focus:** Confirm that Kubernetes RBAC, resource quotas, and pod security contexts are in place and correctly scoped.
 
 **How to verify:**
 
@@ -122,19 +120,13 @@ RBAC controls govern which users and service accounts can deploy applications an
    kubectl get clusterrolebindings | grep union
    ```
 
-2. Check network policies across namespaces:
-
-   ```bash
-   kubectl get networkpolicies -A
-   ```
-
-3. Verify resource quotas:
+2. Verify resource quotas (Union-Managed, or Self-Managed in multi-namespace mode with `clusterresourcesync.enabled: true`):
 
    ```bash
    kubectl get resourcequotas -A
    ```
 
-4. Inspect pod security contexts:
+3. Inspect pod security contexts:
 
    ```bash
    kubectl get pods -n <namespace> -o jsonpath='{.items[0].spec.securityContext}'
