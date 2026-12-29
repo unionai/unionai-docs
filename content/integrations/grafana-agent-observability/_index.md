@@ -140,12 +140,7 @@ Steps the resumed run replayed from its durable log appear marked `flyte.replaye
 
 ## Framework coverage
 
-All six frameworks in the table above capture generations and tool calls. Two capture more:
-
-| Framework   | Also captures                                                                         |
-| ----------- | ------------------------------------------------------------------------------------- |
-| `langgraph` | Workflow steps, so non-LLM nodes (routing, retrieval) appear too                      |
-| `claude`    | Model turns read off the SDK's message stream, via a call wrapper rather than options |
+All six frameworks in the table above capture generations and tool calls. For `claude`, generations are model turns read off the SDK's message stream, so `init()` registers a call wrapper around the adapter's call instead of attaching handlers to its options.
 
 Adapters without an agento11y integration package, crewai and mistral among them, still work: their runs are traced and their tasks and tool calls appear as spans. Only the generations are not captured automatically. [Record them by hand](#recording-generations-by-hand).
 
