@@ -131,13 +131,7 @@ ctx = flyte.ctx().custom_context
 value = ctx.get("key")
 ```
 
-You can also use `flyte.get_custom_context()`. It returns the same key/value pairs as `flyte.ctx().custom_context`, minus the keys Flyte reserves for internal use.
-
-{{< variant union >}}
-{{< markdown >}}
-For example, in a [forked run](../task-deployment/fork-runs) with action overrides, `flyte.ctx().custom_context` also includes `_u_action_overrides`.
-{{< /markdown >}}
-{{< /variant >}}
+The shorthand `flyte.get_custom_context()` returns the same key/value pairs, without the keys Flyte reserves for internal use.
 
 Values are always strings, so parse as needed:
 
