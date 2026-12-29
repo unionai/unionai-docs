@@ -95,7 +95,7 @@ flyte edit settings --from-file org-settings.yaml
 ```
 
 > [!WARNING]
-> `flyte edit settings --from-file` replaces every setting the organization overrides, and applies without asking you to confirm. A file that contains only `app.app_dns_strategy` clears all the organization's other settings. Always start from the exported file.
+> `flyte edit settings --from-file` replaces the settings the organization overrides, and applies without asking you to confirm. A file that contains only `app.app_dns_strategy` clears the organization's other settings, except `app.disallow_anonymous`, which keeps its stored value. Always start from the exported file.
 
 This applies to apps on every cluster in the organization. Apps on clusters that still serve apps publicly also move to their cluster's URL, which those clusters publish, so they keep working; links to their old tenant-wide URL stop reaching them.
 
