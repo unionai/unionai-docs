@@ -652,8 +652,7 @@ default), so an exporter that is down longer than that misses them.
 By default the Run Logs pane reads a task's logs from its pod, so they are unavailable
 once the pod is deleted (for example, an earlier attempt's pod after a retry). If a
 collector such as Promtail or Alloy ships pod logs to Loki, the `dataproxy` can read
-them from Loki instead. The Flyte v2.0.59 release notes are the first to list this
-feature.
+them from Loki instead. Requires Flyte v2.0.59 or later.
 
 Set `configuration.dataproxy.logs.streamers` to `[k8s, loki]` and
 `configuration.dataproxy.logs.loki.url` to your Loki base URL. The `dataproxy` tries the
@@ -694,7 +693,7 @@ The keys under `configuration.dataproxy.logs.loki`:
 - **Tied timestamps.** If more than `pageSize` entries share one timestamp, those beyond
   `pageSize` are skipped.
 - **Startup.** An unknown or repeated streamer name, a `loki` streamer without `url`, an
-  invalid `queryTemplate`, or a `pageSize` that isn't positive stops the `dataproxy` from
+  invalid `queryTemplate`, a `pageSize` that isn't positive, or a credential file that can't be read stops the `dataproxy` from
   starting, with `failed to configure log streamer`.
 
 ## Configuring passwords from Secrets
