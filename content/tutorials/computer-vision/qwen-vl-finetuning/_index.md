@@ -146,7 +146,7 @@ If training fails with a user error (`flyte.errors.RuntimeUserError` or a subcla
 
 {{< code file="/unionai-examples/v2/tutorials/qwen_vl_frozen_backbone_finetuning/tasks.py" fragment="recovery-handler" lang="python" >}}
 
-A run recovered this way still produces useful output: the latest checkpoint saved before the failure (`latest.ckpt`, not the best-scoring checkpoint), along with a partial training report. To resume from that point, pass the recovery artifact as `resume_training_artifacts` on the next run. The training task downloads it, finds the most recent `.ckpt` file, and passes it to `trainer.fit()` as `ckpt_path`. Training picks up at the last saved epoch with optimizer state and metrics history intact.
+A run recovered this way still produces useful output: a `latest.ckpt` checkpoint (not the best-scoring checkpoint), along with a partial training report. When `trainer.fit()` raises, the training task saves and uploads `latest.ckpt` once more before failing. If that save succeeds on every worker, the recovered checkpoint holds the training state at the moment of failure. Otherwise, it is the one uploaded after the last validation epoch, if one has finished. To resume from that point, pass the recovery artifact as `resume_training_artifacts` on the next run. The training task downloads it, finds the most recent `.ckpt` file, and passes it to `trainer.fit()` as `ckpt_path`. Training picks up from that checkpoint with optimizer state and metrics history intact.
 
 The recovery URI is constructed from the configurable base path and the run name:
 
