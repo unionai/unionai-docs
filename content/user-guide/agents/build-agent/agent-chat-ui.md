@@ -110,7 +110,7 @@ if __name__ == "__main__":
     print(f"Deployed Chat Analytics Agent: {app_handle.url}")
 ```
 
-`CHAT_HTML` is the embedded front-end (a single HTML string with the chat markup, styles, and a small fetch-based client that POSTs to `/api/chat` and renders the returned code and summary). `ALL_TOOLS` is the agent's tool registry. Keeping both in their own modules means adding a tool is the only change required; the agent auto-generates its system prompt from each tool's signature and docstring.
+`CHAT_HTML` is the embedded front-end (a single HTML string with the chat markup, styles, and a small fetch-based client that POSTs to `/api/chat` and renders the returned code and summary). `ALL_TOOLS` is the agent's tool registry. Keeping both in their own modules means adding a tool is the only change required; the agent auto-generates its system prompt from each tool's signature and docstring. The built-in `Agent` always leaves `charts` empty; the field is there for a custom `AgentProtocol` agent that fills it in.
 
 To serve locally, install the app's packages and export `ANTHROPIC_API_KEY` in your shell: local serving doesn't fetch secrets from {{< key product_name >}}.
 
