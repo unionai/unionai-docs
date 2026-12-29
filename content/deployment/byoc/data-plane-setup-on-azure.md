@@ -30,7 +30,7 @@ In Azure, you need Contributor on the subscription and the right to assign roles
 
    ![The Size & region step: cluster name prod, region centralus (Iowa), the two sizing questions, and the Basic, Standard and Advanced size cards with Standard recommended](../../_static/images/deployment/connect-wizard/azure-size-and-region.png)
 
-6. On **Review & launch**, check the summary and use **Edit** to change a section. Select the checkbox that agrees to usage-based billing, then select **Create cluster**. The console opens the cluster's page. Nothing is created in your subscription yet.
+6. On **Review & launch**, check the summary and use **Edit** to change a section. Select the checkbox that agrees to usage-based billing under Union.ai's Terms of Service (linked below the checkbox), then select **Create cluster**. The console opens the cluster's page. Nothing is created in your subscription yet.
 7. On the cluster's page, select **Approve in Cloud Shell**. The console copies the setup script and opens Azure Cloud Shell in a new tab. Choose **Bash**, paste the script, and run it. Any terminal where the Azure CLI (`az`) is signed in works too. The script is safe to run again.
 
    ![The cluster's page before the line is submitted: Finish setup in Azure, with the setup script, Approve in Cloud Shell, and the Line printed by the setup script field with Submit](../../_static/images/deployment/connect-wizard/azure-approve.png)

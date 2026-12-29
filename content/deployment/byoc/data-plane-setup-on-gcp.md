@@ -29,7 +29,7 @@ The project must have a billing account linked: the setup script enables the Com
 
    ![The Size & region step: cluster name prod, region us-central1 (Iowa), the two sizing questions, and the Basic, Standard and Advanced size cards with Standard recommended](../../_static/images/deployment/connect-wizard/gcp-size-and-region.png)
 
-6. On **Review & launch**, check the summary and use **Edit** to change a section. Select the checkbox that agrees to usage-based billing, then select **Create cluster**. The console opens the cluster's page. Nothing is created in your project yet.
+6. On **Review & launch**, check the summary and use **Edit** to change a section. Select the checkbox that agrees to usage-based billing under Union.ai's Terms of Service (linked below the checkbox), then select **Create cluster**. The console opens the cluster's page. Nothing is created in your project yet.
 7. On the cluster's page, copy the setup script and select **Approve in Cloud Shell**. Cloud Shell opens on your project in a new tab. Paste the script and run it. Any terminal where `gcloud` is signed in as an owner of the project works too. The script is safe to run again.
 
    ![The cluster's page before the script has run: Finish setup in Google Cloud, with the setup script, a copy button and Approve in Cloud Shell](../../_static/images/deployment/connect-wizard/gcp-approve.png)

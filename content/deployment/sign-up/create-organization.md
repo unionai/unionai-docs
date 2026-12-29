@@ -35,7 +35,7 @@ The organization is the top-level workspace in Union.ai. It is where your projec
 
 2. **Preferred Union region.** This is where your control plane runs. The control plane is the Union.ai service that manages your workflows, metadata, and user interface. You should choose the region closest to where you plan to install your data plane.
 
-3. Select **Create Organization**.
+3. Select **Create organization**. Above the button, the form notes that by creating an organization you agree to Union.ai's Terms of Use and Privacy Policy, which open in a new tab. If you came from AWS Marketplace, the form doesn't show this notice.
 
 Union.ai sets up your organization in about thirty seconds. You'll see each step complete: receiving the request, creating the organization, setting up sign-in, preparing your workspace, and finalizing.
 
