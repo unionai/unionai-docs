@@ -21,14 +21,6 @@ Tasks and apps can call a hosted model API using a key from your own provider ac
 
 When a task makes the call, you can give it the task's retries, caching, and concurrency limits, and the run records the task's inputs and outputs. A call from an app doesn't get these. See [Make provider calls reliable](#make-provider-calls-reliable). To run an agent on a provider's model, see [Run agents](#run-agents).
 
-{{< variant union >}}
-{{< markdown >}}
-
-This works on both Union-Managed and Self-Managed deployments. To add budgets, fallbacks, and guardrails, route the same calls through the [Inference Gateway](#choose-direct-calls-or-the-gateway).
-
-{{< /markdown >}}
-{{< /variant >}}
-
 ## Supported providers
 
 These guides cover setup and a complete task for the most common providers:
@@ -127,18 +119,6 @@ A provider returns 429 when you reach a rate limit, and some return 503 while th
 
 See [Retries and timeouts](../../tasks/task-configuration/retries-and-timeouts) and [Controlling parallel execution](../../tasks/task-programming/controlling-parallelism).
 
-{{< variant union >}}
-{{< markdown >}}
-
-### Fall back to another model
-
-A task retry calls the same model again. Through the [Inference Gateway](../inference-gateway/_index), a request can also name fallback models. If the primary model fails, the gateway tries each fallback in turn, so a provider outage doesn't fail the task. See [Fallbacks](../inference-gateway/virtual-keys#fallbacks).
-
-Task retries don't help with a 402 or a `model_blocked` 403 from the gateway. A 402 means the key has reached its budget, and a `model_blocked` 403 means the model isn't on the key's allowlist. A `guardrail_blocked` 403 means a guardrail refused the prompt or the model's answer. See [Errors](../inference-gateway/virtual-keys#errors). To fail the task at once on a 402 or a `model_blocked` 403 instead of using up its retries, catch it and raise `flyte.errors.NonRecoverableError`. See [Skip retries for failures that can't be fixed](../../tasks/task-configuration/retries-and-timeouts#skip-retries-for-failures-that-cant-be-fixed).
-
-{{< /markdown >}}
-{{< /variant >}}
-
 ### Keep finished calls when a task retries
 
 When one task makes several calls in sequence, decorate the call with `@flyte.trace`. If the task fails and retries, the calls that finished replay their recorded answers instead of calling the provider again:
@@ -174,26 +154,6 @@ To run an agent built with a provider's agent SDK, use the matching plugin. An `
 
 For other providers, use a framework that supports several model providers, such as LangChain or Pydantic AI. See [Agent frameworks](../../../integrations/agents/_index).
 
-{{< variant union >}}
-{{< markdown >}}
-
-## Choose direct calls or the gateway
-
-Calling a provider directly needs the fewest moving parts. The [Inference Gateway](../inference-gateway/_index) puts providers behind one endpoint. In the console, you can add OpenAI, Anthropic, Amazon Bedrock, Vertex AI, Fireworks, TypeSafe, and Gemini. The console lists other providers but greys them out, with the tooltip "Coming soon. Ask Union for access."
-
-| | Direct call | Inference Gateway |
-|---|---|---|
-| **Key your code holds** | The provider's API key | A virtual key with its own budget and rate limit |
-| **Change provider** | Change the base URL, key, and model | Change the model name |
-| **Provider outage** | Handle it in your code | Fall back to another model |
-| **Prompt and answer checks** | Write them into each task or app | Global guardrails on every call |
-| **Spend across teams** | One view per provider account | One view per virtual key |
-
-To move to the gateway, [add the provider](../inference-gateway/providers#add-a-hosted-provider) with an organization-wide secret, then [point your client at the gateway](../inference-gateway/use-from-tasks-and-apps).
-
-{{< /markdown >}}
-{{< /variant >}}
-
 ## Keep keys safe
 
 - **Never return a key from a task.** Task outputs are written in plaintext to your object store and appear in the UI and in downstream tasks.
@@ -210,11 +170,3 @@ The secret's scope doesn't cover the task's project and domain. List secrets wit
 
 **The provider returns 429:**
 You've reached a rate limit on your provider account. Add retries with backoff and lower the map's `concurrency`, as in [Make provider calls reliable](#make-provider-calls-reliable). Check the limits and your usage in the provider's console.
-
-{{< variant union >}}
-{{< markdown >}}
-
-Through the Inference Gateway, the virtual key's own rate limit can also reject a call. Check the key's limit in **Settings → Inference Gateway → Virtual keys**.
-
-{{< /markdown >}}
-{{< /variant >}}

@@ -3,7 +3,7 @@ title: Use from your laptop
 description: Reach the Inference Gateway from local tools, either through a public endpoint or behind Union sign-in with flyte proxy app.
 icon: laptop
 weight: 6
-variants: -flyte +union
+variants: -flyte -union
 ---
 
 # Use from your laptop

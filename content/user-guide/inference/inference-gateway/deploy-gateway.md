@@ -3,7 +3,7 @@ title: Deploy the gateway
 description: Place the Inference Gateway on a cluster, size it for your request rate, and choose who can reach it.
 icon: rocket-takeoff
 weight: 1
-variants: -flyte +union
+variants: -flyte -union
 ---
 
 # Deploy the gateway

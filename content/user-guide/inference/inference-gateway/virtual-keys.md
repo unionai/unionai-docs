@@ -3,7 +3,7 @@ title: Virtual keys
 description: Issue Inference Gateway keys with budgets, rate limits, model allowlists, and fallbacks.
 icon: key
 weight: 3
-variants: -flyte +union
+variants: -flyte -union
 ---
 
 # Virtual keys

@@ -359,7 +359,6 @@ Most pages under **Settings** in the console have `flyte` CLI equivalents. Comma
 | **User Management** (**OAuth Apps** tab) | `flyte create api-key`, `flyte get api-key`, `flyte delete api-key` | `flyteplugins-union` |
 | **Clusters** (shown to users who can view clusters) | `cluster` and `cluster-pool` commands | `flyteplugins-union` |
 | **Queues** (shown to users who can view queues) | `queue` commands | `flyteplugins-union` |
-| **Inference Gateway** | None: console only | - |
 
 The [Flyte CLI reference](../../../api-reference/flyte-cli) lists every command and its options.
 

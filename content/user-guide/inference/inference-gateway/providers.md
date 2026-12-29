@@ -3,7 +3,7 @@ title: Providers
 description: Add hosted model providers and self-hosted vLLM or SGLang models to the Inference Gateway.
 icon: cloud
 weight: 2
-variants: -flyte +union
+variants: -flyte -union
 ---
 
 # Providers

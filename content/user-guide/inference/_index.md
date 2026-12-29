@@ -25,14 +25,4 @@ Choose how to run a model based on where it lives and how you call it:
 
 Most hosted providers, and vLLM, SGLang, Ollama, and llama.cpp endpoints, expose the OpenAI API or an API compatible with it. Code written against the OpenAI SDK moves between them by changing the base URL, the API key, and the model name. Some providers, such as Anthropic, need their own SDK. See [Providers](./providers/_index#providers-with-their-own-sdk).
 
-{{< variant union >}}
-{{< markdown >}}
-
-## Route calls through the Inference Gateway
-
-The [Inference Gateway](./inference-gateway/_index) puts one endpoint in front of hosted providers, including Fireworks, and the models you serve with vLLM or SGLang. It adds budgets, fallbacks between providers, and guardrails. See [Choose direct calls or the gateway](./providers/_index#choose-direct-calls-or-the-gateway).
-
-{{< /markdown >}}
-{{< /variant >}}
-
 {{< subpage-cards >}}

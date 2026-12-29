@@ -3,7 +3,7 @@ title: Usage
 description: Track spend, requests, errors, tokens, and latency over time for each virtual key on your Inference Gateway.
 icon: graph-up
 weight: 4
-variants: -flyte +union
+variants: -flyte -union
 ---
 
 # Usage

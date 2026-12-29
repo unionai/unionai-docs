@@ -3,7 +3,7 @@ title: Decisions
 description: Send a state and named questions to the Inference Gateway's POST /v1/decisions endpoint and get a typed answer to each.
 icon: sliders
 weight: 7
-variants: -flyte +union
+variants: -flyte -union
 ---
 
 # Decisions

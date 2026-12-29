@@ -48,13 +48,3 @@ An `AppEnvironment` takes the same `secrets` argument, and the app reads the sam
 ## Use a Bedrock API key
 
 Pass a Bedrock API key to the OpenAI SDK as `api_key`. AWS recommends short-term keys for production, which you'd need to refresh in the secret before they expire.
-
-{{< variant union >}}
-{{< markdown >}}
-
-## Route calls through the Inference Gateway
-
-To add budgets, fallbacks, and guardrails, [add Amazon Bedrock to the Inference Gateway](../inference-gateway/providers#add-a-hosted-provider) with an organization-wide secret, then [point your client at the gateway](../inference-gateway/use-from-tasks-and-apps). The gateway can't use the project-scoped secret created above, so store the key again without `--project` and `--domain`. If your organization has more than one cluster pool, also pass `--cluster-pool` with the gateway's pool. See [Org-wide secrets in a multi-cluster deployment](../../tasks/task-configuration/secrets#org-wide-secrets-in-a-multi-cluster-deployment) and [Choose direct calls or the gateway](./_index#choose-direct-calls-or-the-gateway).
-
-{{< /markdown >}}
-{{< /variant >}}
