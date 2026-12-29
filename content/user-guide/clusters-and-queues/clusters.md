@@ -583,7 +583,10 @@ turn them on for a Self-Managed data plane, see
 
 Nodes that don't report GPU capacity, such as a node scaling down, aren't
 counted as GPUs. A pool with such nodes has a **Show *n* nodes not reporting
-GPUs** toggle that adds them to the heatmap.
+GPUs** toggle that adds them to the heatmap. A node with a critical GPU fault
+or a quarantine stays in the heatmap without the toggle, even after it stops
+reporting its GPUs, and you can still open it in the drawer. On a
+Self-Managed data plane, this needs the `dataplane` chart at 2026.12.6 or later.
 
 Hover over a cell for its details, or select it to open the node in a drawer.
 From the drawer, open one GPU's metrics: utilization, memory, power,
@@ -594,6 +597,26 @@ Self-Managed data plane, the `dataplane` chart installs the exporter only when
 the time a pod held the GPU, from the charts or the searchable activity menu
 to see its summary, with separate links to its action and its run where they
 are known.
+
+For a node with a GPU fault or a quarantine, the drawer sums up its current
+state. Below the node's GPUs, the drawer lists its recent GPU faults, newest
+first, including faults since released: when each happened, the affected GPU,
+and the fault's code. Focus or hover over a fault's time for the
+full timestamp, or over its code for what it means. A GPU's charts show its
+faults alongside its activity: each fault is marked at its time, with a line
+saying how it ended: the node is still quarantined or not quarantined yet, a
+release lifted the quarantine at a given time, the GPU was back in use at a
+given time, or the fault has since cleared. The chart shades each fault until
+its release or the GPU's return to use, or to the chart's end while the fault is
+current, and doesn't shade one that has since cleared. An activity during which
+the GPU faulted says so in its summary.
+
+The fault history and release times come from GPU quarantine, which keeps each
+node's 10 most recent faults while it's on, including in dry run. In dry run,
+quarantine records faults but no releases. Without GPU quarantine,
+the drawer and charts show only the node's current fault. On a Self-Managed
+data plane, the history needs the `dataplane` chart at 2026.12.6 or later; see
+[GPU fault handling](../../deployment/selfmanaged/configuration/gpu-fault-handling).
 
 A GPU split into MIG slices lists each slice in the drawer, with what holds it
 and links to its action and run where they are known. The GPU's charts show
