@@ -101,7 +101,7 @@ The data plane reaches Object Storage through its S3 Compatibility API with an a
 
 #### 1. Generate a customer secret key
 
-Create a [Customer Secret Key](https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm#s3) for S3 Compatibility API access. The key acts as the user it belongs to, so that user needs a group policy that allows `manage objects` on the metadata and fast registration buckets:
+Create a [Customer Secret Key](https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm#s3) for S3 Compatibility API access. The key acts as the user it belongs to, so that user needs a group policy that allows `read buckets` and `manage objects` on the metadata and fast registration buckets:
 
 ```bash
 export USER_OCID=<YOUR_USER_OCID>
@@ -114,7 +114,7 @@ oci iam customer-secret-key create \
 > [!NOTE]
 > The command output contains the secret key value. Save it immediately; it cannot be retrieved again.
 
-Put the user in an IAM group and create a policy for that group with one statement per bucket, for example `Allow group <GROUP_NAME> to manage objects in compartment id <COMPARTMENT_ID> where target.bucket.name='<BUCKET_PREFIX>-metadata'` and the same statement for `<BUCKET_PREFIX>-fast-reg`.
+Put the user in an IAM group and create a policy for that group with two statements per bucket, for example `Allow group <GROUP_NAME> to read buckets in compartment id <COMPARTMENT_ID> where target.bucket.name='<BUCKET_PREFIX>-metadata'` and `Allow group <GROUP_NAME> to manage objects in compartment id <COMPARTMENT_ID> where target.bucket.name='<BUCKET_PREFIX>-metadata'`, and the same two statements for `<BUCKET_PREFIX>-fast-reg`.
 
 You will configure these credentials in the Helm values file during deployment (see step 4 in [Deploy the dataplane](../deploy/_index)).
 
@@ -160,4 +160,4 @@ On top of the base file, set these keys, including the Object Storage endpoint, 
 - Set `storage.bucketName` and `storage.fastRegistrationBucketName` to your Object Storage bucket name(s).
 - Set `storage.region` to your OCI region.
 - Set `storage.endpoint` to your Object Storage S3 Compatibility API endpoint, `https://<TENANCY_NAMESPACE>.compat.objectstorage.<REGION>.oraclecloud.com`. Keep `storage.provider` at its default, `compat`.
-- Set `storage.accessKey` and `storage.secretKey` to your customer secret key's access key and secret key.
+- Set `storage.accessKey` and `storage.secretKey` to your customer secret key's access key and secret key. To keep them out of the values file, reference a Kubernetes Secret with `storage.credentialsSecretRef`, as on [Generic Kubernetes](./generic#deploy-configuration).
