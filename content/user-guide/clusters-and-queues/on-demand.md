@@ -163,8 +163,9 @@ completed and the CPU, memory, and GPU minutes they used over the last 6 hours, 
 
 ## Change storage, rotate keys, or disable
 
-- **Edit storage or rotate keys** from the same **Union On-Demand** section. Keep the old key valid
-  until runs that started before the rotation finish.
+- **Edit storage or rotate keys** from the same **Union On-Demand** section: select **Edit settings**,
+  then **Edit storage** on the **Storage** tab. Keep the old key valid until runs that started before
+  the rotation finish.
 - **Moving to a different bucket** leaves earlier outputs and cache entries behind, so a cache hit
   on an earlier output fails.
 - **Disable** removes the queue from your organization and deletes your storage settings. To
