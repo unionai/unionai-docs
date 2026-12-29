@@ -14,13 +14,26 @@ Triggers are deployed with their task, and you can switch them off without delet
 
 We recommend that you define your triggers in code together with your tasks and deploy them together.
 
-The Union UI displays:
+The {{< key product_name >}} UI displays:
 
+{{< variant union >}}
+{{< markdown >}}
 * `Owner` - who last deployed the trigger.
 
 * `Last updated` - who last activated or deactivated the trigger and when. Redeploying an existing trigger without changing whether it's active leaves `Last updated` as it was. It can then name someone other than the `Owner`.
 
 * `Last Run` - when was the last run created by this trigger.
+{{< /markdown >}}
+{{< /variant >}}
+{{< variant flyte >}}
+{{< markdown >}}
+* `Owner` - doesn't identify who deployed the trigger. The open-source Flyte backend doesn't record who deploys, activates or deactivates a trigger.
+
+* `Last updated` - when the trigger was last activated or deactivated. Redeploying an existing trigger without changing whether it's active leaves `Last updated` as it was.
+
+* `Last Run` - when was the last run created by this trigger.
+{{< /markdown >}}
+{{< /variant >}}
 
 For development and debugging purposes, you can adjust and deploy individual triggers from the UI.
 
@@ -139,7 +152,7 @@ flyte update trigger custom_cron my_task_env.custom_task --deactivate --project 
 {{< /tab >}}
 {{< /tabs >}}
 
-You can also view and manage your deployed triggers in the Union UI.
+You can also view and manage your deployed triggers in the {{< key product_name >}} UI.
 
 ## Deleting triggers
 
