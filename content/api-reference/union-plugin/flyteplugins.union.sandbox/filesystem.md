@@ -1,8 +1,8 @@
 ---
 title: FileSystem
-description: "File access inside a sandbox (``sb.fs``)."
+description: "File operations inside a sandbox (``sb.fs``)."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,7 +11,12 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-File access inside a sandbox (``sb.fs``). Relative paths are under ``/work``.
+File operations inside a sandbox (``sb.fs``).
+
+Relative paths resolve under ``/work``. Refused calls raise standard Python
+file errors (``FileNotFoundError``, ``PermissionError``,
+``FileExistsError``, or ``OSError``). Failures to reach the sandbox raise
+`SandboxSessionError` or `SandboxSessionEnded`.
 
 
 ## Parameters
@@ -31,19 +36,19 @@ class FileSystem(
 
 | Method | Description |
 |-|-|
-| [`download()`](#download) | Copies ``src`` from the sandbox to the local path ``dst``; returns ``dst``. |
-| [`download_dir()`](#download_dir) | Copies the tree under ``src`` in the sandbox to the local directory ``dst``, several files at once; returns ``dst``. |
-| [`exists()`](#exists) |  |
-| [`ls()`](#ls) | Entries of one directory (default ``/work``), sorted by name; not recursive. |
-| [`mkdir()`](#mkdir) | Creates the directory ``path`` and any missing parents; nothing if it exists (``mkdir -p``): an existing directory keeps its mode. |
-| [`read_bytes()`](#read_bytes) | Raises ``FileNotFoundError`` if ``path`` doesn't exist. |
-| [`read_text()`](#read_text) | ``path`` decoded as UTF-8. |
-| [`rm()`](#rm) | Removes a file, symlink or empty directory; ``recursive=True`` for a directory and its contents. |
-| [`stat()`](#stat) | Raises ``FileNotFoundError`` if ``path`` doesn't exist. |
-| [`upload()`](#upload) | Copies the local file ``src`` to ``dst`` in the sandbox. |
-| [`upload_dir()`](#upload_dir) | Copies the local directory ``src`` to ``dst`` in the sandbox (its contents go under ``dst``), several files at once. |
-| [`write_bytes()`](#write_bytes) | Writes ``data`` to ``path``, replacing it, and creating its parent directories. |
-| [`write_text()`](#write_text) | Writes ``text`` (UTF-8) to ``path``, replacing it, and creating its parent directories. |
+| [`download()`](#download) | Copy sandbox file ``src`` to local path ``dst`` (creating local parents) and return ``Path(dst)``. |
+| [`download_dir()`](#download_dir) | Copy sandbox directory ``src`` to local directory ``dst`` concurrently and return ``Path(dst)``. |
+| [`exists()`](#exists) | Return ``True`` if ``path`` exists in the sandbox, ``False`` otherwise. |
+| [`ls()`](#ls) | List entries in ``path`` (default ``/work``), sorted by name; non-recursive. |
+| [`mkdir()`](#mkdir) | Create directory ``path`` and any missing parents (like ``mkdir -p``). |
+| [`read_bytes()`](#read_bytes) | Read and return the bytes at ``path``. |
+| [`read_text()`](#read_text) | Read ``path`` as UTF-8 text. |
+| [`rm()`](#rm) | Remove a file, symlink, or empty directory. |
+| [`stat()`](#stat) | Return a `FileEntry` for ``path``. |
+| [`upload()`](#upload) | Copy local file ``src`` to ``dst`` in the sandbox. |
+| [`upload_dir()`](#upload_dir) | Copy local directory ``src`` under ``dst`` in the sandbox, uploading files concurrently. |
+| [`write_bytes()`](#write_bytes) | Write ``data`` to ``path``, overwriting any existing file and creating missing parent directories. |
+| [`write_text()`](#write_text) | Write UTF-8 ``text`` to ``path``, overwriting any existing file and creating missing parent directories. |
 
 
 ### download()
@@ -54,7 +59,7 @@ def download(
     dst: str | os.PathLike,
 ) -> Path
 ```
-Copies ``src`` from the sandbox to the local path ``dst``; returns ``dst``.
+Copy sandbox file ``src`` to local path ``dst`` (creating local parents) and return ``Path(dst)``.
 
 
 | Parameter | Type | Description |
@@ -70,9 +75,9 @@ def download_dir(
     dst: str | os.PathLike,
 ) -> Path
 ```
-Copies the tree under ``src`` in the sandbox to the local directory
-``dst``, several files at once; returns ``dst``. Only plain names from
-the sandbox are written, all under ``dst``.
+Copy sandbox directory ``src`` to local directory ``dst`` concurrently and return ``Path(dst)``.
+
+Only plain file names inside ``dst`` are written.
 
 
 | Parameter | Type | Description |
@@ -87,6 +92,9 @@ def exists(
     path: str,
 ) -> bool
 ```
+Return ``True`` if ``path`` exists in the sandbox, ``False`` otherwise.
+
+
 | Parameter | Type | Description |
 |-|-|-|
 | `path` | `str` | |
@@ -98,7 +106,7 @@ def ls(
     path: str = '.',
 ) -> list[FileEntry]
 ```
-Entries of one directory (default ``/work``), sorted by name; not recursive.
+List entries in ``path`` (default ``/work``), sorted by name; non-recursive.
 
 
 | Parameter | Type | Description |
@@ -113,8 +121,10 @@ def mkdir(
     mode: int = 493,
 )
 ```
-Creates the directory ``path`` and any missing parents; nothing if it
-exists (``mkdir -p``): an existing directory keeps its mode.
+Create directory ``path`` and any missing parents (like ``mkdir -p``).
+
+Does nothing if ``path`` is already a directory; an existing directory
+keeps its mode.
 
 
 | Parameter | Type | Description |
@@ -129,7 +139,7 @@ def read_bytes(
     path: str,
 ) -> bytes
 ```
-Raises ``FileNotFoundError`` if ``path`` doesn't exist.
+Read and return the bytes at ``path``. Raises ``FileNotFoundError`` if missing.
 
 
 | Parameter | Type | Description |
@@ -143,7 +153,7 @@ def read_text(
     path: str,
 ) -> str
 ```
-``path`` decoded as UTF-8. Raises ``FileNotFoundError`` if it doesn't exist.
+Read ``path`` as UTF-8 text. Raises ``FileNotFoundError`` if missing.
 
 
 | Parameter | Type | Description |
@@ -156,15 +166,20 @@ def read_text(
 def rm(
     path: str,
     recursive: bool = False,
+    missing_ok: bool = False,
 )
 ```
-Removes a file, symlink or empty directory; ``recursive=True`` for a directory and its contents.
+Remove a file, symlink, or empty directory.
+
+Pass ``recursive=True`` to remove a directory and its contents. Pass
+``missing_ok=True`` to ignore a missing ``path``.
 
 
 | Parameter | Type | Description |
 |-|-|-|
 | `path` | `str` | |
 | `recursive` | `bool` | |
+| `missing_ok` | `bool` | |
 
 ### stat()
 
@@ -173,7 +188,7 @@ def stat(
     path: str,
 ) -> FileEntry
 ```
-Raises ``FileNotFoundError`` if ``path`` doesn't exist.
+Return a `FileEntry` for ``path``. Raises ``FileNotFoundError`` if missing.
 
 
 | Parameter | Type | Description |
@@ -188,8 +203,10 @@ def upload(
     dst: str,
 )
 ```
-Copies the local file ``src`` to ``dst`` in the sandbox. A file over
-512 MiB raises ``ValueError`` before it is read.
+Copy local file ``src`` to ``dst`` in the sandbox.
+
+Files larger than 512 MiB raise `SandboxUsageError` (also a
+``ValueError``) before being read.
 
 
 | Parameter | Type | Description |
@@ -205,10 +222,11 @@ def upload_dir(
     dst: str,
 )
 ```
-Copies the local directory ``src`` to ``dst`` in the sandbox (its
-contents go under ``dst``), several files at once. Each file is a call
-of its own: for a tree of thousands, upload an archive and unpack it
-with `Sandbox.run` instead.
+Copy local directory ``src`` under ``dst`` in the sandbox, uploading files concurrently.
+
+Raises ``FileNotFoundError`` or ``NotADirectoryError`` if ``src`` is
+missing or not a directory. For trees with thousands of files, upload an
+archive and unpack it with `Sandbox.run` instead.
 
 
 | Parameter | Type | Description |
@@ -225,9 +243,10 @@ def write_bytes(
     mode: int = 420,
 )
 ```
-Writes ``data`` to ``path``, replacing it, and creating its parent
-directories. At most `MAX_TRANSFER_BYTES`
-(512 MiB) in one file: a larger one raises ``ValueError`` before it is sent.
+Write ``data`` to ``path``, overwriting any existing file and creating missing parent directories.
+
+At most 512 MiB per file; larger payloads raise `SandboxUsageError`
+(also a ``ValueError``) before anything is sent.
 
 
 | Parameter | Type | Description |
@@ -242,13 +261,15 @@ directories. At most `MAX_TRANSFER_BYTES`
 def write_text(
     path: str,
     text: str,
+    mode: int = 420,
 )
 ```
-Writes ``text`` (UTF-8) to ``path``, replacing it, and creating its parent directories.
+Write UTF-8 ``text`` to ``path``, overwriting any existing file and creating missing parent directories.
 
 
 | Parameter | Type | Description |
 |-|-|-|
 | `path` | `str` | |
 | `text` | `str` | |
+| `mode` | `int` | |
 

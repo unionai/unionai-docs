@@ -2,7 +2,7 @@
 title: flyteplugins.union.factory
 description: "Factories: a declared graph of partitioned artifacts the platform can materialize on demand."
 icon: box-seam
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---

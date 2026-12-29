@@ -2,7 +2,7 @@
 title: User
 description: "Represents a Union user."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---

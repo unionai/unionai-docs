@@ -1,8 +1,8 @@
 ---
 title: SandboxVolume
-description: "A sandbox session's disk at a commit (``sb.commit()``, ``sb.close(commit=True)``)."
+description: "An immutable sandbox disk committed with ``sb.commit()`` or ``sb.close(commit=True)``."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,14 +11,16 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-A sandbox session's disk at a commit (``sb.commit()``, ``sb.close(commit=True)``).
+An immutable sandbox disk committed with ``sb.commit()`` or ``sb.close(commit=True)``.
 
-It is immutable: every session started on it (``env.session(name, volume=v)``)
-gets a copy of its own, and ``v`` is unchanged. Pass it between tasks as an
-input or output like any volume, typed as ``SandboxVolume``: through a
-``ROVolume``-typed input, its base and signature are dropped, and no
-session starts on it. It holds one file, ``volume.img``: the session's
-changes over its base image, as an ext4 overlay upper.
+Pass a ``SandboxVolume`` as ``disk=`` to ``env.session(name, disk=vol)`` or
+``env.connect(name, disk=vol)``, or as ``SandboxEnvironment(base_disk=vol)``.
+Each new sandbox starts on its own private copy; the source volume is
+unchanged. A committed disk can only start sandboxes on the cluster that
+committed it.
+
+Pass it between tasks typed as ``SandboxVolume`` (not ``ROVolume``) so it
+can be used to start new sandboxes in downstream tasks.
 
 
 ## Parameters
@@ -108,11 +110,11 @@ validated to form a valid model.
 | Method | Description |
 |-|-|
 | [`abandon()`](#abandon) | Let go of a live mount **without committing**: for a volume whose client died under it, where the sealing teardown would only block. |
-| [`clone()`](#clone) | A copy of it in ``destination`` (see ``Volume.clone``), with its base. |
+| [`clone()`](#clone) | Not supported; always raises `SandboxUsageError`. |
 | [`commit()`](#commit) | **Deprecated.** Drain + unmount + publish, returning a new ``Volume``. |
 | [`empty()`](#empty) | Declare a brand-new volume. |
 | [`fork()`](#fork) | Branch this immutable into a new writable working copy. |
-| [`from_artifact()`](#from_artifact) | The disk a session published as artifact ``name`` (``SandboxEnvironment(publish_on_exit=...)``): its latest version, or ``version``. |
+| [`from_artifact()`](#from_artifact) | Load a sandbox disk published as artifact ``name`` (via ``publish_on_exit`` or ``env.connect``). |
 | [`from_locator()`](#from_locator) | Load a previously published volume version by its `locator`. |
 | [`get_artifact_metadata()`](#get_artifact_metadata) | Artifact declaration for the declarative (returned-as-output) publish path — flyte-sdk's output conversion calls this on every top-level task output exposing it and, when it returns metadata, emits a ``ProducedArtifact`` on the Outputs envelope; the backend registers the artifact atomically with the action record (no RPC from the task). |
 | [`migrate_metadata_store_type()`](#migrate_metadata_store_type) | Re-host this Volume's metadata on ``new_metadata_store_type`` without copying data chunks. |
@@ -156,9 +158,10 @@ def clone(
     **kwargs: Any,
 ) -> 'SandboxVolume'
 ```
-A copy of it in ``destination`` (see ``Volume.clone``), with its
-base. No node signed the copy, which is stored elsewhere, so no session
-starts on it: a session's disk is one its cluster committed.
+Not supported; always raises `SandboxUsageError`.
+
+A sandbox can only start on a disk committed by its cluster. To create
+a new copy, start a sandbox with ``disk=vol`` and commit it instead.
 
 
 | Parameter | Type | Description |
@@ -293,14 +296,15 @@ def from_artifact(
     domain: Optional[str] = None,
 ) -> 'SandboxVolume'
 ```
-The disk a session published as artifact ``name``
-(``SandboxEnvironment(publish_on_exit=...)``): its latest version, or
-``version``. ``env.session(name, volume=...)`` starts a session on a copy of
-it, on the cluster that committed it. ``project`` and ``domain``
-default to the ones flyte is initialised with.
+Load a sandbox disk published as artifact ``name`` (via ``publish_on_exit`` or ``env.connect``).
 
-Fails with ``SandboxUsageError`` if the artifact is not a session's
-disk.
+Defaults to the latest version and the project and domain Flyte was
+initialized with. Pass the returned volume to
+``env.session(name, disk=...)``, ``env.connect(name, disk=...)``, or
+``SandboxEnvironment(base_disk=...)`` on the cluster that committed it.
+
+Raises `SandboxUsageError` if the
+artifact is not a committed sandbox disk.
 
 
 | Parameter | Type | Description |

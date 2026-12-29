@@ -2,7 +2,7 @@
 title: SystemLogs
 description: "Logs of the Union system components running on a cluster's dataplane."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---

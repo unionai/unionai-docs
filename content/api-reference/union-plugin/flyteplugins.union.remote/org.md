@@ -2,7 +2,7 @@
 title: Org
 description: "A Union organization, with the limits and entitlements it runs with."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---

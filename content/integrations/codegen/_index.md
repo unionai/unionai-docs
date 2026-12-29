@@ -282,7 +282,7 @@ Flyte maintains a replay log that records every trace and task execution within 
 - No sandbox re-execution
 - No container rebuilds
 
-The workflow breezes through the earlier steps and resumes from the failure point. This applies as long as the traces and tasks execute in the same order and use the same inputs as the first attempt.
+The workflow breezes through the earlier steps and resumes from the failure point. This applies as long as the traces and tasks execute in the same order and use the same inputs as the first attempt. In Agent mode, model calls aren't traced, so a retry makes new model calls. Unless an earlier attempt's tests passed, the agent can also edit code and rerun tests (see [Non-determinism in agent mode](#non-determinism-in-agent-mode)).
 
 ### Caching
 
@@ -294,11 +294,11 @@ Together, replay logs handle crash recovery within a run, and caching avoids red
 
 One challenge with agents is that they are inherently non-deterministic: the sequence of actions can vary between runs, which could break replay.
 
-In practice, the codegen agent follows a predictable pattern (write code, generate tests, run tests, inspect results), which works in replay's favor. The plugin also embeds logic that instructs the agent not to regenerate or re-execute steps that already completed successfully in the first run. This acts as an additional safety check alongside the replay log to account for non-determinism.
+In practice, the codegen agent follows a predictable pattern (write code, generate tests, run tests, inspect results). Because the agent's model calls aren't traced, the plugin relies on checkpoints instead of the replay log to avoid repeating work: it restores files from the previous attempt, refuses to overwrite them, and skips the agent if the tests already passed.
 
 ![Agent](../../_static/images/integrations/codegen/agent.png)
 
-On the first attempt, the full pipeline runs. If a transient failure occurs, the system instantly replays the traces (which track model calls) and sandbox executions, allowing the pipeline to resume from the point of failure.
+On the first attempt, the full pipeline runs. The agent's conversation with Claude isn't traced, so a retry after a transient failure runs the agent again and makes new model calls. As the agent writes `solution.py`, `tests.py`, `packages.txt`, and `system_packages.txt`, the plugin checkpoints them. At the start of the retry, it restores them and tells the agent which files exist and the last test exit code. If the tests passed on an earlier attempt, the retry skips the agent and returns the checkpointed results.
 
 ![Durability](../../_static/images/integrations/codegen/durability.png)
 
@@ -563,8 +563,8 @@ agent = AutoCoderAgent(
 | `generated_schemas`        | `dict[str, str] \| None`  | Pandera schemas as Python code strings                    |
 | `data_context`             | `str \| None`             | Extracted data context                                    |
 | `original_samples`         | `dict[str, File] \| None` | Sample data as Files (defaults for `run()`/`as_task()`)   |
-| `total_input_tokens`       | `int`                     | Total input tokens across all LLM calls                   |
-| `total_output_tokens`      | `int`                     | Total output tokens across all LLM calls                  |
+| `total_input_tokens`       | `int`                     | Total input tokens across all LLM calls; `0` in Agent mode  |
+| `total_output_tokens`      | `int`                     | Total output tokens across all LLM calls; `0` in Agent mode |
 | `conversation_history`     | `list[dict]`              | Initial system and user messages; empty in Agent mode     |
 
 ### `CodeGenEvalResult` methods

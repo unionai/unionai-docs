@@ -293,7 +293,7 @@ In `~/.flyte/config.yaml`, reach Flyte over TLS and accept the self-signed CA fr
 
 ```yaml
 admin:
-  endpoint: dns:///flyte.local        # must match SelectCluster's clusterEndpoint (no :80)
+  endpoint: dns:///flyte.local        # match SelectCluster's clusterEndpoint (no :443)
   insecure: False                     # use TLS — the SDK only authenticates over TLS
   insecureSkipVerify: True            # accept the self-signed CA
   authType: Pkce

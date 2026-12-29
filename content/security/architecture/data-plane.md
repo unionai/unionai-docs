@@ -49,9 +49,9 @@ The data plane enforces several layers of Kubernetes security to protect workloa
 
 **Kubernetes RBAC** restricts what each service account can do within the cluster. Platform components have scoped permissions for their specific functions, and task pods run under service accounts with minimal privileges.
 
-**Network policies** control pod-to-pod communication within the cluster, limiting lateral movement in the event of a container compromise.
+**Resource limits** keep one project's workloads from claiming all of a cluster's capacity, providing both stability and a degree of isolation between projects. [Queues](../../user-guide/clusters-and-queues/resource-caps-and-scheduling) can cap the CPU, memory, and GPUs that their scheduled work requests at once. A cap counts what each action requests, not what its containers use, so a task whose limits are above its requests can use more than its share. Some Union-Managed data planes also apply a Kubernetes ResourceQuota to each project namespace. A Self-Managed data plane does so in multi-namespace mode with `clusterresourcesync.enabled: true` (see [Kubernetes RBAC](../../deployment/selfmanaged/kubernetes-rbac#choose-a-scope)).
 
-**Resource quotas and limit ranges** prevent any single workload from consuming all cluster resources, providing both stability and a degree of isolation between tenants and projects.
+**Network policies** aren't created by default. On a Self-Managed data plane in multi-namespace mode with `clusterresourcesync.enabled: true`, you can add a NetworkPolicy or LimitRange to every project namespace with `clusterresourcesync.additionalTemplates` (see the [Helm chart reference](../../deployment/selfmanaged/helm-chart-reference/dataplane)). A NetworkPolicy takes effect only if the cluster's network plugin enforces it.
 
 **Pod security contexts** enforce non-root execution for platform components, reducing the impact of container escape vulnerabilities.
 
@@ -80,6 +80,8 @@ On AWS, GCP, and Azure, both identities use cloud-native workload identity feder
 App and serving traffic flows entirely within the customer's infrastructure. No application code, data, or serving requests pass through the control plane.
 
 Under the default tier, inbound traffic reaches the serving endpoints through Cloudflare, which provides DDoS protection, before routing to the Kourier ingress gateway running in the customer's cluster. Under the [Sovereign Data Plane](./sovereign-data-plane) tier, serving endpoints sit behind the same customer-managed internal load balancer and are reachable only from the customer's corporate network. Authentication is enforced by default on all endpoints under either tier: browser-based access uses SSO, and programmatic access uses API keys. Individual endpoints can be configured for anonymous access when required (for example, public-facing model endpoints on the default tier).
+
+A Self-Managed data plane can also keep only its app endpoints off the public internet, without changing the rest of the data path. See [Private apps](./private-apps).
 
 RBAC controls govern which users and service accounts can deploy applications and access specific endpoints, scoped per project. All serving infrastructure (Knative, Kourier, and the Union Operator) runs within the customer's Kubernetes cluster. In the Union-Managed model, Union.ai manages the lifecycle of this serving infrastructure (upgrades, scaling, configuration), but the infrastructure itself resides in the customer's account.
 
@@ -110,7 +112,7 @@ RBAC controls govern which users and service accounts can deploy applications an
 
 ### Kubernetes security
 
-**Reviewer focus:** Confirm that Kubernetes RBAC, network policies, resource quotas, and pod security contexts are in place and correctly scoped.
+**Reviewer focus:** Confirm that Kubernetes RBAC and pod security contexts are in place and correctly scoped, along with any resource quotas and network policies your data plane uses.
 
 **How to verify:**
 
@@ -120,13 +122,13 @@ RBAC controls govern which users and service accounts can deploy applications an
    kubectl get clusterrolebindings | grep union
    ```
 
-2. Check network policies across namespaces:
+2. If you've added network policies, check them across namespaces:
 
    ```bash
    kubectl get networkpolicies -A
    ```
 
-3. Verify resource quotas:
+3. If your data plane uses resource quotas, verify them:
 
    ```bash
    kubectl get resourcequotas -A

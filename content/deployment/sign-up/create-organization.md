@@ -20,7 +20,7 @@ A Google or Microsoft account for work. Union.ai sign-up is currently only avail
 
 Go to the **Sign up** page at [signup.hosted.unionai.cloud/signup](https://signup.hosted.unionai.cloud/signup) and select **Continue with Google** or **Continue with Microsoft**. Choose the account you want to use for Union.ai.
 
-After you sign in, Union.ai lists any organizations your company already has. Select **Create new organization**. If you came from AWS Marketplace, you go straight to the organization form instead.
+After you sign in, Union.ai looks up the organizations your company already has. If it finds any, or your browser remembers the organization you used last, Union.ai lists them: select **Create new organization**. If there are none, or you came from AWS Marketplace, you go straight to the [organization form](#create-your-organization).
 
 > [!NOTE] Paying through AWS Marketplace?
 > If you want the charges on your AWS bill, select **AWS Marketplace** on the sign-up page and [subscribe there](./aws-marketplace) first; you return to this step after you complete the subscription. That works wherever your cluster runs: how you pay is separate from where your data plane lives. Otherwise, sign up directly. Either way, your organization starts with a 30-day [Team trial](./team-trial).
@@ -35,7 +35,7 @@ The organization is the top-level workspace in Union.ai. It is where your projec
 
 2. **Preferred Union region.** This is where your control plane runs. The control plane is the Union.ai service that manages your workflows, metadata, and user interface. You should choose the region closest to where you plan to install your data plane.
 
-3. Select **Create Organization**.
+3. Select **Create organization**. Above the button, the form notes that by creating an organization you agree to Union.ai's Terms of Use and Privacy Policy, which open in a new tab. If you came from AWS Marketplace, the form doesn't show this notice.
 
 Union.ai sets up your organization in about thirty seconds. You'll see each step complete: receiving the request, creating the organization, setting up sign-in, preparing your workspace, and finalizing.
 

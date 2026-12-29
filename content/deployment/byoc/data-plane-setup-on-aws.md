@@ -23,12 +23,23 @@ To create a cluster you need permission to manage clusters in your Union.ai orga
 
    ![The Cloud account step with AWS selected and a 12-digit AWS account ID entered](../../_static/images/deployment/connect-wizard/aws-cloud-account.png)
 
-4. On **Size & region**, enter a **Cluster name** and choose a **Region**. The console offers `us-east-2` (Ohio).
+4. On **Size & region**, enter a **Cluster name** and choose a **Region**. The console offers:
+   - `us-east-1` (N. Virginia)
+   - `us-east-2` (Ohio)
+   - `us-west-2` (Oregon)
+   - `ca-central-1` (Canada)
+   - `sa-east-1` (São Paulo)
+   - `eu-west-2` (London)
+   - `eu-central-1` (Frankfurt)
+   - `eu-north-1` (Stockholm)
+   - `ap-northeast-1` (Tokyo)
+   - `ap-south-1` (Mumbai)
+   - `ap-southeast-2` (Sydney)
 5. Answer **What will you mostly run?** and **How much will you run?**. The wizard recommends a size from your answers. Select any size to override it. See [Cluster sizes](#cluster-sizes). Select **Continue**.
 
    ![The Size & region step: cluster name prod, region us-east-2 (Ohio), the two sizing questions, and the Basic, Standard and Advanced size cards with Standard recommended](../../_static/images/deployment/connect-wizard/aws-size-and-region.png)
 
-6. On **Review & launch**, check the summary and use **Edit** to change a section. Select the checkbox that agrees to usage-based billing, then select **Create cluster**. The console opens the cluster's page. Nothing is created in your AWS account yet.
+6. On **Review & launch**, check the summary and use **Edit** to change a section. Select the checkbox that agrees to usage-based billing under Union.ai's Terms of Service (linked below the checkbox), then select **Create cluster**. The console opens the cluster's page. Nothing is created in your AWS account yet.
 7. On the cluster's page, select **Approve in AWS**. CloudFormation opens with the stack filled in. Check that you're signed in to the AWS account you entered, acknowledge that the stack creates IAM resources, and create the stack.
 
    ![The cluster's page before the stack exists: Finish setup in AWS, with Approve in AWS on the first step and the build and operator steps locked](../../_static/images/deployment/connect-wizard/aws-approve.png)
@@ -56,7 +67,7 @@ The **Size & region** step shows an estimate of the AWS cost for each size. AWS 
 
 ## If provisioning stops
 
-The cluster's page names the problem and what to do. Select **Try again** to relaunch provisioning with the same cluster name, AWS account, and region.
+The cluster's page names the problem and what to do. If building the cluster's infrastructure fails, the page also shows the error the build reported, such as an AWS quota your account has reached. Fix it before you try again. If there's no error to show, the page says that Union.ai has been notified. Select **Try again** to relaunch provisioning with the same cluster name, AWS account, and region.
 
 - If the stack isn't created within 24 hours, provisioning stops. Select **Approve in AWS** to launch the stack, then select **Try again**.
 - If the role is missing permissions, select **Approve in AWS** to update the stack with the latest template, then select **Try again**.

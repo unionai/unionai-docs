@@ -1,8 +1,8 @@
 ---
 title: SandboxCommandFailed
-description: "A command run with ``sb.run(...)`` exited with a nonzero code (``check`` is on by default)."
+description: "A command exited with a nonzero status when ``check=True`` (the default)."
 icon: exclamation-triangle
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,9 +11,10 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-A command run with ``sb.run(...)`` exited with a nonzero code (``check``
-is on by default). ``.result`` is its `CommandResult`:
-the exit code, stdout and stderr. A ``flyte.errors`` *user* error.
+A command exited with a nonzero status when ``check=True`` (the default).
+
+``.result`` holds the `CommandResult`
+with ``exit_code``, ``stdout``, and ``stderr``.
 
 
 ## Parameters

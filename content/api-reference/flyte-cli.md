@@ -5,7 +5,7 @@ variants: +flyte +union
 layout: py_api
 weight: 3
 plugin_versions:
-  flyteplugins-union: 0.26.3
+  flyteplugins-union: 0.27.0
 ---
 
 # Flyte CLI
@@ -71,7 +71,7 @@ This is the command line interface for Flyte.
 | `action` | [`abort`](#flyte-abort-action), [`get`](#flyte-get-action)  |
 | `run` | [`abort`](#flyte-abort-run), [`get`](#flyte-get-run)  |
 | `sandbox` | [`connect⁺`](#flyte-connect-sandbox), [`delete⁺`](#flyte-delete-sandbox), [`get⁺`](#flyte-get-sandbox), [`suspend⁺`](#flyte-suspend-sandbox)  |
-| `api-key` | [`create⁺`](#flyte-create-api-key), [`delete⁺`](#flyte-delete-api-key), [`get⁺`](#flyte-get-api-key)  |
+| `api-key` | [`create⁺`](#flyte-create-api-key), [`delete⁺`](#flyte-delete-api-key), [`get⁺`](#flyte-get-api-key), [`update⁺`](#flyte-update-api-key)  |
 | `artifact` | [`create`](#flyte-create-artifact), [`get`](#flyte-get-artifact)  |
 | `assignment` | [`create⁺`](#flyte-create-assignment), [`delete⁺`](#flyte-delete-assignment), [`get⁺`](#flyte-get-assignment)  |
 | `cluster` | [`create⁺`](#flyte-create-cluster), [`delete⁺`](#flyte-delete-cluster), [`get⁺`](#flyte-get-cluster), [`undelete⁺`](#flyte-undelete-cluster), [`update⁺`](#flyte-update-cluster)  |
@@ -81,6 +81,8 @@ This is the command line interface for Flyte.
 | `project` | [`create`](#flyte-create-project), [`get`](#flyte-get-project), [`update`](#flyte-update-project)  |
 | `queue` | [`create⁺`](#flyte-create-queue), [`delete⁺`](#flyte-delete-queue), [`get⁺`](#flyte-get-queue), [`undelete⁺`](#flyte-undelete-queue), [`update⁺`](#flyte-update-queue)  |
 | `role` | [`create⁺`](#flyte-create-role), [`delete⁺`](#flyte-delete-role), [`get⁺`](#flyte-get-role), [`update⁺`](#flyte-update-role)  |
+| `sandbox-pool` | [`create⁺`](#flyte-create-sandbox-pool), [`delete⁺`](#flyte-delete-sandbox-pool), [`get⁺`](#flyte-get-sandbox-pool), [`update⁺`](#flyte-update-sandbox-pool)  |
+| `sandbox-template` | [`create⁺`](#flyte-create-sandbox-template)  |
 | `secret` | [`create`](#flyte-create-secret), [`delete`](#flyte-delete-secret), [`get`](#flyte-get-secret)  |
 | `trigger` | [`create`](#flyte-create-trigger), [`delete`](#flyte-delete-trigger), [`get`](#flyte-get-trigger), [`update`](#flyte-update-trigger)  |
 | `user` | [`create⁺`](#flyte-create-user), [`delete⁺`](#flyte-delete-user), [`get⁺`](#flyte-get-user)  |
@@ -121,9 +123,9 @@ This is the command line interface for Flyte.
 | `abort` | [`action`](#flyte-abort-action), [`run`](#flyte-abort-run)  |
 | [`build`](#flyte-build) | - |
 | `connect⁺` | [`sandbox⁺`](#flyte-connect-sandbox)  |
-| `create` | [`api-key⁺`](#flyte-create-api-key), [`artifact`](#flyte-create-artifact), [`assignment⁺`](#flyte-create-assignment), [`cluster⁺`](#flyte-create-cluster), [`cluster-pool⁺`](#flyte-create-cluster-pool), [`config`](#flyte-create-config), [`policy⁺`](#flyte-create-policy), [`project`](#flyte-create-project), [`queue⁺`](#flyte-create-queue), [`role⁺`](#flyte-create-role), [`secret`](#flyte-create-secret), [`trigger`](#flyte-create-trigger), [`user⁺`](#flyte-create-user), [`volume⁺`](#flyte-create-volume)  |
+| `create` | [`api-key⁺`](#flyte-create-api-key), [`artifact`](#flyte-create-artifact), [`assignment⁺`](#flyte-create-assignment), [`cluster⁺`](#flyte-create-cluster), [`cluster-pool⁺`](#flyte-create-cluster-pool), [`config`](#flyte-create-config), [`policy⁺`](#flyte-create-policy), [`project`](#flyte-create-project), [`queue⁺`](#flyte-create-queue), [`role⁺`](#flyte-create-role), [`sandbox-pool⁺`](#flyte-create-sandbox-pool), [`sandbox-template⁺`](#flyte-create-sandbox-template), [`secret`](#flyte-create-secret), [`trigger`](#flyte-create-trigger), [`user⁺`](#flyte-create-user), [`volume⁺`](#flyte-create-volume)  |
 | [`debug⁺`](#flyte-debug) | - |
-| `delete` | [`api-key⁺`](#flyte-delete-api-key), [`app`](#flyte-delete-app), [`assignment⁺`](#flyte-delete-assignment), [`cluster⁺`](#flyte-delete-cluster), [`cluster-pool⁺`](#flyte-delete-cluster-pool), [`devbox`](#flyte-delete-devbox), [`local-cache`](#flyte-delete-local-cache), [`policy⁺`](#flyte-delete-policy), [`queue⁺`](#flyte-delete-queue), [`role⁺`](#flyte-delete-role), [`sandbox⁺`](#flyte-delete-sandbox), [`secret`](#flyte-delete-secret), [`trigger`](#flyte-delete-trigger), [`user⁺`](#flyte-delete-user)  |
+| `delete` | [`api-key⁺`](#flyte-delete-api-key), [`app`](#flyte-delete-app), [`assignment⁺`](#flyte-delete-assignment), [`cluster⁺`](#flyte-delete-cluster), [`cluster-pool⁺`](#flyte-delete-cluster-pool), [`devbox`](#flyte-delete-devbox), [`local-cache`](#flyte-delete-local-cache), [`policy⁺`](#flyte-delete-policy), [`queue⁺`](#flyte-delete-queue), [`role⁺`](#flyte-delete-role), [`sandbox⁺`](#flyte-delete-sandbox), [`sandbox-pool⁺`](#flyte-delete-sandbox-pool), [`secret`](#flyte-delete-secret), [`trigger`](#flyte-delete-trigger), [`user⁺`](#flyte-delete-user)  |
 | [`deploy`](#flyte-deploy) | - |
 | `edit` | [`settings`](#flyte-edit-settings)  |
 | `explore⁺` | [`volume⁺`](#flyte-explore-volume)  |
@@ -131,7 +133,7 @@ This is the command line interface for Flyte.
 | `forget⁺` | [`volume⁺`](#flyte-forget-volume)  |
 | [`fork⁺`](#flyte-fork) | - |
 | `gen` | [`docs`](#flyte-gen-docs)  |
-| `get` | [`action`](#flyte-get-action), [`api-key⁺`](#flyte-get-api-key), [`app`](#flyte-get-app), [`artifact`](#flyte-get-artifact), [`assignment⁺`](#flyte-get-assignment), [`cluster⁺`](#flyte-get-cluster), [`cluster-config⁺`](#flyte-get-cluster-config), [`cluster-pool⁺`](#flyte-get-cluster-pool), [`code`](#flyte-get-code), [`condition`](#flyte-get-condition), [`config`](#flyte-get-config), [`devbox`](#flyte-get-devbox), [`environment⁺`](#flyte-get-environment), [`io`](#flyte-get-io), [`logs`](#flyte-get-logs), [`member⁺`](#flyte-get-member), [`metrics⁺`](#flyte-get-metrics), [`node-groups⁺`](#flyte-get-node-groups), [`org⁺`](#flyte-get-org), [`policy⁺`](#flyte-get-policy), [`project`](#flyte-get-project), [`queue⁺`](#flyte-get-queue), [`role⁺`](#flyte-get-role), [`run`](#flyte-get-run), [`sandbox⁺`](#flyte-get-sandbox), [`secret`](#flyte-get-secret), [`settings`](#flyte-get-settings), [`snapshots⁺`](#flyte-get-snapshots), [`system-logs⁺`](#flyte-get-system-logs), [`task`](#flyte-get-task), [`trigger`](#flyte-get-trigger), [`user⁺`](#flyte-get-user), [`volumes⁺`](#flyte-get-volumes)  |
+| `get` | [`action`](#flyte-get-action), [`api-key⁺`](#flyte-get-api-key), [`app`](#flyte-get-app), [`artifact`](#flyte-get-artifact), [`assignment⁺`](#flyte-get-assignment), [`cluster⁺`](#flyte-get-cluster), [`cluster-config⁺`](#flyte-get-cluster-config), [`cluster-pool⁺`](#flyte-get-cluster-pool), [`code`](#flyte-get-code), [`condition`](#flyte-get-condition), [`config`](#flyte-get-config), [`devbox`](#flyte-get-devbox), [`environment⁺`](#flyte-get-environment), [`io`](#flyte-get-io), [`logs`](#flyte-get-logs), [`member⁺`](#flyte-get-member), [`metrics⁺`](#flyte-get-metrics), [`node-groups⁺`](#flyte-get-node-groups), [`org⁺`](#flyte-get-org), [`policy⁺`](#flyte-get-policy), [`project`](#flyte-get-project), [`queue⁺`](#flyte-get-queue), [`role⁺`](#flyte-get-role), [`run`](#flyte-get-run), [`sandbox⁺`](#flyte-get-sandbox), [`sandbox-pool⁺`](#flyte-get-sandbox-pool), [`secret`](#flyte-get-secret), [`settings`](#flyte-get-settings), [`snapshots⁺`](#flyte-get-snapshots), [`system-logs⁺`](#flyte-get-system-logs), [`task`](#flyte-get-task), [`trigger`](#flyte-get-trigger), [`user⁺`](#flyte-get-user), [`volumes⁺`](#flyte-get-volumes)  |
 | `install⁺` | [`onebox⁺`](#flyte-install-onebox)  |
 | `mount⁺` | [`volume⁺`](#flyte-mount-volume)  |
 | `prefetch` | [`hf-model`](#flyte-prefetch-hf-model)  |
@@ -146,7 +148,7 @@ This is the command line interface for Flyte.
 | `suspend⁺` | [`sandbox⁺`](#flyte-suspend-sandbox)  |
 | `undelete⁺` | [`cluster⁺`](#flyte-undelete-cluster), [`cluster-pool⁺`](#flyte-undelete-cluster-pool), [`queue⁺`](#flyte-undelete-queue)  |
 | `unmount⁺` | [`volume⁺`](#flyte-unmount-volume)  |
-| `update` | [`app`](#flyte-update-app), [`cluster⁺`](#flyte-update-cluster), [`cluster-pool⁺`](#flyte-update-cluster-pool), [`node-groups⁺`](#flyte-update-node-groups), [`onebox⁺`](#flyte-update-onebox), [`policy⁺`](#flyte-update-policy), [`project`](#flyte-update-project), [`queue⁺`](#flyte-update-queue), [`role⁺`](#flyte-update-role), [`selfhosted-base⁺`](#flyte-update-selfhosted-base), [`trigger`](#flyte-update-trigger)  |
+| `update` | [`api-key⁺`](#flyte-update-api-key), [`app`](#flyte-update-app), [`cluster⁺`](#flyte-update-cluster), [`cluster-pool⁺`](#flyte-update-cluster-pool), [`node-groups⁺`](#flyte-update-node-groups), [`onebox⁺`](#flyte-update-onebox), [`policy⁺`](#flyte-update-policy), [`project`](#flyte-update-project), [`queue⁺`](#flyte-update-queue), [`role⁺`](#flyte-update-role), [`sandbox-pool⁺`](#flyte-update-sandbox-pool), [`selfhosted-base⁺`](#flyte-update-selfhosted-base), [`trigger`](#flyte-update-trigger)  |
 | `warmup⁺` | [`volume⁺`](#flyte-warmup-volume)  |
 | [`whoami`](#flyte-whoami) | - |
 {{< /markdown >}}
@@ -324,7 +326,7 @@ says so.
 
 A sandbox this creates is made from --env, or from --cpu, --memory,
 --max-duration, --runtime and --network. One that exists keeps its own
-settings, and these are ignored. --with-volume PATH=VOLUME mounts a block
+settings, and these are ignored. --mount PATH=VOLUME mounts a block
 volume, by its locator, read-only at PATH in a sandbox this creates (with
 --env too); one that exists keeps the volumes it has.
 
@@ -335,7 +337,7 @@ $ flyte connect sandbox my-agent
 
 $ flyte connect sandbox my-agent --cpu 2 --memory 4Gi --network internet
 
-$ flyte connect sandbox my-agent --with-volume /data=s3://bucket/volumes/abc.metadata.json
+$ flyte connect sandbox my-agent --mount /data=s3://bucket/volumes/abc.metadata.json
 
 $ flyte connect sandbox my-agent --env agents/env.py:sandbox_env --on-exit detach
 ```
@@ -343,13 +345,12 @@ $ flyte connect sandbox my-agent --env agents/env.py:sandbox_env --on-exit detac
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `--env` | `text` | `Sentinel.UNSET` | A SandboxEnvironment to create the sandbox from: module:var or file.py:var. |
-| `--image` | `text` | `Sentinel.UNSET` | The sandbox's image, for one this creates (sandboxes run the platform's base today). |
 | `--cpu` | `text` | `Sentinel.UNSET` | vCPUs, for a sandbox this creates. |
 | `--memory` | `text` | `Sentinel.UNSET` | Memory (e.g. 4Gi), for a sandbox this creates. |
 | `--max-duration` | `text` | `Sentinel.UNSET` | The longest each run of a sandbox this creates lives (e.g. 2h). |
 | `--runtime` | `choice` |  | What a sandbox this creates runs in. [default: microvm] |
 | `--network` | `choice` |  | Outbound network of a sandbox this creates. [default: none] |
-| `--with-volume` | `text` | `Sentinel.UNSET` | Mount a block volume (its locator) read-only at PATH in a sandbox this creates: a private copy, the volume unchanged. Repeatable. A volume committed from a sandbox holds a filesystem its code wrote, which the kernel that mounts it reads: mount only volumes you trust. |
+| `--mount` | `text` | `Sentinel.UNSET` | Mount a block volume (its locator) read-only at PATH in a sandbox this creates: a private copy, the volume unchanged. Repeatable. A volume committed from a sandbox holds a filesystem its code wrote, which the kernel that mounts it reads: mount only volumes you trust. |
 | `--shell` | `text` | `bash` | The shell to start. |
 | `--shell-id` | `text` | `cli-shell` | The shell's name in the sandbox. |
 | `--new-shell` | `boolean` | `Sentinel.UNSET` | Start a new shell, rather than attach to the running one. |
@@ -696,6 +697,81 @@ $ flyte --org my-org create role my-role --file role.yaml
 |--------|------|---------|-------------|
 | `--file` | `path` |  | Create role from a YAML file |
 | `--edit` | `boolean` | `Sentinel.UNSET` | Open an editor to configure the role before creating |
+| `--help` | `boolean` | `Sentinel.UNSET` | Show this message and exit. |
+{{< /markdown >}}
+{{< /variant >}}
+
+{{< variant union >}}
+{{< markdown >}}
+#### flyte create sandbox-pool
+
+> **Note:** This command is provided by the [`flyteplugins-union`](#plugin-commands) plugin.
+
+**`flyte create sandbox-pool [OPTIONS]`**
+
+Run the organization's sandboxes of a runtime in a cluster pool.
+
+Refused if the cluster pool already has a sandbox pool of this runtime: change that one with
+`flyte update sandbox-pool`. Needs Union admin access to the organization. Make the template first
+with `flyte create sandbox-template`.
+
+Examples:
+
+```bash
+$ flyte create sandbox-pool --cluster-pool gpu --template sandbox-template-gpu
+
+$ flyte create sandbox-pool --cluster-pool gpu --template sandbox-template-gpu --replicas 4
+
+$ flyte create sandbox-pool --cluster-pool default --runtime gvisor --template sandbox-template-default
+```
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `--cluster-pool` | `text` | `Sentinel.UNSET` | The cluster pool whose clusters run the pool's nodes. |
+| `--template` | `text` | `Sentinel.UNSET` | The template session disks are copied from: NAME (its latest version) or NAME:VERSION, an artifact `flyte create sandbox-template` published in the project and domain. |
+| `--runtime` | `choice` | `microvm` | Sandbox runtime. |
+| `--concurrency` | `integer range` |  | Sessions one node runs at once; 0 for the platform's default. |
+| `--max-replicas` | `integer range` |  | The most nodes the pool runs; 0 for the platform's default. |
+| `--replicas` | `integer range` |  | Nodes to keep warm with nothing queued, so a session starts without waiting for one. |
+| `-p` `--project` | `text` |  | Project to which this command applies. |
+| `-d` `--domain` | `text` |  | Domain to which this command applies. |
+| `--help` | `boolean` | `Sentinel.UNSET` | Show this message and exit. |
+{{< /markdown >}}
+{{< /variant >}}
+
+{{< variant union >}}
+{{< markdown >}}
+#### flyte create sandbox-template
+
+> **Note:** This command is provided by the [`flyteplugins-union`](#plugin-commands) plugin.
+
+**`flyte create sandbox-template [OPTIONS]`**
+
+Make the template a cluster pool's sandbox pools copy session disks from.
+
+Runs a task in the cluster pool, in the project and domain, that makes an empty disk in the cluster
+pool's storage and publishes it as the artifact
+sandbox-template-CLUSTER_POOL. The task is cached: running this again returns the template already
+made. A cached template whose artifact was deleted is refused; one whose data was removed from
+storage (by a bucket lifecycle rule, say) is not noticed. --force makes a new one in either case.
+Give the template to `flyte create sandbox-pool --template`.
+
+Examples:
+
+```bash
+$ flyte create sandbox-template --cluster-pool gpu
+
+$ flyte create sandbox-template --cluster-pool gpu -p sandboxes -d production
+```
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `--cluster-pool` | `text` | `Sentinel.UNSET` | The cluster pool whose sandbox pools will use the template. |
+| `--queue` | `text` |  | The queue of the cluster pool to run on. Default: an active queue of the pool the project can use. |
+| `--force` | `boolean` | `Sentinel.UNSET` | Make a new template instead of returning the cached one: after its artifact was deleted, or its data removed from storage. |
+| `--image` | `text` |  | The container image to make it in, if not the default. It needs FUSE, mkfs.ext4 and this plugin. |
+| `-p` `--project` | `text` |  | Project to which this command applies. |
+| `-d` `--domain` | `text` |  | Domain to which this command applies. |
 | `--help` | `boolean` | `Sentinel.UNSET` | Show this message and exit. |
 {{< /markdown >}}
 {{< /variant >}}
@@ -1241,6 +1317,33 @@ $ flyte delete sandbox agent-1 agent-2 --yes --reason "done with the experiment"
 | `-y` `--yes` | `boolean` | `Sentinel.UNSET` | Delete without asking. |
 | `-p` `--project` | `text` |  | Project to which this command applies. |
 | `-d` `--domain` | `text` |  | Domain to which this command applies. |
+| `--help` | `boolean` | `Sentinel.UNSET` | Show this message and exit. |
+{{< /markdown >}}
+{{< /variant >}}
+
+{{< variant union >}}
+{{< markdown >}}
+#### flyte delete sandbox-pool
+
+> **Note:** This command is provided by the [`flyteplugins-union`](#plugin-commands) plugin.
+
+**`flyte delete sandbox-pool [OPTIONS]`**
+
+Delete a sandbox pool: no new sessions start on its nodes, which stop once idle.
+
+Examples:
+
+```bash
+$ flyte delete sandbox-pool --cluster-pool gpu
+
+$ flyte delete sandbox-pool --cluster-pool gpu --runtime gvisor --yes
+```
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `--cluster-pool` | `text` | `Sentinel.UNSET` | The cluster pool of the sandbox pool. |
+| `--runtime` | `choice` | `microvm` | Sandbox runtime. |
+| `--yes` | `boolean` | `Sentinel.UNSET` | Skip confirmation prompt |
 | `--help` | `boolean` | `Sentinel.UNSET` | Show this message and exit. |
 {{< /markdown >}}
 {{< /variant >}}
@@ -2600,6 +2703,37 @@ $ flyte -of json get sandbox my-agent
 {{< /markdown >}}
 {{< /variant >}}
 
+{{< variant union >}}
+{{< markdown >}}
+#### flyte get sandbox-pool
+
+> **Note:** This command is provided by the [`flyteplugins-union`](#plugin-commands) plugin.
+
+**`flyte get sandbox-pool [OPTIONS]`**
+
+Get a sandbox pool, or list the organization's.
+
+Shows each pool's template volume, how many sessions a node runs, how many nodes it may grow to, and the
+nodes it keeps warm: how many are running and starting, and why the rest are not.
+
+Examples:
+
+```bash
+$ flyte get sandbox-pool
+
+$ flyte get sandbox-pool --cluster-pool gpu
+
+$ flyte get sandbox-pool --cluster-pool gpu --runtime gvisor
+```
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `--cluster-pool` | `text` |  | Get this cluster pool's sandbox pool; without it, list them. |
+| `--runtime` | `choice` |  | Sandbox runtime. With --cluster-pool, default microvm; without, only list this runtime's. |
+| `--help` | `boolean` | `Sentinel.UNSET` | Show this message and exit. |
+{{< /markdown >}}
+{{< /variant >}}
+
 #### flyte get secret
 
 **`flyte get secret [OPTIONS] [NAME]`**
@@ -3782,6 +3916,42 @@ that had one could be changed after the mount had read it.
 
 Update various flyte entities.
 
+{{< variant union >}}
+{{< markdown >}}
+#### flyte update api-key
+
+> **Note:** This command is provided by the [`flyteplugins-union`](#plugin-commands) plugin.
+
+**`flyte update api-key [OPTIONS] CLIENT_ID`**
+
+Update an API key.
+
+With --rotate-secret, issues a new secret for the key and prints a new
+FLYTE_API_KEY. The client ID, name and policy assignments stay the same.
+Update every place that uses the old secret. An old secret used in the
+last 10 minutes can keep working for up to 10 minutes after rotation.
+
+Only keys on Zitadel can be rotated. CLIENT-ID can be the key's client ID
+or its name.
+
+Examples:
+
+```bash
+# Rotate the secret of an API key (with confirmation)
+$ flyte update api-key ci-pipeline --rotate-secret
+
+# Rotate without confirmation
+$ flyte update api-key ci-pipeline --rotate-secret --yes
+```
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `--rotate-secret` | `boolean` | `Sentinel.UNSET` | Issue a new secret and retire the current one. |
+| `--yes` | `boolean` | `Sentinel.UNSET` | Skip confirmation prompt |
+| `--help` | `boolean` | `Sentinel.UNSET` | Show this message and exit. |
+{{< /markdown >}}
+{{< /variant >}}
+
 #### flyte update app
 
 **`flyte update app [OPTIONS] NAME`**
@@ -4091,6 +4261,43 @@ $ flyte --org my-org update role my-role
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
+| `--help` | `boolean` | `Sentinel.UNSET` | Show this message and exit. |
+{{< /markdown >}}
+{{< /variant >}}
+
+{{< variant union >}}
+{{< markdown >}}
+#### flyte update sandbox-pool
+
+> **Note:** This command is provided by the [`flyteplugins-union`](#plugin-commands) plugin.
+
+**`flyte update sandbox-pool [OPTIONS]`**
+
+Change a sandbox pool, and move its nodes to the platform's current node version.
+
+--concurrency, --max-replicas and --replicas not given keep their current values. --concurrency 0 and
+--max-replicas 0 go back to the platform's defaults; --replicas 0 keeps no nodes warm. --template not
+given keeps the pool's template.
+Refused if the cluster pool has no sandbox pool of this runtime.
+
+Examples:
+
+```bash
+$ flyte update sandbox-pool --cluster-pool gpu --replicas 8
+
+$ flyte update sandbox-pool --cluster-pool gpu --template sandbox-template-gpu --concurrency 2
+```
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `--cluster-pool` | `text` | `Sentinel.UNSET` | The cluster pool of the sandbox pool. |
+| `--template` | `text` |  | The template session disks are copied from: NAME (its latest version) or NAME:VERSION, an artifact `flyte create sandbox-template` published in the project and domain. Without it the pool keeps its template. |
+| `--runtime` | `choice` | `microvm` | Sandbox runtime. |
+| `--concurrency` | `integer range` |  | Sessions one node runs at once; 0 for the platform's default. |
+| `--max-replicas` | `integer range` |  | The most nodes the pool runs; 0 for the platform's default. |
+| `--replicas` | `integer range` |  | Nodes to keep warm with nothing queued, so a session starts without waiting for one. |
+| `-p` `--project` | `text` |  | Project to which this command applies. |
+| `-d` `--domain` | `text` |  | Domain to which this command applies. |
 | `--help` | `boolean` | `Sentinel.UNSET` | Show this message and exit. |
 {{< /markdown >}}
 {{< /variant >}}

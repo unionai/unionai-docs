@@ -128,7 +128,7 @@ task:
 | Setting | Flyte 1 | Flyte 2 |
 |---|---|---|
 | Endpoint | `admin.endpoint` | `admin.endpoint` |
-| Auth type | `admin.authType` | Auto-detected (PKCE default) |
+| Auth type | `admin.authType` | `admin.authType` (defaults to `Pkce`) |
 | Project | CLI flag `-p` | `task.project` (default) |
 | Domain | CLI flag `-d` | `task.domain` (default) |
 | Organization | CLI flag `--org` | `task.org` (default) |

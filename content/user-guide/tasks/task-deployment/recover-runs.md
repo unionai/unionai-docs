@@ -1,6 +1,6 @@
 ---
 title: Recover a failed run
-description: Relaunch a failed run so it reuses the actions that already succeeded (on a Union backend).
+description: Relaunch a failed run so it reuses the actions that already succeeded.
 icon: arrow-counterclockwise
 weight: 15
 variants: +flyte +union
@@ -22,10 +22,11 @@ recover are not supported in local mode.
 
 {{< variant flyte >}}
 {{< markdown >}}
-> [!NOTE] Recovery needs a Union backend
-> The open-source Flyte backend does not implement recovery. A `--recover` run there re-executes
-> every action, like a plain re-run, and no action is marked `RECOVERED`. Everything this page
-> says about reusing succeeded actions applies only on a Union backend.
+> [!NOTE] Flyte v2.0.60 or later
+> On the open-source Flyte backend, recovery requires Flyte v2.0.60 or later. Upgrade the Helm
+> chart, not only the image, because the release also updates the `TaskAction` CRD. On an earlier
+> version, a `--recover` run re-executes every action, like a plain re-run, and no action is
+> marked `RECOVERED`.
 {{< /markdown >}}
 {{< /variant >}}
 
@@ -89,7 +90,7 @@ involved, and nothing you edit locally is picked up.
 | Call | What happens |
 |---|---|
 | `flyte rerun <run>` | A whole new run with the same inputs. Every action executes again, subject to global caching. |
-| `flyte rerun <run> --recover` | A whole new run. On a Union backend, actions that already succeeded are reused as-is, and only what failed or never ran executes. |
+| `flyte rerun <run> --recover` | A whole new run. Actions that already succeeded are reused as-is, and only what failed or never ran executes. |
 
 Recovery always replays the source run's **code** as-is. It is durability against intermittent
 failures, not a way to patch a run.
@@ -173,13 +174,13 @@ flyte.rerun("<run-name>")
 flyte.rerun("<run-name>", recover=True)
 
 # Force specific actions to re-execute even though they succeeded:
-flyte.rerun("<run-name>", recover=True, force_rerun_actions=["a3", "a7"])
+flyte.rerun("<run-name>", recover=True, force_rerun_actions=["<action-name>", "<other-action-name>"])
 
 # Change inputs, keeping the ones you leave out, and still reuse succeeded actions:
 flyte.rerun("<run-name>", recover=True, threshold=0.9)
 
 # Re-run a single action, rooted at its task with the inputs it received:
-flyte.rerun("<run-name>", action_name="a3")
+flyte.rerun("<run-name>", action_name="<action-name>")
 ```
 
 `allow_missing_source_outputs=True` is the programmatic equivalent of `--allow-missing-outputs`.

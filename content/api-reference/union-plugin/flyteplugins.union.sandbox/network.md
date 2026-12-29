@@ -1,8 +1,8 @@
 ---
 title: Network
-description: "Outbound network for a sandbox."
+description: "Outbound network policy for a sandbox."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,13 +11,12 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-Outbound network for a sandbox. Default: none (loopback only).
+Outbound network policy for a sandbox. Default: none (loopback only).
 
-Enforced outside the sandbox, on every TCP and UDP flow: the microVM has no
-network device, and its traffic leaves only through the node's agent.
-Private ranges (the cluster's pods, services and nodes) are refused unless
-``allow_cidrs`` names them; link-local addresses (the cloud metadata
-server) and loopback are always refused. TLS is end to end.
+Enforced outside the sandbox on TCP and UDP traffic. Private network ranges
+(cluster pods, services, and nodes) are blocked unless ``allow_cidrs``
+includes them. Link-local addresses (cloud metadata) and loopback are
+always blocked. TLS stays end-to-end.
 
 
 ## Parameters
@@ -39,10 +38,10 @@ class Network(
 
 | Method | Description |
 |-|-|
-| [`allow()`](#allow) | Outbound only to ``domains`` and ``cidrs``. |
-| [`blocked()`](#blocked) | No outbound network: the default. |
-| [`internet()`](#internet) | All outbound traffic, except the ranges above. |
-| [`pypi()`](#pypi) | Only PyPI, for ``pip install``. |
+| [`allow()`](#allow) | Allow outbound traffic only to the given ``domains`` and ``cidrs``. |
+| [`blocked()`](#blocked) | No outbound network (the default). |
+| [`internet()`](#internet) | Allow all outbound internet traffic (private and link-local ranges remain blocked). |
+| [`pypi()`](#pypi) | Allow outbound traffic to PyPI only, for ``pip install``. |
 
 
 ### allow()
@@ -50,23 +49,23 @@ class Network(
 ```python
 def allow(
     *domains: str,
-    cidrs: Tuple[str, ...] = (),
+    cidrs: Union[str, Sequence[str]] = (),
 ) -> Network
 ```
-Outbound only to ``domains`` and ``cidrs``.
+Allow outbound traffic only to the given ``domains`` and ``cidrs``.
 
 
 | Parameter | Type | Description |
 |-|-|-|
 | `*domains` | `str` | |
-| `cidrs` | `Tuple[str, ...]` | |
+| `cidrs` | `Union[str, Sequence[str]]` | |
 
 ### blocked()
 
 ```python
 def blocked()
 ```
-No outbound network: the default.
+No outbound network (the default).
 
 
 ### internet()
@@ -74,7 +73,7 @@ No outbound network: the default.
 ```python
 def internet()
 ```
-All outbound traffic, except the ranges above.
+Allow all outbound internet traffic (private and link-local ranges remain blocked).
 
 
 ### pypi()
@@ -82,6 +81,6 @@ All outbound traffic, except the ranges above.
 ```python
 def pypi()
 ```
-Only PyPI, for ``pip install``.
+Allow outbound traffic to PyPI only, for ``pip install``.
 
 

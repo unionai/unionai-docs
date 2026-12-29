@@ -2,7 +2,7 @@
 title: TimeRange
 description: "A trailing window, relative to the consumer's own time value, ending at that value."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---

@@ -1,8 +1,8 @@
 ---
 title: SessionStartup
-description: "How long each step of starting a session took, in seconds (``sb.startup``)."
+description: "Timing breakdown for starting and connecting to a sandbox, in seconds (``sb.startup``)."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,7 +11,7 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-How long each step of starting a session took, in seconds (``sb.startup``).
+Timing breakdown for starting and connecting to a sandbox, in seconds (``sb.startup``).
 
 
 ## Parameters
@@ -33,5 +33,5 @@ class SessionStartup(
 
 | Property | Type | Description |
 |-|-|-|
-| `total` | `float` | From asking for the session until it was usable. |
+| `total` | `float` | Total startup time in seconds (``submit + ready + connect``). |
 

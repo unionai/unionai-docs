@@ -1,8 +1,8 @@
 ---
 title: SandboxSessionEnded
-description: "A call into a sandbox failed because its session has ended: its microVM was lost (e.g. its node restarted), it ran past its maximum duration, or it was aborted."
+description: "A call failed because the sandbox ended (for example, it was lost, ran past ``max_duration``, or was aborted)."
 icon: exclamation-triangle
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,10 +11,10 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-A call into a sandbox failed because its session has ended: its
-microVM was lost (e.g. its node restarted), it ran past its maximum
-duration, or it was aborted. The message says which. A kind of
-`SandboxSessionError`.
+A call failed because the sandbox ended (for example, it was lost, ran
+past ``max_duration``, or was aborted).
+
+Subclass of `SandboxSessionError`.
 
 
 ## Parameters

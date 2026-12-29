@@ -196,7 +196,7 @@ from flyteplugins.spark.task import Spark
 
 image = (
     flyte.Image.from_base("apache/spark-py:v3.4.0")
-    .clone(name="pandera-pyspark-sql", python_version=(3, 10), extendable=True)
+    .clone(name="pandera-pyspark-sql", python_version=(3, 11), extendable=True)
     .with_pip_packages("flyteplugins-pandera", "flyteplugins-spark", "pandera[pyspark]")
 )
 

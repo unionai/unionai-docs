@@ -23,7 +23,7 @@ Settings are stored at three scope levels:
 |-------|---------------|---------------|
 | **Org** | Org admins | - |
 | **Domain** | Org admins | Org |
-| **Project** | Org admins, and users with `administer_project` on the project | Domain, then org |
+| **Project** | Org admins, and users with `edit_settings` on the project | Domain, then org |
 
 When a setting has no value at the current scope, the next broader scope is consulted automatically.
 
@@ -59,7 +59,7 @@ Open **Settings → Default Settings**. The page has one tab per scope:
 - **Domain**: pick a domain to edit its settings.
 - **Project**: pick a project and one of its domains to edit the settings for that project-domain pair.
 
-To change a value, you need the action the [Permissions](#permissions) table lists for that scope: `administer_account` on the **Organization** and **Domain** tabs, `administer_project` on the **Project** tab.
+To change a value, you need the action the [Permissions](#permissions) table lists for that scope: `administer_account` on the **Organization** and **Domain** tabs, `edit_settings` on the **Project** tab.
 
 {{< /markdown >}}
 {{< /variant >}}
@@ -220,7 +220,6 @@ Flyte v2.0.56 or later applies these settings when it creates a run. The `task_r
 | Key | Type | Description |
 |-----|------|-------------|
 | `run.default_queue` | string | Default queue for task runs |
-| `run.max_action_concurrency` | integer | Maximum number of actions of a run that execute at once. `0` means unlimited |
 | `run.run_base_dir` | string | Base directory for run metadata such as inputs and outputs (for example, `s3://my-bucket/prefix`) |
 | `storage.raw_data_path` | string | Base path for raw data storage (for example, `s3://my-bucket/prefix`) |
 | `security.service_account` | string | Kubernetes service account for task pods |
@@ -240,7 +239,7 @@ Flyte v2.0.56 or later applies these settings when it creates a run. The `task_r
 
 A value in the run request always wins: a setting only fills a field the request leaves empty. For the map settings, a setting adds only the keys the request does not set.
 
-The settings service also stores keys that Flyte does not apply to runs, such as `task_resource.mirror_limits_request`, `security.kubernetes_namespace`, and the `app.*` and `observability.*` keys. `available_keys()` lists them, but setting them has no effect on a Flyte deployment.
+The settings service also stores keys that Flyte does not apply to runs, such as `run.max_action_concurrency`, `task_resource.mirror_limits_request`, `security.kubernetes_namespace`, and the `app.*` and `observability.*` keys. `available_keys()` lists them, but setting them has no effect on a Flyte deployment.
 
 {{< /markdown >}}
 {{< /variant >}}
@@ -341,11 +340,11 @@ Settings operations require the following actions, scoped to the org, domain, or
 
 | Operation | Required action |
 |-----------|----------------|
-| View settings | `view_flyte_inventory` |
+| View settings | `view_settings` |
 | Create or update org or domain settings | `administer_account` |
-| Create or update project settings | `administer_project` |
+| Create or update project settings | `edit_settings` |
 
-The **Admin** built-in role includes all of these actions. The **Contributor** and **Viewer** roles include `view_flyte_inventory` but neither administer action, so they can view settings but can't change them. See [User management](../../user-management) for details on roles and how to assign them.
+The **Admin** built-in role includes all of these actions. The **Contributor** and **Viewer** roles include `view_settings` but neither `administer_account` nor `edit_settings`, so they can view settings but can't change them. See [User management](../../user-management) for details on roles and how to assign them.
 
 ## Console pages and CLI commands
 

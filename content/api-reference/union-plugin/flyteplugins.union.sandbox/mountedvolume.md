@@ -1,8 +1,8 @@
 ---
 title: MountedVolume
-description: "A block volume a session mounts (``sb.volumes[\"/ckpt\"]``): a private copy of `volume`, at `path`, read-only or read-write."
+description: "A block volume mounted in a running sandbox (``sb.mounts[path]``)."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,14 +11,12 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-A block volume a session mounts (``sb.volumes["/ckpt"]``): a private
-copy of `volume`, at `path`, read-only or read-write.
+A block volume mounted in a running sandbox (``sb.mounts[path]``).
 
-What the session writes to it is kept only by `commit`: a session
-that closes, is cancelled or fails drops what it wrote since. A volume
-committed from a sandbox holds an ext4 filesystem its code wrote, which
-the kernel of whatever mounts it next reads: for code you don't trust,
-mount volumes read-only, or none.
+Each mount is a private copy of `volume` at `path`. Writes to a
+read-write mount are discarded when the sandbox closes, is cancelled, or
+fails unless you call `commit`. For untrusted code, mount volumes
+read-only.
 
 
 ## Parameters
@@ -42,7 +40,7 @@ class MountedVolume(
 
 | Method | Description |
 |-|-|
-| [`commit()`](#commit) | Commits the session's copy of the volume as it is now, and returns it as a new `ROBlockVolume`: a task input or output, and what another session mounts. |
+| [`commit()`](#commit) | Commit this mount's current state and return it as a new `ROBlockVolume`. |
 
 
 ### commit()
@@ -50,18 +48,14 @@ class MountedVolume(
 ```python
 def commit()
 ```
-Commits the session's copy of the volume as it is now, and
-returns it as a new `ROBlockVolume`: a task input or output,
-and what another session mounts. The session runs on; its writes to
-the volume wait while it is frozen for the commit. The session's own
-disk is not committed (that is `Sandbox.commit`).
+Commit this mount's current state and return it as a new `ROBlockVolume`.
 
-It is the only way to keep what the session wrote to the volume:
-whatever is not committed when the session ends is dropped. A
-read-only volume can't be committed (``SandboxUsageError``).
+The sandbox keeps running; writes to this mount pause briefly during the
+commit. The sandbox's own disk is not committed (use
+`Sandbox.commit`).
 
-What it returns holds a filesystem the session's code wrote: mounting
-it in a task pod, or a gVisor session, has that node's kernel read
-it.
+Raises `SandboxUsageError` if the volume is mounted read-only.
+A committed volume holds a filesystem written by code in the sandbox; do
+not mount volumes written by untrusted code in trusted environments.
 
 

@@ -1,8 +1,8 @@
 ---
 title: SandboxNotFound
-description: "There is no sandbox of that name, and the call (``create=False``) makes none."
+description: "No sandbox with that name exists (raised by ``env.connect(..., create=False)``)."
 icon: exclamation-triangle
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,8 +11,9 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-There is no sandbox of that name, and the call (``create=False``)
-makes none. A kind of `SandboxSessionError`.
+No sandbox with that name exists (raised by ``env.connect(..., create=False)``).
+
+Subclass of `SandboxSessionError`.
 
 
 ## Parameters

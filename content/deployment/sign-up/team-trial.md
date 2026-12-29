@@ -55,7 +55,7 @@ It appears in three places:
 
 Each one opens the **Upgrade** drawer on **Settings → Plan & Invoices**:
 
-- **Team**: select **Add card**, enter the card, and select **Save card**.
+- **Team**: select **Add card**, enter the card, check **I agree to the Terms and authorize monthly charges to this card.**, and select **Save card**. **Save card** stays disabled until the box is checked.
 - **Enterprise**: select **Talk to us**, which opens a chat with Union.ai support. No card is needed.
 
 What adding a card does depends on where the trial is:
@@ -70,7 +70,7 @@ If you signed up directly, your organization also has a **Payments** tab on **Se
 - **Payment method**: the card Stripe charges for each invoice, with **Add card** or **Replace card**, and **Manage saved cards**.
 - **Invoice history**: the invoices Stripe has sent the organization, newest first, with **Open Stripe billing portal**.
 
-A card added here upgrades the trial the same way as one added in the drawer.
+Adding or replacing a card here asks for the same Terms checkbox before **Save card**, and a card added here upgrades the trial the same way as one added in the drawer.
 
 ## When the trial ends
 
@@ -99,7 +99,7 @@ Organizations that subscribed through a cloud marketplace don't get this banner.
 | Grace period over | Amber: "Your account becomes read-only today." |
 | Access disabled | Red: "Your account is read-only." |
 
-While the banner is amber, admins also see **Update payment method**, which opens the [Payments tab](#payments-tab), where they can replace the card.
+In every state, admins also see **Update payment method**, which opens the [Payments tab](#payments-tab), where they can replace the card.
 Other members see "Ask a billing admin to update the payment method."
 
 Once every unpaid invoice is paid, the banner clears.

@@ -1,8 +1,8 @@
 ---
 title: SnapshotFuture
-description: "A snapshot taken, from ``await sb.snapshot(wait=False)``: what it holds is fixed and its session runs on."
+description: "Handle for an in-progress snapshot from ``sb.snapshot(wait=False)`` or ``sb.suspend(wait=False)``."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,13 +11,13 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-A snapshot taken, from ``await sb.snapshot(wait=False)``: what it holds
-is fixed and its session runs on. ``await fut.wait()`` returns it as a
-`SandboxSnapshot` once committed, which is when it can be restored
-anywhere; ``env.session(name, snapshot=fut)`` waits for it too, unless it
-is a suspend's to resume in place: that resume goes ahead as soon as the
-node lets it (once what the snapshot holds is fixed), the commit going on
-behind. The node commits it whether or not anyone waits.
+Handle for an in-progress snapshot from ``sb.snapshot(wait=False)`` or ``sb.suspend(wait=False)``.
+
+The captured state is already fixed when this object is returned. Call
+``await fut.wait()`` to get the committed `SandboxSnapshot`. You can
+also pass ``fut`` directly to ``env.session(name, snapshot=fut)``: for a
+suspended sandbox resumed in place on the same ``SandboxEnvironment``, this
+resumes without waiting for the commit to finish.
 
 
 ## Parameters
@@ -41,8 +41,8 @@ class SnapshotFuture(
 
 | Method | Description |
 |-|-|
-| [`done()`](#done) | Whether it is committed (or its commit failed). |
-| [`wait()`](#wait) | The snapshot, once committed. |
+| [`done()`](#done) | Return ``True`` if the snapshot commit has finished (succeeded or failed). |
+| [`wait()`](#wait) | Wait for the snapshot commit to finish and return the `SandboxSnapshot`. |
 
 
 ### done()
@@ -50,7 +50,7 @@ class SnapshotFuture(
 ```python
 def done()
 ```
-Whether it is committed (or its commit failed).
+Return ``True`` if the snapshot commit has finished (succeeded or failed).
 
 
 ### wait()
@@ -58,7 +58,8 @@ Whether it is committed (or its commit failed).
 ```python
 def wait()
 ```
-The snapshot, once committed. Raises if its commit failed (the
-session runs on, with no snapshot). Waiting again returns the same.
+Wait for the snapshot commit to finish and return the `SandboxSnapshot`.
+
+Raises if the commit failed. Safe to await more than once.
 
 

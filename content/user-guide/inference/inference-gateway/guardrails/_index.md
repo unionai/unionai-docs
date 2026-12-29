@@ -62,7 +62,7 @@ Every guardrail outcome other than pass is recorded with the request's usage, wi
 
 - **Request types.** Chat completions, text completions, the Responses API, and, on the pre-call stage only, decisions. Embeddings, audio, and image requests are never sent to a guardrail.
 - **Messages.** The pre-call stage gets the conversation as a flat list of text messages. The post-call stage gets the answer text, and not the prompt. If a post-call check needs the prompt, look it up by `request_id` from state your pre-call check saved.
-- **Caller context.** The virtual key's ID and name, the provider and model, and the caller's [custom dimensions](../virtual-keys#attribute-spend-with-custom-dimensions).
+- **Caller context.** The virtual key's ID and name, the provider and model, and the caller's [custom dimensions](../virtual-keys#tag-requests-with-custom-dimensions).
 
 ## Streaming
 

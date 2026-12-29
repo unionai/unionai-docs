@@ -1,8 +1,8 @@
 ---
 title: Sandbox
-description: "A running sandbox session, from ``async with env.session(\"build\") as sb``."
+description: "A running sandbox, opened via ``env.session(name)`` or ``env.connect(name)``."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,11 +11,13 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-A running sandbox session, from ``async with env.session("build") as sb``.
+A running sandbox, opened via ``env.session(name)`` or ``env.connect(name)``.
 
-It is ready to use when the block starts, and closed when it exits: its
-commands are stopped (SIGTERM, then SIGKILL after a grace period), its disk
-synced, and the session succeeds. `cancel` aborts it instead.
+Use `run` and `start` to execute commands, `fs` to access
+files, and `commit`, `snapshot`, `suspend`, or
+`fork` to save or copy state. Leaving an ``env.session`` block closes
+the sandbox gracefully (`close`); leaving an ``env.connect`` block
+applies its ``on_exit`` policy.
 
 
 ## Parameters
@@ -45,23 +47,23 @@ class Sandbox(
 
 | Property | Type | Description |
 |-|-|-|
-| `volumes` | `Mapping[str, MountedVolume]` | The block volumes the session mounts, by path: each a private copy of the version named, which ``sb.volumes[path].commit()`` commits. As its node says (``ListMounts``), on every connection: a session this process started, one ``env.connect`` found or resumed, one restored from a snapshot. Read-only. |
+| `mounts` | `Mapping[str, MountedVolume]` | Read-only mapping from mount path to `MountedVolume`.  Call ``await sb.mounts[path].commit()`` on a read-write mount to save changes as a new `ROBlockVolume`. |
 
 ## Methods
 
 | Method | Description |
 |-|-|
-| [`cancel()`](#cancel) | Aborts the session now: its commands are killed, and the session ends as aborted. |
-| [`close()`](#close) | Ends the session gracefully, and it succeeds: its commands get SIGTERM, and SIGKILL if still running after ``grace`` (seconds or a ``timedelta``; the sandbox allows at most 60); its disk is synced; then its sandbox is removed. |
-| [`commit()`](#commit) | Commits the session's disk as it is now, and returns it as a `SandboxVolume`: a task input or output, and what ``env.session(name, volume=...)`` starts a session on a copy of, on any node. |
-| [`detach()`](#detach) | Disconnects from the session and leaves it running: every later call on this object is refused, and the session goes on until it is closed or reaches its ``max_duration``. |
-| [`fork()`](#fork) | A new session on a copy of this one, now, on this session's environment. |
-| [`port_url()`](#port_url) | The URL of what listens on ``port`` in the sandbox (on its loopback): requests under it reach ``127.0.0.1:<port>`` there, and a WebSocket passes through (``scheme="ws"``). |
-| [`process()`](#process) | The `Process` of a command started earlier with `start`, by its `Process.id`: for a client that did not start it, or has lost its ``Process`` (a page reloaded, an app's other replica, a session attached to again or resumed). |
-| [`run()`](#run) | Runs ``command`` to the end and returns its `CommandResult`. |
-| [`snapshot()`](#snapshot) | Takes the session's disk, memory and processes at one instant and returns them as a `SandboxSnapshot`, once it is committed: ``env.session(name, snapshot=it)`` starts a new session from it, its processes running on from that instant. |
-| [`start()`](#start) | Starts ``command`` and returns at once, to stream its output. |
-| [`suspend()`](#suspend) | Pauses the session where it is and returns its `SandboxSnapshot`: its disk, memory and processes, taken at one instant. |
+| [`cancel()`](#cancel) | Abort the sandbox immediately, killing running commands. |
+| [`close()`](#close) | Close the sandbox gracefully. |
+| [`commit()`](#commit) | Commit the sandbox's disk and return it as an immutable `SandboxVolume`. |
+| [`detach()`](#detach) | Disconnect from an ``env.connect`` sandbox and leave it running. |
+| [`fork()`](#fork) | Start a new ephemeral sandbox on a copy of this one, using the same `SandboxEnvironment`. |
+| [`port_url()`](#port_url) | Return a URL for a server listening on ``127.0.0.1:<port>`` inside the sandbox. |
+| [`process()`](#process) | Attach to a command started earlier with `start`, by its `Process.id`. |
+| [`run()`](#run) | Run ``command`` to completion and return its `CommandResult`. |
+| [`snapshot()`](#snapshot) | Capture the sandbox's disk, memory, processes, and mounts as a `SandboxSnapshot`. |
+| [`start()`](#start) | Start ``command`` and return its `Process` immediately. |
+| [`suspend()`](#suspend) | Pause the sandbox and return its `SandboxSnapshot` (disk, memory, processes, and mounts). |
 
 
 ### cancel()
@@ -71,10 +73,11 @@ def cancel(
     reason: str = 'cancelled',
 )
 ```
-Aborts the session now: its commands are killed, and the session
-ends as aborted. Leaving the ``async with`` block closes it gracefully
-instead (`close`); calling it again does nothing. A suspended
-session, not yet resumed, is discarded.
+Abort the sandbox immediately, killing running commands.
+
+Unlike `close`, this does not wait for commands to exit
+gracefully or publish the disk. Discards a suspended sandbox that has
+not yet been resumed. No-op if already closed or detached.
 
 
 | Parameter | Type | Description |
@@ -90,25 +93,22 @@ def close(
     commit: bool = False,
 ) -> Optional[SandboxVolume]
 ```
-Ends the session gracefully, and it succeeds: its commands get
-SIGTERM, and SIGKILL if still running after ``grace`` (seconds or a
-``timedelta``; the sandbox allows at most 60); its disk is synced; then
-its sandbox is removed. Leaving the ``async with`` block does this;
-calling it again does nothing more.
+Close the sandbox gracefully.
 
-It returns once the sandbox has closed (at once when no command runs),
-and watches for the session's end in the background; ``wait=True``
-returns once the session has ended. A session that can't be closed
-(its sandbox doesn't answer, or its end doesn't come) is cancelled
-instead.
+Running commands receive SIGTERM, then SIGKILL after ``grace`` (seconds
+or ``timedelta``, at most 60 seconds), and the disk is synced. Leaving
+an ``env.session`` block calls this automatically; calling it again is a
+no-op.
 
-``commit=True`` keeps its disk: it returns the disk as a
-`SandboxVolume`, committed once its commands have stopped, so
-as they left it, and returns once the session has ended (whatever
-``wait`` says). Leaving the ``async with`` block then does nothing
-more. It raises `SandboxUsageError` for a session that is
-closed already, or on a ScratchVolume. To keep its memory and
-processes instead, `suspend` it.
+Returns once the sandbox has closed; pass ``wait=True`` to also wait for
+the sandbox run to finish. If graceful close fails, the sandbox is
+cancelled instead.
+
+``commit=True`` commits the disk after commands exit, waits for the run
+to finish, and returns the `SandboxVolume`. Raises
+`SandboxUsageError` if already closed or started with
+``disk="scratch"``. To save memory and running processes instead, use
+`suspend`.
 
 
 | Parameter | Type | Description |
@@ -122,13 +122,14 @@ processes instead, `suspend` it.
 ```python
 def commit()
 ```
-Commits the session's disk as it is now, and returns it as a
-`SandboxVolume`: a task input or output, and what
-``env.session(name, volume=...)`` starts a session on a copy of, on
-any node. The session runs on; its writes wait while the disk is
-frozen for the commit. `snapshot` takes its memory and processes
-too. A ScratchVolume session can't be committed
-(``SandboxUsageError``).
+Commit the sandbox's disk and return it as an immutable `SandboxVolume`.
+
+The sandbox keeps running (disk writes pause briefly during the commit).
+Pass the returned volume to ``env.session(name, disk=...)``,
+``env.connect(name, disk=...)``, or ``SandboxEnvironment(base_disk=...)``.
+Does not commit mounted volumes (use ``sb.mounts[path].commit()``).
+Raises `SandboxUsageError` for a sandbox started with
+``disk="scratch"``.
 
 
 ### detach()
@@ -136,10 +137,13 @@ too. A ScratchVolume session can't be committed
 ```python
 def detach()
 ```
-Disconnects from the session and leaves it running: every later
-call on this object is refused, and the session goes on until it is
-closed or reaches its ``max_duration``. What leaving an
-``env.connect(...)`` block does by default. Does nothing once closed.
+Disconnect from an ``env.connect`` sandbox and leave it running.
+
+Subsequent calls on this handle raise `SandboxUsageError`; the
+sandbox continues running until closed, suspended, or ``max_duration``.
+Only valid for sandboxes opened with `SandboxEnvironment.connect`
+(raises `SandboxUsageError` on `SandboxEnvironment.session`
+sandboxes). No-op if already closed.
 
 
 ### fork()
@@ -148,42 +152,36 @@ closed or reaches its ``max_duration``. What leaving an
 def fork(
     name: str,
     memory: bool = False,
-    volumes: SessionMounts = None,
+    mounts: SessionMounts = None,
 ) -> AsyncIterator[Sandbox]
 ```
-A new session on a copy of this one, now, on this session's
-environment. Both run on, apart.
+Start a new ephemeral sandbox on a copy of this one, using the same `SandboxEnvironment`.
 
-It copies the disk and every volume the session mounts
-(`volumes`), each in its mode, as they all are at one instant:
-the node freezes the disk and the volumes together, takes them, and
-records the volumes' copies in the disk, which the child starts on.
-Those copies are the platform's own, never handed to you: nothing is
-committed as a version of any volume. The child boots fresh (not its
-memory or processes), with every file the parent had.
+Both sandboxes continue running independently. The child is closed when
+the ``async with`` block exits:
 
-``volumes=`` mounts others instead: the child starts on the disk
-alone (`commit`, then ``env.session(name, volume=it,
-volumes=...)``), and ``volumes={}`` mounts none.
+```python
+async with sb.fork("try-fix-1") as child:
+    ...
+```
 
-``memory=True`` copies its memory and processes too:
-`snapshot`, then ``env.session(name, snapshot=it)``, its volumes
-as the snapshot took them. The child runs on from where the parent
-was, its processes and all; it shares whatever they held (secrets,
-random state already drawn, locks taken), and its network connections
-are gone. It is restored with the parent's volumes or not at all, so
-it takes no ``volumes=``.
+By default (``memory=False``), the child boots fresh on a copy of this
+sandbox's disk and mounted volumes (`mounts`) as they are at that
+instant (without committing new versions of any mounted volume). Pass
+``mounts=...`` to mount different volumes instead (``mounts={}`` mounts
+none).
 
-``name`` names the child's session, as ``env.session(name)`` does.
-``async with sb.fork("try-fix-1") as child: ...``; the child is closed
-when the block exits.
+With ``memory=True``, the child is restored from a snapshot with the
+same memory, running processes, and mounts as the parent. Open network
+connections are closed, and copied processes share existing state such
+as secrets or RNG state. Cannot be combined with ``mounts``.
 
 
 | Parameter | Type | Description |
 |-|-|-|
 | `name` | `str` | |
 | `memory` | `bool` | |
-| `volumes` | `SessionMounts` | |
+| `mounts` | `SessionMounts` | |
 
 ### port_url()
 
@@ -193,12 +191,9 @@ def port_url(
     scheme: str = 'http',
 ) -> str
 ```
-The URL of what listens on ``port`` in the sandbox (on its
-loopback): requests under it reach ``127.0.0.1:<port>`` there, and a
-WebSocket passes through (``scheme="ws"``).
+Return a URL for a server listening on ``127.0.0.1:<port>`` inside the sandbox.
 
-So a server started in the sandbox is used as it is, from where the
-session is used:
+Pass ``scheme="ws"`` for WebSocket connections:
 
 ```python
 await sb.start("chromium --headless=new --remote-debugging-port=9222 ...")
@@ -207,11 +202,10 @@ path = urlparse(version["webSocketDebuggerUrl"]).path
 browser = await playwright.chromium.connect_over_cdp(sb.port_url(9222, scheme="ws") + path)
 ```
 
-The URL holds the session's token: whoever has it can call into the
-sandbox. Hand it to a client of yours, not to a page. It is the
-session's in-cluster address, as ``sb.endpoint`` is, and changes when
-a suspended session is restored. A node from before ports were
-forwarded answers 404 under it.
+Inside the cluster, the returned URL works as is (treat it as sensitive
+and do not expose it to untrusted clients). From outside the cluster,
+requests to this URL must include your Union credentials. The URL
+changes if the sandbox is restored on a new run.
 
 
 | Parameter | Type | Description |
@@ -226,20 +220,15 @@ def process(
     id: str,
 ) -> Process
 ```
-The `Process` of a command started earlier with
-`start`, by its `Process.id`: for a client that did not
-start it, or has lost its ``Process`` (a page reloaded, an app's
-other replica, a session attached to again or resumed).
+Attach to a command started earlier with `start`, by its `Process.id`.
 
-Its output comes from the earliest the sandbox still keeps (the last
-4 MiB of each stream), and what is written to it goes on from where
-its stdin is. Raises `ProcessError` if the sandbox has no such
-command: it ended more than ten minutes ago, or the sandbox was
-started again without it.
+Replays up to the last 4 MiB of each output stream and continues stdin
+from its current offset. Raises `SandboxProcessError` if no
+command with that ``id`` exists (for example, it ended more than 10
+minutes ago or the sandbox restarted without it).
 
-One command may be read by several clients at once, each getting all
-of its output. Only one should write to it: writes from two are
-refused or interleaved, never applied twice.
+Multiple clients may read output concurrently, but only one should write
+to stdin at a time.
 
 
 | Parameter | Type | Description |
@@ -258,26 +247,25 @@ def run(
     input: Optional[Union[bytes, str]] = None,
 ) -> CommandResult
 ```
-Runs ``command`` to the end and returns its `CommandResult`.
+Run ``command`` to completion and return its `CommandResult`.
 
-``command`` is a shell command line (``"pip install -r req.txt && pytest"``)
-or a list of arguments, which run without a shell interpreting them
-(``["python", "main.py", user_input]``). It starts in ``cwd`` (relative
-paths are under ``/work``), with ``env`` added to its environment, and is
-stopped after ``timeout`` (seconds or a ``timedelta``).
+``command`` may be a shell string (``"pip install -r req.txt && pytest"``)
+or a sequence of arguments (``["python", "main.py", user_input]``),
+which is shell-quoted so each argument is passed literally without shell
+expansion. Starts in ``cwd`` (relative paths resolve under ``/work``),
+merges ``env`` into the environment, and stops the command after
+``timeout`` (seconds or a ``timedelta``).
 
-A nonzero exit raises `SandboxCommandFailed`, with its output;
-``check=False`` returns the result instead. Running past ``timeout``
-raises `SandboxCommandTimedOut`.
+A nonzero exit raises `SandboxCommandFailed` (carrying the
+result) unless ``check=False``. Exceeding ``timeout`` raises
+`SandboxCommandTimedOut`.
 
-The command lives as long as the call: cancelling it (a timeout around
-it, a task group failing) kills it, and so does a snapshot or suspend
-taken while it runs, which reset the sandbox's connections. Use
-`start` for a command that must outlive those.
+Cancelling the call kills the command; a concurrent snapshot or suspend
+also stops in-flight `run` calls. Use `start` for commands
+that should outlive those.
 
-``input`` is what the command reads on its stdin, to its end
-(``sb.run("python3", input="print(6 * 7)")``); without it, its stdin
-is empty.
+Pass ``input`` (``str`` as UTF-8, or ``bytes``) to feed stdin; without
+it, stdin is empty.
 
 
 | Parameter | Type | Description |
@@ -296,25 +284,17 @@ def snapshot(
     wait: bool = True,
 ) -> Union[SandboxSnapshot, SnapshotFuture]
 ```
-Takes the session's disk, memory and processes at one instant and
-returns them as a `SandboxSnapshot`, once it is committed:
-``env.session(name, snapshot=it)`` starts a new session from it, its
-processes running on from that instant. The session runs on.
+Capture the sandbox's disk, memory, processes, and mounts as a `SandboxSnapshot`.
 
-Its VM is paused while its memory is written on the node (about half
-a second for a 1 GiB VM, less for later snapshots, which write only
-what changed), then runs on; committing takes about as long again.
-``wait=False`` returns as soon as the VM runs on, with a
-`SnapshotFuture`: what the snapshot holds is fixed, and
-``await fut.wait()`` returns it once committed. Until then its disk
-stays frozen, so the guest's writes to it wait (about 1.8 s in all
-for a 1 GiB VM); its CPU, memory and reads don't.
+The sandbox pauses briefly during capture and then keeps running. Pass
+``wait=False`` to return a `SnapshotFuture` as soon as the
+sandbox resumes running while the commit finishes in the background
+(``await fut.wait()`` yields the `SandboxSnapshot`).
 
-Writing a snapshot resets the sandbox's connections: a `run`
-in flight is cut (its command stopped), and the guest's network
-connections close; commands from `start` run on.
-
-A ScratchVolume session can't be snapshotted (``SandboxUsageError``).
+Taking a snapshot resets connections: open network connections inside
+the sandbox close and in-flight `run` calls are cut; commands
+started with `start` continue running. Raises
+`SandboxUsageError` for a sandbox started with ``disk="scratch"``.
 
 
 | Parameter | Type | Description |
@@ -334,44 +314,32 @@ def start(
     id: Optional[str] = None,
 ) -> Process
 ```
-Starts ``command`` and returns at once, to stream its output.
+Start ``command`` and return its `Process` immediately.
 
-Takes the same arguments as `run`. ``async for line in p.stdout``
-streams it; ``await p.wait()`` returns its `CommandResult` (and
-raises if it failed) once it exits.
+``command`` may be a shell string or a sequence of arguments (which are
+shell-quoted so each argument is passed literally without shell
+expansion). Stream output with ``async for line in p.stdout`` and await
+completion with ``await p.wait()``.
 
-The sandbox keeps it running if the stream breaks, and it is attached
-to again: a snapshot or suspend (which reset the sandbox's
-connections) doesn't stop it. Its ``Process`` ends with the session's
-connection, though: after a suspend and a resume, the command runs on,
-unobserved.
+A started command keeps running if the connection drops or across a
+snapshot or suspend. After a suspend and resume, the old ``Process``
+handle is closed, but the command keeps running and can be reattached
+via `process` using its `Process.id`.
 
-``stdin=True`` gives it a stdin to write to. Leaving the block ends
-its input, so it reads end of file:
-
-```python
-async with p.stdin as stdin:
-    await stdin.write("print(6 * 7)\n")
-```
-
-Without ``stdin``, its stdin is empty.
-
-``tty=sandbox.Tty(rows, cols)`` runs it on a terminal, as it would run
-in a terminal window: a shell prompts and does job control, programs
-use colour and redraw the screen. What it prints is one stream, to be
-read as it comes (``async for chunk in p.stdout.chunks()``), and what
-is written to it is what would be typed: ``p.stdin.write(b"ls\n")``,
-``p.stdin.write(b"\x03")`` for Ctrl-C. ``await p.resize(rows, cols)``
-when the window showing it changes size.
-
-Either way ``await p.signal(signal.SIGTERM)`` signals it.
-
-``id`` names it in the sandbox (`Process.id`; by default a new
-random one), so a client that knows the name finds it again with
-`process`: a terminal's shell, reattached to after a reconnect.
-If the sandbox still has a command of that name (running, or ended
-within the last ten minutes) it is that command which is returned,
-and ``command`` is not started: use `process` to tell first.
+- ``stdin=True`` enables writing to ``p.stdin``. Leaving
+  ``async with p.stdin as stdin:`` closes stdin (EOF). Without
+  ``stdin`` or ``tty``, stdin is empty.
+- ``tty=sandbox.Tty(rows, cols)`` attaches a terminal. Output is merged
+  on ``p.stdout`` (read with ``async for chunk in p.stdout.chunks()``),
+  input is written to ``p.stdin`` (``b"\x03"`` sends Ctrl-C), and
+  ``await p.resize(rows, cols)`` updates the terminal size.
+- ``await p.signal(signal.SIGTERM)`` sends a signal to the command.
+- ``id`` assigns an identifier (`Process.id`; random by default)
+  so callers can reattach with `process`. If the sandbox already
+  has a command with that ``id`` (running, or ended within the last 10
+  minutes), that existing command is returned and ``command`` is **not**
+  started. Call `process` first if you only want to check for an
+  existing command.
 
 
 | Parameter | Type | Description |
@@ -388,44 +356,36 @@ and ``command`` is not started: use `process` to tell first.
 
 ```python
 def suspend(
-    keep: Duration = datetime.timedelta(seconds=300),
+    keep: Duration = datetime.timedelta(seconds=600),
     wait: bool = True,
 ) -> Union[SandboxSnapshot, SnapshotFuture]
 ```
-Pauses the session where it is and returns its `SandboxSnapshot`:
-its disk, memory and processes, taken at one instant.
+Pause the sandbox and return its `SandboxSnapshot` (disk, memory, processes, and mounts).
 
-Its VM stays paused on its node for ``keep`` (seconds or a
-``timedelta``, at most an hour), and no longer than the session's
-``max_duration``, which keeps running while it is paused. ``keep=0``
-keeps it not at all: the session ends as soon as the snapshot is
-committed, freeing its node, and ``env.session(name, snapshot=s)`` restores
-it on a new session (a node older than this refuses 0). The
-``env.session(name, snapshot=s)`` of the same ``SandboxEnvironment`` object,
-in this task, resumes it there, in milliseconds, its processes as they
-were. Not resumed by then, the session ends (it succeeds); its
-snapshot outlives it, and ``env.session(name, snapshot=s)`` restores it on a
-new session, here or in another task. Leaving the ``async with`` block
-does nothing more; `cancel` discards it.
+The sandbox stays paused for up to ``keep`` (seconds or ``timedelta``,
+default 10 minutes, at most 1 hour), bounded by ``max_duration``.
+Passing ``keep=0`` ends the sandbox as soon as its snapshot is
+committed. Leaving the ``async with`` block afterward does nothing more;
+`cancel` discards a paused sandbox that has not yet been resumed.
 
-It returns once the snapshot is committed, which takes most of a
-suspend's time (about 2 s for a 1 GiB VM, its VM paused within the
-first few hundred ms). ``wait=False`` returns as soon as the VM is
-paused, with a `SnapshotFuture`: the session is suspended, and
-``env.session(name, snapshot=fut)`` resumes it as above without waiting
-for the commit: the node runs its VM on as soon as what the snapshot
-holds is fixed (within a second or two of the pause; a node older
-than that, once committed), the commit going on behind. That is the
-fast way to suspend and resume in place. ``await fut.wait()`` returns
-the snapshot once committed; a commit that fails after the session
-was resumed raises there, and leaves the resumed session running.
+For an ``env.session`` sandbox, ``env.session(name, snapshot=snap)``
+resumes the paused sandbox in place only when called on the same
+``SandboxEnvironment`` object in this process while still within
+``keep``; otherwise it starts a new sandbox restored from the snapshot.
+For an ``env.connect`` sandbox, ``env.connect(name)`` resumes it in
+place within ``keep`` from any process.
 
-To a resumed session's processes the pause is a stall: their clock
-jumps by its length, so timeouts and leases may have run out. The
-``Process`` handles of `start` end here (their commands run on,
-unobserved), and a `run` in flight is cut.
+Pass ``wait=False`` to return a `SnapshotFuture` as soon as the
+sandbox is paused. Passing that future to
+``env.session(name, snapshot=fut)`` can resume in place without waiting
+for the commit to finish. ``await fut.wait()`` returns the committed
+`SandboxSnapshot`.
 
-A ScratchVolume session can't be suspended (``SandboxUsageError``).
+Resumed processes experience the pause as a clock jump, open network
+connections close, in-flight `run` calls are cut, and existing
+`Process` handles close (their commands keep running and can be
+reattached via `process`). Raises `SandboxUsageError` if
+already closed or started with ``disk="scratch"``.
 
 
 | Parameter | Type | Description |

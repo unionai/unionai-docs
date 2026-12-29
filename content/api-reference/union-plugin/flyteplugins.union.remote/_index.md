@@ -2,7 +2,7 @@
 title: flyteplugins.union.remote
 description: "Union remote control plane objects."
 icon: box-seam
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -65,7 +65,9 @@ Example:
 | [`Queue`](../flyteplugins.union.remote/queue) | Represents a Union scheduling queue. |
 | [`Role`](../flyteplugins.union.remote/role) | Represents a Union RBAC Role. |
 | [`SSHDebug`](../flyteplugins.union.remote/sshdebug) | Resolved SSH-into-task connect info for a running debug action. |
-| [`Sandbox`](../flyteplugins.union.remote/sandbox) | A sandbox session, as the platform has it. |
+| [`Sandbox`](../flyteplugins.union.remote/sandbox) | Remote record for a standalone sandbox on Union. |
+| [`SandboxBaseDisk`](../flyteplugins.union.remote/sandboxbasedisk) | Base disk recorded when a sandbox was created. |
+| [`SandboxPool`](../flyteplugins.union.remote/sandboxpool) | The nodes of one runtime that run the organization's sandboxes in one cluster pool. |
 | [`SandboxRun`](../flyteplugins.union.remote/sandboxrun) | One run of a sandbox: its first, or one a resume started. |
 | [`SystemLogs`](../flyteplugins.union.remote/systemlogs) | Logs of the Union system components running on a cluster's dataplane. |
 | [`User`](../flyteplugins.union.remote/user) | Represents a Union user. |
@@ -75,5 +77,60 @@ Example:
 
 | Exception | Description |
 |-|-|
+| [`SandboxPoolExistsError`](../flyteplugins.union.remote/sandboxpoolexistserror) | ``SandboxPool.create``: the cluster pool already has a sandbox pool of that runtime. |
+| [`SandboxPoolNotFoundError`](../flyteplugins.union.remote/sandboxpoolnotfounderror) | ``SandboxPool.get``, ``update`` or ``delete``: the cluster pool has no sandbox pool of that runtime. |
+| [`SandboxTemplateMissingError`](../flyteplugins.union.remote/sandboxtemplatemissingerror) | The template run returned a cached template whose artifact no longer exists: make it with ``force``. |
 | [`VolumeResolveError`](../flyteplugins.union.remote/volumeresolveerror) | No (or ambiguous) Volume-typed value could be resolved on an action. |
+
+### Methods
+
+| Method | Description |
+|-|-|
+| [`create_sandbox_template()`](#create_sandbox_template) | Make the template a sandbox pool in ``cluster_pool`` copies session disks from, and publish it. |
+
+
+## Methods
+
+#### create_sandbox_template()
+
+
+> [!NOTE] This method can be called both synchronously or asynchronously.
+> Default invocation is sync and will block.
+> To call it asynchronously, use the function `.aio()` on the method name itself, e.g.,:
+> `result = await create_sandbox_template.aio()`.
+```python
+def create_sandbox_template(
+    cluster_pool: str,
+    project: str | None = None,
+    domain: str | None = None,
+    image: str | flyte.Image | None = None,
+    queue: str | None = None,
+    force: bool = False,
+) -> str
+```
+Make the template a sandbox pool in ``cluster_pool`` copies session disks from, and publish it.
+
+Runs a task in ``project`` and ``domain`` (default: Flyte's) that makes an empty disk in the run's
+storage and publishes it as the artifact ``sandbox-template-<cluster_pool>``. The task is cached, so
+asking again returns the template already made. Pass the returned reference, or the artifact's name,
+as a sandbox pool's ``template``. ``image`` replaces the task's container image (it needs FUSE,
+``mkfs.ext4`` and this plugin). The task runs in the cluster pool, on ``queue`` if given (one of the
+pool's), else on an active queue of the pool the project and domain can use.
+
+``force`` makes a new template instead of returning the cached one. A cached template whose artifact
+was deleted raises `SandboxTemplateMissingError`; one whose data was removed from storage (by a
+bucket lifecycle rule, say) is not noticed. ``force=True`` rebuilds it in either case.
+
+
+
+| Parameter | Type | Description |
+|-|-|-|
+| `cluster_pool` | `str` | |
+| `project` | `str \| None` | |
+| `domain` | `str \| None` | |
+| `image` | `str \| flyte.Image \| None` | |
+| `queue` | `str \| None` | |
+| `force` | `bool` | |
+
+**Returns:** The template's artifact, ``name:version``.
 

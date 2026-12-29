@@ -1,8 +1,8 @@
 ---
 title: FileEntry
-description: "One entry from `FileSystem.ls` or `FileSystem.stat`."
+description: "Metadata for a single entry returned by `FileSystem.ls` or `FileSystem.stat`."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,7 +11,7 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-One entry from `FileSystem.ls` or `FileSystem.stat`.
+Metadata for a single entry returned by `FileSystem.ls` or `FileSystem.stat`.
 
 
 ## Parameters
@@ -23,7 +23,7 @@ class FileEntry(
     type: FileType,
     size: int,
     mode: int,
-    modified_unix_ms: int,
+    modified_at: datetime,
 )
 ```
 | Parameter | Type | Description |
@@ -33,11 +33,11 @@ class FileEntry(
 | `type` | `FileType` | |
 | `size` | `int` | |
 | `mode` | `int` | |
-| `modified_unix_ms` | `int` | |
+| `modified_at` | `datetime` | |
 
 ## Properties
 
 | Property | Type | Description |
 |-|-|-|
-| `is_dir` | `bool` |  |
+| `is_dir` | `bool` | ``True`` if this entry is a directory. |
 

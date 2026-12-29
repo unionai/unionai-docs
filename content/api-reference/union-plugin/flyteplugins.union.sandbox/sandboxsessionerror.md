@@ -1,8 +1,8 @@
 ---
 title: SandboxSessionError
-description: "A sandbox session could not be started, or ended before it was ready."
+description: "A sandbox could not be started, reached, or resumed."
 icon: exclamation-triangle
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,9 +11,7 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-A sandbox session could not be started, or ended before it was ready.
-A ``flyte.errors`` *user* error: the task that started the session fails
-as its own, and isn't retried as a system failure would be.
+A sandbox could not be started, reached, or resumed.
 
 
 ## Parameters

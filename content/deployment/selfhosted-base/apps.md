@@ -132,7 +132,15 @@ The app shows in the UI under **Apps**, and answers at the printed URL once it's
 
 ## LLM gateways
 
-With apps on, the **LLM Gateway** pages appear in the UI. Gateway apps run in the `system` project, which Self-Hosted Base creates. Before creating a gateway, create the provider credentials it uses as [secrets](../../user-guide/tasks/task-configuration/secrets).
+To show the **Inference Gateway** pages in the UI, turn apps on and set the `inference-gateway-v2` flag in your chart values:
+
+```yaml
+console:
+  featureFlags:
+    inference-gateway-v2: true
+```
+
+Gateway apps run in the `system` project, which Self-Hosted Base creates. Before creating a gateway, create the provider credentials it uses as [secrets](../../user-guide/tasks/task-configuration/secrets).
 
 The gateway's image, `ghcr.io/unionai/union-llm-gateway`, must be pullable from your cluster, or mirrored for an airgapped install.
 

@@ -1,8 +1,8 @@
 ---
 title: CommandResult
-description: "A finished command: what `Sandbox.run` returns."
+description: "Result of a finished command from `Sandbox.run` or `Process.wait`."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,7 +11,7 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-A finished command: what `Sandbox.run` returns.
+Result of a finished command from `Sandbox.run` or `Process.wait`.
 
 
 ## Parameters
@@ -43,5 +43,5 @@ class CommandResult(
 
 | Property | Type | Description |
 |-|-|-|
-| `ok` | `bool` |  |
+| `ok` | `bool` | ``True`` if ``exit_code == 0``. |
 

@@ -18,7 +18,7 @@ The Union UI displays:
 
 * `Owner` - who last deployed the trigger.
 
-* `Last updated` - who last activated or deactivated the trigger and when. Note: If you deploy a trigger with `auto_activate=True`(default), this will match the `Owner`.
+* `Last updated` - who last activated or deactivated the trigger and when. Redeploying an existing trigger without changing whether it's active leaves `Last updated` as it was. It can then name someone other than the `Owner`.
 
 * `Last Run` - when was the last run created by this trigger.
 

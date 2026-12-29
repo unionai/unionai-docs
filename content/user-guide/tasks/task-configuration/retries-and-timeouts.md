@@ -144,6 +144,8 @@ These are user failures, so they use the task's `retries`. An automatic retry ru
 {{< variant union >}}
 {{< markdown >}}
 A system failure doesn't use one of the task's `retries`, and a user failure doesn't use a system retry. Every retry of either kind starts a new attempt. With `retries=3` and the default limit of 4 system retries, a task can run up to 8 attempts: the 1st one, 3 user retries, and 4 system retries.
+
+The console's attempt picker shows which limit each failed attempt counted against. See [View logs in the console](../task-deployment/view-logs#view-logs-in-the-console).
 {{< /markdown >}}
 {{< /variant >}}
 {{< variant flyte >}}
@@ -244,6 +246,12 @@ stalling indefinitely. It is per-attempt and resets on each retry.
 > bound fires on the open-source backend, the parent task receives the base
 > `flyte.errors.TaskTimeoutError`, not `flyte.errors.MaxQueuedTimeExceededError`, so a handler for
 > `MaxQueuedTimeExceededError` doesn't catch it.
+>
+> From v2.0.60, when Kubernetes rejects a task's pod because a namespace ResourceQuota is used up, open-source Flyte keeps the
+> attempt in **Waiting for resources** and tries to create the pod again, without using a retry. `max_queued_time` and
+> `deadline` bound this wait; without either, the task waits until the quota has room or the run is aborted. A task
+> whose request or limit is larger than the quota's hard limit fails at once with `QuotaRequestExceedsHardLimit`, even
+> with retries left.
 {{< /markdown >}}
 {{< /variant >}}
 
@@ -292,6 +300,14 @@ attempts run.
 | `max_runtime` | Each attempt is reaped at the budget and retried until retries are exhausted. | First timeout is final. |
 | `max_queued_time` | Each attempt is reaped pre-Running and retried until retries are exhausted. | First timeout is final. |
 | `deadline` | Retries continue until the budget is exhausted **or** the deadline fires, whichever comes first. | Action terminates at the deadline. |
+
+{{< variant flyte >}}
+{{< markdown >}}
+On open-source Flyte v2.0.60 or later, a
+`max_queued_time` timeout that fires while the attempt is in **Waiting for
+resources** is final, even with retries left: another attempt would wait for the same resources.
+{{< /markdown >}}
+{{< /variant >}}
 
 The most useful pattern combines backoff-paced retries with an absolute deadline: keep retrying
 a flaky dependency, but never spend more than a fixed total budget on it.

@@ -1,8 +1,8 @@
 ---
 title: Sandbox
-description: "A sandbox session, as the platform has it."
+description: "Remote record for a standalone sandbox on Union."
 icon: braces
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,7 +11,11 @@ layout: py_api
 
 **Package:** `flyteplugins.union.remote`
 
-A sandbox session, as the platform has it.
+Remote record for a standalone sandbox on Union.
+
+Use this class to inspect, watch, list, or delete sandboxes without
+connecting to them. To run commands and access files, use
+`flyteplugins.union.sandbox`.
 
 
 
@@ -34,20 +38,21 @@ class Sandbox(
 
 | Property | Type | Description |
 |-|-|-|
-| `address` | `Any` | Where its worker serves it (an ``ActionAddress``), once it is ready. Only a watch's answer carries it (`watch`, `current`). |
-| `created_at` | `Optional[datetime]` |  |
-| `domain` | `str` |  |
-| `error` | `Optional[str]` | Why it failed, if it did. |
-| `generation` | `int` | Which of the sandbox's runs `run` is: 0 for the first, one more for each resume that started one. |
-| `is_ended` | `bool` | Whether its run has ended: as its state says it, where it has one (a watch's, a resume's answer), else as its run's phase says it (``succeeded``, ``failed``, ``aborted``, ``timed_out``). |
-| `is_ready` | `bool` | Whether it is reachable. Only a watch says so (`watch`, `current`): never true of a get, list or create answer. |
-| `name` | `str` |  |
-| `org` | `str` |  |
-| `phase` | `str` | The phase of the run that backs it: ``running``, ``succeeded``, ``aborted``, ... |
-| `project` | `str` |  |
-| `resumable` | `bool` | Whether a resume can start the sandbox again once its run has ended. |
-| `run` | `str` | The run that is the sandbox now, which the data proxy routes by: its own name for its first run, and one derived from it for each run a resume starts. Its name where the service doesn't say. |
-| `state` | `str` | ``pending`` (no address yet), ``ready`` (reachable) or ``ended``, as a watch (`watch`, `current`) says it. A get, list or create answer carries no state: it is ``ended`` if its run's phase is one that ended, and ``""`` (not known) otherwise. |
+| `address` | `Any` | Address of the running sandbox once ready (populated by `watch` and `current` only). |
+| `base_disk` | `Optional[SandboxBaseDisk]` | The `SandboxBaseDisk` this sandbox was created from, or ``None`` if created on a fresh disk.  Stays fixed across resumes; an existing sandbox is never switched to a different base disk. |
+| `created_at` | `Optional[datetime]` | Timestamp when the sandbox was created, or ``None`` if unset. |
+| `domain` | `str` | Domain containing the sandbox. |
+| `error` | `Optional[str]` | Error message if the sandbox run failed, else ``None``. |
+| `generation` | `int` | Run generation number: ``0`` for the first run, incrementing each time the sandbox is restored. |
+| `is_ended` | `bool` | ``True`` if the sandbox's current run has ended (``succeeded``, ``failed``, ``aborted``, or ``timed_out``). |
+| `is_ready` | `bool` | ``True`` if the sandbox is ready to accept connections (set by `watch` and `current` only). |
+| `name` | `str` | Sandbox name. |
+| `org` | `str` | Organization containing the sandbox. |
+| `phase` | `str` | Current run phase (for example ``"queued"``, ``"running"``, ``"succeeded"``, or ``"aborted"``). |
+| `project` | `str` | Project containing the sandbox. |
+| `resumable` | `bool` | ``True`` if the sandbox can be started again on a new run after its current run ends. |
+| `run` | `str` | Name of the sandbox's current run. |
+| `state` | `str` | Live state (``"pending"``, ``"ready"``, or ``"ended"``) from `watch` or `current`.  Results from `get`, `listall`, or `create` return ``"ended"`` if the run has terminated, or ``""`` otherwise. |
 
 ## Methods
 
@@ -80,6 +85,7 @@ def create(
     queue: str = '',
     labels: Optional[Mapping[str, str]] = None,
     resumable: bool = False,
+    base_disk: Optional[SandboxBaseDisk] = None,
     project: Optional[str] = None,
     domain: Optional[str] = None,
     org: Optional[str] = None,
@@ -96,6 +102,9 @@ not used. ``resumable`` has the service keep the sandbox's disk when
 each of its runs ends, published as the artifact named after it, for
 `resume`: ``task_spec`` must then keep a disk that can be
 committed (not a scratch one) and name the artifact's type.
+``base_disk`` is recorded with the sandbox as the disk it
+starts from (`base_disk`), for whoever finds it later to tell
+which base it is on; one that exists already keeps its own.
 
 
 | Parameter | Type | Description |
@@ -106,6 +115,7 @@ committed (not a scratch one) and name the artifact's type.
 | `queue` | `str` | |
 | `labels` | `Optional[Mapping[str, str]]` | |
 | `resumable` | `bool` | |
+| `base_disk` | `Optional[SandboxBaseDisk]` | |
 | `project` | `Optional[str]` | |
 | `domain` | `Optional[str]` | |
 | `org` | `Optional[str]` | |

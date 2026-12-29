@@ -2,7 +2,7 @@
 title: Union plugin
 description: "Union SDK - Proprietary extensions for Flyte."
 icon: book
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 weight: 5
@@ -47,36 +47,39 @@ weight: 5
 | [`flyteplugins.union.remote.Queue`](flyteplugins.union.remote/queue) | Represents a Union scheduling queue. |
 | [`flyteplugins.union.remote.Role`](flyteplugins.union.remote/role) | Represents a Union RBAC Role. |
 | [`flyteplugins.union.remote.SSHDebug`](flyteplugins.union.remote/sshdebug) | Resolved SSH-into-task connect info for a running debug action. |
-| [`flyteplugins.union.remote.Sandbox`](flyteplugins.union.remote/sandbox) | A sandbox session, as the platform has it. |
+| [`flyteplugins.union.remote.Sandbox`](flyteplugins.union.remote/sandbox) | Remote record for a standalone sandbox on Union. |
+| [`flyteplugins.union.remote.SandboxBaseDisk`](flyteplugins.union.remote/sandboxbasedisk) | Base disk recorded when a sandbox was created. |
+| [`flyteplugins.union.remote.SandboxPool`](flyteplugins.union.remote/sandboxpool) | The nodes of one runtime that run the organization's sandboxes in one cluster pool. |
+| [`flyteplugins.union.remote.SandboxPoolExistsError`](flyteplugins.union.remote/sandboxpoolexistserror) | ``SandboxPool.create``: the cluster pool already has a sandbox pool of that runtime. |
+| [`flyteplugins.union.remote.SandboxPoolNotFoundError`](flyteplugins.union.remote/sandboxpoolnotfounderror) | ``SandboxPool.get``, ``update`` or ``delete``: the cluster pool has no sandbox pool of that runtime. |
 | [`flyteplugins.union.remote.SandboxRun`](flyteplugins.union.remote/sandboxrun) | One run of a sandbox: its first, or one a resume started. |
+| [`flyteplugins.union.remote.SandboxTemplateMissingError`](flyteplugins.union.remote/sandboxtemplatemissingerror) | The template run returned a cached template whose artifact no longer exists: make it with ``force``. |
 | [`flyteplugins.union.remote.SystemLogs`](flyteplugins.union.remote/systemlogs) | Logs of the Union system components running on a cluster's dataplane. |
 | [`flyteplugins.union.remote.User`](flyteplugins.union.remote/user) | Represents a Union user. |
 | [`flyteplugins.union.remote.VolumeExplore`](flyteplugins.union.remote/volumeexplore) | A resolved `Volume` plus the IO to inspect and walk its lineage. |
 | [`flyteplugins.union.remote.VolumeResolveError`](flyteplugins.union.remote/volumeresolveerror) | No (or ambiguous) Volume-typed value could be resolved on an action. |
-| [`flyteplugins.union.sandbox.CommandResult`](flyteplugins.union.sandbox/commandresult) | A finished command: what `Sandbox.run` returns. |
-| [`flyteplugins.union.sandbox.ConnectPhase`](flyteplugins.union.sandbox/connectphase) | What ``env.connect`` is doing now, for a caller that shows its progress (``on_phase=``). |
-| [`flyteplugins.union.sandbox.FileEntry`](flyteplugins.union.sandbox/fileentry) | One entry from `FileSystem.ls` or `FileSystem.stat`. |
-| [`flyteplugins.union.sandbox.FileSystem`](flyteplugins.union.sandbox/filesystem) | File access inside a sandbox (``sb.fs``). |
-| [`flyteplugins.union.sandbox.Mount`](flyteplugins.union.sandbox/mount) | A block volume a session mounts: ``volumes={"/data": Mount(v, mode="rw")}``. |
-| [`flyteplugins.union.sandbox.MountedVolume`](flyteplugins.union.sandbox/mountedvolume) | A block volume a session mounts (``sb.volumes["/ckpt"]``): a private copy of `volume`, at `path`, read-only or read-write. |
-| [`flyteplugins.union.sandbox.Network`](flyteplugins.union.sandbox/network) | Outbound network for a sandbox. |
-| [`flyteplugins.union.sandbox.Process`](flyteplugins.union.sandbox/process) | A running command, from `Sandbox.start`. |
-| [`flyteplugins.union.sandbox.ProcessError`](flyteplugins.union.sandbox/processerror) | A command ended abnormally: the session failed or its stream broke. |
-| [`flyteplugins.union.sandbox.ProcessUnsupported`](flyteplugins.union.sandbox/processunsupported) | The sandbox cannot give a command what was asked for it: its node runs a version from before commands had a stdin or a terminal. |
-| [`flyteplugins.union.sandbox.Sandbox`](flyteplugins.union.sandbox/sandbox) | A running sandbox session, from ``async with env.session("build") as sb``. |
-| [`flyteplugins.union.sandbox.SandboxCommandFailed`](flyteplugins.union.sandbox/sandboxcommandfailed) | A command run with ``sb.run(...)`` exited with a nonzero code (``check`` is on by default). |
-| [`flyteplugins.union.sandbox.SandboxCommandTimedOut`](flyteplugins.union.sandbox/sandboxcommandtimedout) | A command ran past its ``timeout`` and was stopped. |
-| [`flyteplugins.union.sandbox.SandboxEnvironment`](flyteplugins.union.sandbox/sandboxenvironment) | A sandbox definition: secrets, env vars, resources, network and lifetime. |
-| [`flyteplugins.union.sandbox.SandboxNotFound`](flyteplugins.union.sandbox/sandboxnotfound) | There is no sandbox of that name, and the call (``create=False``) makes none. |
-| [`flyteplugins.union.sandbox.SandboxSessionEnded`](flyteplugins.union.sandbox/sandboxsessionended) | A call into a sandbox failed because its session has ended: its microVM was lost (e.g. its node restarted), it ran past its maximum duration, or it was aborted. |
-| [`flyteplugins.union.sandbox.SandboxSessionError`](flyteplugins.union.sandbox/sandboxsessionerror) | A sandbox session could not be started, or ended before it was ready. |
-| [`flyteplugins.union.sandbox.SandboxSnapshot`](flyteplugins.union.sandbox/sandboxsnapshot) | A sandbox session's disk, memory and processes at one instant (``sb.snapshot()``, ``sb.suspend()``). |
-| [`flyteplugins.union.sandbox.SandboxUsageError`](flyteplugins.union.sandbox/sandboxusageerror) | A sandbox session was used in a way that can't work: started outside a task, with a flyte that has no sessions, or used after its ``async with`` block ended. |
-| [`flyteplugins.union.sandbox.SandboxVolume`](flyteplugins.union.sandbox/sandboxvolume) | A sandbox session's disk at a commit (``sb.commit()``, ``sb.close(commit=True)``). |
-| [`flyteplugins.union.sandbox.ScratchVolume`](flyteplugins.union.sandbox/scratchvolume) | A session's disk that stays on the node and ends with the session: ``env.session(name, volume=ScratchVolume())``. |
-| [`flyteplugins.union.sandbox.SessionStartup`](flyteplugins.union.sandbox/sessionstartup) | How long each step of starting a session took, in seconds (``sb.startup``). |
-| [`flyteplugins.union.sandbox.SnapshotFuture`](flyteplugins.union.sandbox/snapshotfuture) | A snapshot taken, from ``await sb.snapshot(wait=False)``: what it holds is fixed and its session runs on. |
-| [`flyteplugins.union.sandbox.Tty`](flyteplugins.union.sandbox/tty) | A terminal for a command to run on (``sb.start(command, tty=Tty(30, 120))``). |
+| [`flyteplugins.union.sandbox.CommandResult`](flyteplugins.union.sandbox/commandresult) | Result of a finished command from `Sandbox.run` or `Process.wait`. |
+| [`flyteplugins.union.sandbox.ConnectPhase`](flyteplugins.union.sandbox/connectphase) | Progress event passed to the ``on_phase`` callback of `SandboxEnvironment.connect`. |
+| [`flyteplugins.union.sandbox.FileEntry`](flyteplugins.union.sandbox/fileentry) | Metadata for a single entry returned by `FileSystem.ls` or `FileSystem.stat`. |
+| [`flyteplugins.union.sandbox.FileSystem`](flyteplugins.union.sandbox/filesystem) | File operations inside a sandbox (``sb.fs``). |
+| [`flyteplugins.union.sandbox.Mount`](flyteplugins.union.sandbox/mount) | A block volume mounted in a sandbox: ``mounts={"/data": Mount(vol, mode="rw")}``. |
+| [`flyteplugins.union.sandbox.MountedVolume`](flyteplugins.union.sandbox/mountedvolume) | A block volume mounted in a running sandbox (``sb.mounts[path]``). |
+| [`flyteplugins.union.sandbox.Network`](flyteplugins.union.sandbox/network) | Outbound network policy for a sandbox. |
+| [`flyteplugins.union.sandbox.Process`](flyteplugins.union.sandbox/process) | A running command returned by `Sandbox.start` or `Sandbox.process`. |
+| [`flyteplugins.union.sandbox.Sandbox`](flyteplugins.union.sandbox/sandbox) | A running sandbox, opened via ``env.session(name)`` or ``env.connect(name)``. |
+| [`flyteplugins.union.sandbox.SandboxCommandFailed`](flyteplugins.union.sandbox/sandboxcommandfailed) | A command exited with a nonzero status when ``check=True`` (the default). |
+| [`flyteplugins.union.sandbox.SandboxCommandTimedOut`](flyteplugins.union.sandbox/sandboxcommandtimedout) | A command exceeded its ``timeout`` and was stopped. |
+| [`flyteplugins.union.sandbox.SandboxEnvironment`](flyteplugins.union.sandbox/sandboxenvironment) | Configuration for sandboxes opened with `session` or `connect`. |
+| [`flyteplugins.union.sandbox.SandboxNotFound`](flyteplugins.union.sandbox/sandboxnotfound) | No sandbox with that name exists (raised by ``env.connect(..., create=False)``). |
+| [`flyteplugins.union.sandbox.SandboxProcessError`](flyteplugins.union.sandbox/sandboxprocesserror) | A command's stream broke or ended abnormally, or the sandbox has no command with that ``id``. |
+| [`flyteplugins.union.sandbox.SandboxSessionEnded`](flyteplugins.union.sandbox/sandboxsessionended) | A call failed because the sandbox ended (for example, it was lost, ran past ``max_duration``, or was aborted). |
+| [`flyteplugins.union.sandbox.SandboxSessionError`](flyteplugins.union.sandbox/sandboxsessionerror) | A sandbox could not be started, reached, or resumed. |
+| [`flyteplugins.union.sandbox.SandboxSnapshot`](flyteplugins.union.sandbox/sandboxsnapshot) | A sandbox's disk, memory, running processes, and mounts captured with ``sb.snapshot()`` or ``sb.suspend()``. |
+| [`flyteplugins.union.sandbox.SandboxUsageError`](flyteplugins.union.sandbox/sandboxusageerror) | Invalid argument or disallowed operation on a sandbox (for example, bad options or calling a closed sandbox). |
+| [`flyteplugins.union.sandbox.SandboxVolume`](flyteplugins.union.sandbox/sandboxvolume) | An immutable sandbox disk committed with ``sb.commit()`` or ``sb.close(commit=True)``. |
+| [`flyteplugins.union.sandbox.SessionStartup`](flyteplugins.union.sandbox/sessionstartup) | Timing breakdown for starting and connecting to a sandbox, in seconds (``sb.startup``). |
+| [`flyteplugins.union.sandbox.SnapshotFuture`](flyteplugins.union.sandbox/snapshotfuture) | Handle for an in-progress snapshot from ``sb.snapshot(wait=False)`` or ``sb.suspend(wait=False)``. |
+| [`flyteplugins.union.sandbox.Tty`](flyteplugins.union.sandbox/tty) | Terminal configuration for `Sandbox.start` (``tty=Tty(rows, cols)``). |
 
 ### Functions
 
@@ -95,6 +98,7 @@ weight: 5
 | [`flyteplugins.union.factory.source()`](flyteplugins.union.factory/_index#source) | An artifact made outside this factory. |
 | [`flyteplugins.union.io.allow_volumes()`](flyteplugins.union.io/_index#allow_volumes) | Enable `Volume` mounts in a task pod with **zero privileges**. |
 | [`flyteplugins.union.io.with_local_flyteplugins()`](flyteplugins.union.io/_index#with_local_flyteplugins) | Package the **locally checked-out** flyteplugins-union (built to a wheel) and an optional local ``juicefs`` binary into ``base`` — for iterating on an *unreleased* plugin build against a real cluster. |
+| [`flyteplugins.union.remote.create_sandbox_template()`](flyteplugins.union.remote/_index#create_sandbox_template) | Make the template a sandbox pool in ``cluster_pool`` copies session disks from, and publish it. |
 | [`flyteplugins.union.utils.with_local_flyteplugins_union()`](flyteplugins.union.utils/_index#with_local_flyteplugins_union) | Layer the locally-built ``flyteplugins-union`` wheel onto ``img``. |
 
 ### Packages
@@ -105,6 +109,6 @@ weight: 5
 | [`flyteplugins.union.factory`](flyteplugins.union.factory/_index) | Factories: a declared graph of partitioned artifacts the platform can materialize on demand. |
 | [`flyteplugins.union.io`](flyteplugins.union.io/_index) | Persistent, mountable `Volume` type for the Flyte SDK v2. |
 | [`flyteplugins.union.remote`](flyteplugins.union.remote/_index) | Union remote control plane objects. |
-| [`flyteplugins.union.sandbox`](flyteplugins.union.sandbox/_index) | Sandboxes for agents and other tasks that run untrusted code. |
+| [`flyteplugins.union.sandbox`](flyteplugins.union.sandbox/_index) | Sandboxes for running untrusted or interactive code on Union. |
 | [`flyteplugins.union.utils`](flyteplugins.union.utils/_index) | Public utilities for ``flyteplugins.union``. |
 

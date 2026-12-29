@@ -1,8 +1,8 @@
 ---
 title: SandboxCommandTimedOut
-description: "A command ran past its ``timeout`` and was stopped."
+description: "A command exceeded its ``timeout`` and was stopped."
 icon: exclamation-triangle
-version: 0.26.3
+version: 0.27.0
 variants: -flyte +union
 layout: py_api
 ---
@@ -11,8 +11,9 @@ layout: py_api
 
 **Package:** `flyteplugins.union.sandbox`
 
-A command ran past its ``timeout`` and was stopped. A kind of
-`SandboxCommandFailed`.
+A command exceeded its ``timeout`` and was stopped.
+
+Subclass of `SandboxCommandFailed`.
 
 
 ## Parameters

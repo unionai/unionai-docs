@@ -25,9 +25,10 @@ object-storage access keys instead.
 
 All communication runs outbound-only over direct gRPC. Customer-data requests reach the data plane
 through the Direct-to-Data-Plane tunnel and terminate at an Envoy router inside the customer's
-cluster, so there is no inbound attack surface and no perimeter firewall rules are required. One
-option changes that path: the Enterprise-tier **Sovereign Data Plane** replaces the tunnel with a
+cluster, so there is no inbound attack surface and no perimeter firewall rules are required. Two
+options change that path. The Enterprise-tier **Sovereign Data Plane** replaces the tunnel with a
 customer-managed load balancer inside the customer's VPC, reachable only from the corporate network.
+**[Private apps](./private-apps)** does the same for a Self-Managed cluster's app traffic alone.
 In **Union-Managed**, Union.ai also manages the cluster through its Kubernetes API, separately from
 this path. See [Private connectivity](./private-connectivity).
 
