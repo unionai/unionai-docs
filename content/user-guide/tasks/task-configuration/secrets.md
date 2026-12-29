@@ -53,7 +53,7 @@ In this case, when accessing the secret in your task code, you will need to [mou
 
 You can also create and manage secrets in the {{< key product_name >}} UI:
 
-* **Organization-wide secrets:** open **Settings** and select **Secrets** under **Assets & Configuration**.
+* **Organization-wide secrets:** open **Settings** and select **Secrets**.
 * **Project- or domain-scoped secrets:** navigate into a project and domain, then select **Secrets** in the main sidebar.
 
 Secrets created in the UI are the same secrets that the CLI and SDK create, so they can be used from both Flyte 1 and Flyte 2 tasks.
