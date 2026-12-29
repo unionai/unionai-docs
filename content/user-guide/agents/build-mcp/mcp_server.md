@@ -60,7 +60,18 @@ env = MCPAppEnvironment(
 
 ## Connecting a client
 
-For the HTTP transports, build the `FastMCP` instance with DNS-rebinding protection turned off, by passing `transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False)` (from `mcp.server.transport_security`). With FastMCP's defaults, as in the basic example above, the server accepts only `localhost`, `127.0.0.1` and `[::1]` as the `Host` header. Where the app gateway passes the app's public hostname through as the `Host` header, the server answers those requests with `421 Misdirected Request`. Then register the endpoint that `flyte.serve(env)` prints with your client. A `stdio` server runs locally instead: configure your client to launch the script that calls `env.run_stdio()`.
+By default, FastMCP accepts only `localhost`, `127.0.0.1`, and `[::1]` as the `Host` header. If a remote client gets `421 Misdirected Request`, allow the app's hostname when you build the server:
+
+```python
+from mcp.server.transport_security import TransportSecuritySettings
+
+mcp = FastMCP(
+    name="my-mcp",
+    transport_security=TransportSecuritySettings(allowed_hosts=["<YOUR_HOST>"]),
+)
+```
+
+If you don't know the hostname before you deploy, pass `enable_dns_rebinding_protection=False` instead. Then register the endpoint that `flyte.serve(env)` prints with your client. A `stdio` server runs locally instead: configure your client to launch the script that calls `env.run_stdio()`.
 
 The session URL depends on your `mcp_mount_path` (default `/mcp`) and transport (default `streamable-http`), so the full endpoint is `https://<YOUR_HOST>/mcp/mcp`.
 
