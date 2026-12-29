@@ -15,7 +15,7 @@ Self-Hosted Base doesn't send usage, error reports, or telemetry. It runs no usa
 | Connection | When |
 |---|---|
 | The PostgreSQL database and the bucket you configure | Always. They're wherever you run them. |
-| The container registries of the [images](./_index#images) it runs | When Kubernetes pulls an image: `ghcr.io` for Self-Hosted Base and the UI, `gcr.io/knative-releases` for Knative Serving with apps on, and the registries your task images are in. A [private mirror](./_index#images) keeps these pulls inside your network. |
+| The container registries of the [images](./_index#images) it runs | When Kubernetes pulls an image: `ghcr.io` for Self-Hosted Base and the UI, `gcr.io/knative-releases` for Knative Serving with apps on, `docker.io` and `mirror.gcr.io` for the bundled database, bucket, BuildKit and registry, `quay.io` and `registry.k8s.io` for the chart's Prometheus, and the registries your task images are in. A [private mirror](./_index#images) keeps these pulls inside your network. |
 | What you add | The services you point it at, such as your identity provider through your [authenticating proxy](./authentication), or your own Prometheus. |
 
 ## License keys
