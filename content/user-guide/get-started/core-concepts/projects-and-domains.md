@@ -192,5 +192,5 @@ flyte run --domain staging hello.py main
 When using `flyte deploy`, the domain determines where the deployed workflows will execute:
 
 ```shell
-flyte deploy --project my-project --domain production workflows
+flyte deploy --project my-project --domain production --all workflows
 ```
