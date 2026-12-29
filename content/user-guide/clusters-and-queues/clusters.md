@@ -577,7 +577,9 @@ one group. The legend gives each cell's state:
   quarantined, so no new work is scheduled on it.
 
 GPU fault detection and quarantine are off by default on {{< key product_name >}}
-clusters, so by default the heatmap shows none of these last three states.
+clusters, so by default the heatmap shows none of these last three states. To
+turn them on for a Self-Managed data plane, see
+[GPU fault handling](../../deployment/selfmanaged/configuration/gpu-fault-handling).
 
 Nodes that don't report GPU capacity, such as a node scaling down, aren't
 counted as GPUs. A pool with such nodes has a **Show *n* nodes not reporting
