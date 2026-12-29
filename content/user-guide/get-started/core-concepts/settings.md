@@ -23,7 +23,7 @@ Settings are stored at three scope levels:
 |-------|---------------|---------------|
 | **Org** | Org admins | - |
 | **Domain** | Org admins | Org |
-| **Project** | Org admins, and users with `administer_project` on the project | Domain, then org |
+| **Project** | Org admins, and users with `edit_settings` on the project | Domain, then org |
 
 When a setting has no value at the current scope, the next broader scope is consulted automatically.
 
@@ -59,7 +59,7 @@ Open **Settings → Default Settings**. The page has one tab per scope:
 - **Domain**: pick a domain to edit its settings.
 - **Project**: pick a project and one of its domains to edit the settings for that project-domain pair.
 
-To change a value, you need the action the [Permissions](#permissions) table lists for that scope: `administer_account` on the **Organization** and **Domain** tabs, `administer_project` on the **Project** tab.
+To change a value, you need the action the [Permissions](#permissions) table lists for that scope: `administer_account` on the **Organization** and **Domain** tabs, `edit_settings` on the **Project** tab.
 
 {{< /markdown >}}
 {{< /variant >}}
@@ -341,11 +341,11 @@ Settings operations require the following actions, scoped to the org, domain, or
 
 | Operation | Required action |
 |-----------|----------------|
-| View settings | `view_flyte_inventory` |
+| View settings | `view_settings` |
 | Create or update org or domain settings | `administer_account` |
-| Create or update project settings | `administer_project` |
+| Create or update project settings | `edit_settings` |
 
-The **Admin** built-in role includes all of these actions. The **Contributor** and **Viewer** roles include `view_flyte_inventory` but neither administer action, so they can view settings but can't change them. See [User management](../../user-management) for details on roles and how to assign them.
+The **Admin** built-in role includes all of these actions. The **Contributor** and **Viewer** roles include `view_settings` but neither `administer_account` nor `edit_settings`, so they can view settings but can't change them. See [User management](../../user-management) for details on roles and how to assign them.
 
 ## Console pages and CLI commands
 
