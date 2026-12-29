@@ -33,7 +33,7 @@ The `fallbacks` list is optional. If `openai/gpt-4.1-mini` fails, the gateway re
 
 ## Call the gateway from an app
 
-Apps use the same pattern. This FastAPI app has its own key, so its budget and allowed models are separate from every task's. The `x-un-dim-app` header tags its requests for [spend attribution](./virtual-keys#attribute-spend-with-custom-dimensions):
+Apps use the same pattern. This FastAPI app has its own key, so its budget and allowed models are separate from every task's. The `x-un-dim-app` header tags its requests with a [custom dimension](./virtual-keys#tag-requests-with-custom-dimensions):
 
 {{< code file="/unionai-examples/v2/user-guide/llm-gateway/call_from_app.py" fragment=app lang=python >}}
 
