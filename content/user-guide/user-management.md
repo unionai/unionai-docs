@@ -27,7 +27,7 @@ Union ships with three built-in policies:
 | **Viewer** | `view_flyte_executions`, `view_flyte_inventory`, `view_llm_gateway`, `view_apps`, `view_triggers`, `view_workspaces`, `view_artifacts`, `view_settings`, `view_clusters`, `view_usage`, `view_identities` | Read-only access |
 
 Built-in policies are managed by Union. Custom roles only hold the actions you give them.
-To check which actions a custom role holds, run `flyte get role <name>`; to add one it lacks, run `flyte update role <name>`.
+A custom role created before these permissions were split needs the matching actions added: for example, `create_flyte_executions` no longer covers secrets or apps. To check which actions a role holds, run `flyte get role <name>`. To add one, run `flyte update role <name>`.
 
 Users can hold multiple policies: permissions are the union of all assigned policies.
 
@@ -252,7 +252,7 @@ On the **Policies** tab, select a policy to open its page, which lists the polic
 | `manage_artifacts` | Create, declare, tag, and delete artifacts |
 | `view_settings` | View settings |
 | `edit_settings` | Create and update a project's settings (organization and domain settings require `administer_account`) |
-| `manage_api_keys` | Create and delete API keys by calling the API key service directly. `flyte create api-key` and `flyte delete api-key` don't use it: they go through the applications service, which requires `manage_permissions` |
+| `manage_api_keys` | Create and delete API keys through the API. The `flyte create api-key` and `flyte delete api-key` commands require `manage_permissions` instead, so the built-in Contributor can't run them |
 | `view_clusters` | View clusters, cluster pools, and cluster usage |
 | `view_usage` | View usage, metrics, quotas, and credits |
 | `view_identities` | View users and members |
