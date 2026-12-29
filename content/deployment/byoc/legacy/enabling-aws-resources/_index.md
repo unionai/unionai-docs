@@ -36,7 +36,7 @@ Broadly speaking, there are two categories of access that you are likely to have
 * **Infrastructure access**:
   Enabling access to a resource for your data plane infrastructure.
   The most common case occurs when you are using [AWS Elastic Container Registry (ECR)](./enabling-aws-ecr) for your task container images, and it resides in an AWS account other than the one containing your data plane.
-  In that case, some configuration is required to enable the Union.ai operator on your data plane to pull images from the registry when registering your workflows and tasks.
+  In that case, some configuration is required to enable the worker nodes of your data plane to pull images from the registry when your tasks run.
   **If you are using an ECR instance within the same AWS account as your data plane, then access is enabled by default and no further configuration is needed.**
 * **Task code access**:
   Enabling access to a resource for your task code.

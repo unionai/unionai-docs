@@ -109,19 +109,18 @@ We will refer to the name as `<SecretManagerPolicyName>` and the ARN as `<Secret
 > Alternatively, you can create the policy from the command line like this (remember to substitute the`<Region>`and`<AccountId>`appropriately):
 >
 > ```bash
-> $ aws iam create-policy \
+> aws iam create-policy \
 >       --policy-name <YourPolicyName> \
->       --policy-document \
->       { \
->         "Version": "2012-10-17", \
->         "Statement": [ \
->           { \
->             "Effect": "Allow", \
->             "Action": "secretsmanager:GetSecretValue", \
->             "Resource": "arn:aws:secretsmanager:<Region>:<AccountId>:secret:*" \
->           } \
->         ]\
->       }
+>       --policy-document '{
+>         "Version": "2012-10-17",
+>         "Statement": [
+>           {
+>             "Effect": "Allow",
+>             "Action": "secretsmanager:GetSecretValue",
+>             "Resource": "arn:aws:secretsmanager:<Region>:<AccountId>:secret:*"
+>           }
+>         ]
+>       }'
 > ```
 
 ## Bind the policy to the user Flyte role
