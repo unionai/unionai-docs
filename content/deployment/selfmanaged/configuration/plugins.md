@@ -42,6 +42,7 @@ config:
     tasks:
       task-plugins:
         enabled-plugins:
+          - artifact-trigger
           - connector-service
           - container
           - dask
@@ -86,6 +87,7 @@ config:
     tasks:
       task-plugins:
         enabled-plugins:
+          - artifact-trigger
           - connector-service
           - container
           - dask
@@ -157,6 +159,7 @@ config:
     tasks:
       task-plugins:
         enabled-plugins:
+          - artifact-trigger
           - connector-service
           - container
           - echo
@@ -199,6 +202,7 @@ config:
     tasks:
       task-plugins:
         enabled-plugins:
+          - artifact-trigger
           - connector-service
           - container
           - echo
