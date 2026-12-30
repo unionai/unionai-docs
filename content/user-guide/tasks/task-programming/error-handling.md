@@ -222,14 +222,28 @@ very different things:
 - `flyte.errors.GPUFaultSystemError`: the hardware failed, for example an uncorrectable ECC error, a GPU that
   fell off the bus, or an NVLink error. The platform retries these even when the task sets no retries. Unless
   the node is taken out of scheduling, a retry can land on the same node or GPU. These retries don't use the task's own
-  `retries`. You only see this error after the platform
-  has given up, so retrying in place is unlikely to help. Move to a different GPU type, queue, or cluster instead.
+  `retries`.
 
 {{< variant union >}}
 {{< markdown >}}
+You only see `GPUFaultSystemError` after the platform has given up, so retrying in place is unlikely to help. Move
+to a different GPU type, queue, or cluster instead.
+
 **Availability:** GPU fault detection is off by default, and without it the platform doesn't raise these errors. On
 a Self-Managed data plane, an administrator can turn it on, together with a quarantine that keeps retries and new
 work off a node whose GPU failed. See [GPU fault handling](../../../deployment/selfmanaged/configuration/gpu-fault-handling).
+{{< /markdown >}}
+{{< /variant >}}
+
+{{< variant flyte >}}
+{{< markdown >}}
+On open-source Flyte, when the platform runs out of these retries, the parent receives a plain
+`flyte.errors.RuntimeSystemError` with code `MaxSystemFailuresExceeded`, not `GPUFaultSystemError`. You only see
+`GPUFaultSystemError` for a hardware fault on a failure the platform doesn't retry. After a retried fault,
+retrying in place is unlikely to help, so move to a different GPU type, queue, or cluster instead. To do that,
+also catch `flyte.errors.RuntimeSystemError` and check for `e.code == "MaxSystemFailuresExceeded"`; the example
+below doesn't, so on Flyte it fails instead of trying the next option. That code marks any system failure the
+platform stopped retrying, not only a GPU fault.
 {{< /markdown >}}
 {{< /variant >}}
 
