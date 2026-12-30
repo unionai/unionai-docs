@@ -19,7 +19,7 @@ Four pieces do most of the work:
    group of tasks share.
 2. A **task** is a Python function you decorate with `@env.task`. It runs remotely, in that
    environment.
-3. Calling a task creates a **run**, which tracks the whole execution from start to finish.
+3. Starting a task with `flyte run` or `flyte.run()` creates a **run**, which tracks the whole execution from start to finish.
 4. Every task execution inside that run is an **action**, recorded on its own so it can be
    retried, cached, and inspected separately.
 
