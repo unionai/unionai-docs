@@ -156,6 +156,22 @@ jobs:
         if: steps.drift.outputs.drift == 'true'
         run: make update-api-docs < /dev/null
 
+      # A regen can "succeed" and leave a package where it was: when a release needs a
+      # newer Python than its docs are built with, uv installs an older release instead
+      # of failing. Check again now, while the regenerated tree is still here (the PR
+      # step below resets it), but fail only at the end, so one stuck package does not
+      # hold back the others. (DOCP-153)
+      - name: Check that the regen caught up
+        id: caught_up
+        if: steps.drift.outputs.drift == 'true'
+        run: |
+          set -o pipefail
+          if make check-api-docs 2>&1 | tee /tmp/still-outdated.txt; then
+            echo "stuck=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "stuck=true" >> "$GITHUB_OUTPUT"
+          fi
+
       # One-merge fold (DOC-1245): if versioning is live (versions.toml present) and
       # this regen is an SDK-release cut (a new flyte-sdk triple, PyPI-published),
       # promote the new tag into versions.toml IN THIS PR. Then merging the regen both
@@ -362,4 +378,11 @@ jobs:
         run: |
           echo "::error title=Plugin registration needs a human::$(grep -E 'UNVERIFIED|FAILED' /tmp/registry.txt | tr -s ' ' | paste -sd ';' -)"
           echo "UNVERIFIED: a PyPI owner is outside [plugin_discovery].owners. Confirm the package is ours, then add the owner to the allowlist or add a [[plugin_discovery.skip]] entry with a reason."
+          exit 1
+
+      - name: Fail on packages still outdated after the regen
+        if: steps.caught_up.outputs.stuck == 'true'
+        run: |
+          echo "::error title=API docs still outdated after the regen::$(grep OUTDATED /tmp/still-outdated.txt | tr -s ' ' | paste -sd ';' -)"
+          echo "Usually the new release needs a newer Python than its docs are built with: set \`python\` on its api-packages.toml entry. If it was released while this job ran, the next run picks it up."
           exit 1
