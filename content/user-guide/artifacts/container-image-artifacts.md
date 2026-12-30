@@ -20,7 +20,7 @@ In the project sidebar, under **Infrastructure**, select **Images**, or select t
 |--------|-------|
 | **Name** | The image name. Expand the row to list its versions, each labeled by a short digest. |
 | **Latest SHA** | The digest of the most recent version. |
-| **Built** | When the build finished. Versions without a recorded build time show when the artifact was published. |
+| **Built** | When the build finished. Shows `—` when the build time wasn't recorded. Hover over it to see when the artifact was published. |
 | **Size** | Compressed size, as a range when the image has several platforms. Shows `—` when the size wasn't recorded. |
 | **Creator** | The user or application that started the build run. |
 
