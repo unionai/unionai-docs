@@ -47,6 +47,8 @@
 #   name     - Folder name under output_base
 #   install  - (optional) pip install specifier, replacing `package` (e.g. a pinned git URL)
 #   extras   - (optional) pip extras to install, e.g. ["bigquery", "snowflake"]
+#   python   - (optional) Python version to build the docs with, when the package needs a newer
+#              one than the default (3.12)
 #   frozen   - (optional) If true, skip clean/generate (committed content, no longer regenerable)
 #   document_subpackages - (optional) If true, also document public subpackages that declare
 #                          their own __all__, not just the top-level __all__
@@ -137,6 +139,8 @@ plugin = "flyteplugins.agents.hermes"
 title = "Hermes"
 name = "agents-hermes"
 output_folder = "content/api-reference/integrations/agents/hermes"
+# Needs Python 3.14 from 2.16.0 on. On the default, uv silently installs 2.15.0.
+python = "3.14"
 
 [[plugins]]
 package = "flyteplugins-agents-langchain"
