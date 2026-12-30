@@ -30,10 +30,10 @@ The entry point task execution is represented by the main action (usually called
 
 ```mermaid
 graph TD
-    A[Run] --> B[Action a0 - Main task]
-    B --> C[Action - Nested task]
-    B --> D[Action - Nested task]
-    D --> E[Action - Deeply nested task]
+    A[Run] --> B[Main action a0 - Task A]
+    B --> C[Nested action - Task B]
+    B --> D[Nested action - Task C]
+    D --> E[Deeply nested action - Task D]
 ```
 
 Because what constitutes a run depends only on how a task is invoked, the same task can execute as a deeply nested action in one run and the main action in another run.
