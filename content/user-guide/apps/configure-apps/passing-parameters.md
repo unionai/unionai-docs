@@ -112,6 +112,20 @@ Use `AppEndpoint` to pass endpoints from other apps:
 
 The endpoint URL will be injected as the parameter value when the app starts.
 
+With the default `public=False`, the URL is the upstream app's cluster-internal URL, built from the
+`INTERNAL_APP_ENDPOINT_PATTERN` environment variable on the app's pod. If that variable isn't set, the app fails at
+startup with `ValueError: Environment variable INTERNAL_APP_ENDPOINT_PATTERN is not set to create a private url.`
+With `public=True`, the parameter resolves to the upstream app's public URL.
+
+{{< variant union >}}
+{{< markdown >}}
+Union.ai doesn't set `INTERNAL_APP_ENDPOINT_PATTERN` on app pods, so on Union.ai pass `public=True` to `AppEndpoint`.
+The app then looks up the upstream app when it starts, so its identity must be allowed to read the upstream app.
+The public URL requires sign-in by default, so the calling app must send a Union.ai API key in an
+`Authorization: Bearer <your-api-key>` header, unless the upstream app sets `requires_auth=False`.
+{{< /markdown >}}
+{{< /variant >}}
+
 This is particularly useful when you want to chain apps together (for example, a frontend app calling a backend app), without hardcoding URLs.
 
 ## Overriding parameters at serve time

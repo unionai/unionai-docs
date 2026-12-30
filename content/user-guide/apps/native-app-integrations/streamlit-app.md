@@ -18,6 +18,13 @@ The simplest way to deploy a Streamlit app is to use the built-in Streamlit "hel
 
 This just serves the built-in Streamlit "hello" demo.
 
+{{< variant union >}}
+{{< markdown >}}
+Set `type="Streamlit"` on the `AppEnvironment` of each Streamlit app. Flyte has no Streamlit-specific app environment
+that sets the type for you, and the Union.ai console lists an app as a Streamlit app only when its type is set.
+{{< /markdown >}}
+{{< /variant >}}
+
 ## Single-file Streamlit app
 
 For a single-file Streamlit app, you can wrap the app code in a function and use the `args` parameter to specify the command to run the app.

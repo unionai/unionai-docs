@@ -86,6 +86,21 @@ frontend_env = flyte.app.AppEnvironment(
 The `backend_url` parameter will be automatically set to the backend app's endpoint URL.
 You can get this value in your app code using `flyte.app.get_parameter("backend_url")`.
 
+With the default `public=False`, `AppEndpoint` builds a cluster-internal URL from the `INTERNAL_APP_ENDPOINT_PATTERN`
+environment variable on the app's pod. If that variable isn't set, the app fails at startup with
+`ValueError: Environment variable INTERNAL_APP_ENDPOINT_PATTERN is not set to create a private url.`
+With `public=True`, it resolves to the backend app's public URL.
+
+{{< variant union >}}
+{{< markdown >}}
+Union.ai doesn't set `INTERNAL_APP_ENDPOINT_PATTERN` on app pods, so on Union.ai use
+`flyte.app.AppEndpoint(app_name="backend-api", public=True)`. With `public=True`, the frontend looks up the backend app
+when it starts, so the frontend's identity must be allowed to read the backend app.
+The public URL requires sign-in by default: send a Union.ai API key in an `Authorization: Bearer <your-api-key>`
+header, or set `requires_auth=False` on the backend app (anyone with its URL can then call it).
+{{< /markdown >}}
+{{< /variant >}}
+
 ## Deployment behavior
 
 When deploying with `flyte.deploy()`:
