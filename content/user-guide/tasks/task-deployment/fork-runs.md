@@ -199,7 +199,7 @@ flyte fork --name fix-1 --env LOG_LEVEL=debug <run-name> main.py main
 `--force-rerun-action` forces an action to re-execute even though it succeeded in the source run:
 
 ```bash
-flyte fork --force-rerun-action a3 <run-name> main.py main
+flyte fork --force-rerun-action <action-name> <run-name> main.py main
 ```
 
 List action names with `flyte get action <run-name>`. A listed parent re-enqueues its children, so
@@ -231,7 +231,7 @@ run whose inputs have been cleaned up from storage can still be forked.
 code:
 
 ```bash
-flyte fork <run-name> --task-action-inputs '{"a3": {"learning_rate": 0.01}}'
+flyte fork <run-name> --task-action-inputs '{"<action-name>": {"learning_rate": 0.01}}'
 flyte fork <run-name> --task-action-inputs @overrides.json main.py main
 ```
 
@@ -258,8 +258,8 @@ and the tasks it calls run your code; every other action keeps the source run's 
 name must be the one that action runs, and its input options set that action's inputs:
 
 ```bash
-flyte fork <run-name> --target-action a2 main.py train
-flyte fork <run-name> --target-action a2 --task-action-inputs '{"a3": {"x": 1}}' main.py train
+flyte fork <run-name> --target-action <action-name> main.py train
+flyte fork <run-name> --target-action <action-name> --task-action-inputs '{"<nested-action-name>": {"x": 1}}' main.py train
 ```
 
 Only the action's code is replaced. Its interface, image, resources, cache settings and retries
@@ -274,9 +274,9 @@ from flyteplugins.union import fork, with_forkcontext
 fork("<run-name>", task_template=main)                          # new code
 fork("<run-name>", task_template=main, threshold=0.9)           # new code and inputs
 fork("<run-name>", threshold=0.9)                               # source code, new inputs
-fork("<run-name>", task_template=main, force_rerun_actions=["a3"])
-fork("<run-name>", task_action_inputs={"a3": {"learning_rate": 0.01}})  # one action's inputs
-fork("<run-name>", task_template=train, target_action="a2")            # one action's code
+fork("<run-name>", task_template=main, force_rerun_actions=["<action-name>"])
+fork("<run-name>", task_action_inputs={"<action-name>": {"learning_rate": 0.01}})  # one action's inputs
+fork("<run-name>", task_template=train, target_action="<action-name>")  # one action's code
 ```
 
 `task_action_inputs` and `target_action` follow the same rules as `--task-action-inputs` and
