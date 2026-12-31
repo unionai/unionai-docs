@@ -42,7 +42,7 @@ For shared parameters, the more specific level will override the more general on
 
 ### Example
 
-Here is an example of how these levels work together, showing each level with all available parameters:
+Here is an example of how these levels work together, setting a selection of parameters at each level:
 
 {{< code file="/unionai-examples/v2/user-guide/task-configuration/task_config.py" fragment="config-levels" lang="python" >}}
 
