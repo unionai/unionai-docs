@@ -38,8 +38,10 @@ The policy controls everything in its environment. Treat all of it as untrusted 
 - **Check the hidden cases, all or nothing.** Visible tests tell the policy what to special-case. Partial
   credit over cases the starting code already passes pays the policy for doing nothing.
 
-In Flyte, the grader is its own task, so it runs in its own container with its own image, and returns a typed
-result. This grader takes one source file from the policy, runs it in a fresh directory, and compares its
+In Flyte, the grader is a task that returns a typed result. It runs with its task environment's image. By
+default, each task execution gets a fresh container. On a Union backend, a reusable environment can run it in a
+container shared with that environment's other tasks. This grader takes one source file from the policy, runs it
+in a fresh directory, and compares its
 outputs in the grader's own process:
 
 {{< code file="/unionai-examples/v2/tutorials/rl_grader_red_team/red_team_world.py" fragment="sealed" lang="python" >}}
