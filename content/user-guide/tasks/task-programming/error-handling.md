@@ -222,14 +222,28 @@ very different things:
 - `flyte.errors.GPUFaultSystemError`: the hardware failed, for example an uncorrectable ECC error, a GPU that
   fell off the bus, or an NVLink error. The platform retries these even when the task sets no retries. Unless
   the node is taken out of scheduling, a retry can land on the same node or GPU. These retries don't use the task's own
-  `retries`. You only see this error after the platform
-  has given up, so retrying in place is unlikely to help. Move to a different GPU type, queue, or cluster instead.
+  `retries`.
 
 {{< variant union >}}
 {{< markdown >}}
+You only see `GPUFaultSystemError` after the platform has given up, so retrying in place is unlikely to help. Move
+to a different GPU type, queue, or cluster instead.
+
 **Availability:** GPU fault detection is off by default, and without it the platform doesn't raise these errors. On
 a Self-Managed data plane, an administrator can turn it on, together with a quarantine that keeps retries and new
 work off a node whose GPU failed. See [GPU fault handling](../../../deployment/selfmanaged/configuration/gpu-fault-handling).
+{{< /markdown >}}
+{{< /variant >}}
+
+{{< variant flyte >}}
+{{< markdown >}}
+On open-source Flyte, when the platform runs out of these retries, the parent receives a plain
+`flyte.errors.RuntimeSystemError` with code `MaxSystemFailuresExceeded`, not `GPUFaultSystemError`. You only see
+`GPUFaultSystemError` for a hardware fault on a failure the platform doesn't retry. After a retried fault,
+retrying in place is unlikely to help, so move to a different GPU type, queue, or cluster instead. To do that,
+also catch `flyte.errors.RuntimeSystemError` and check for `e.code == "MaxSystemFailuresExceeded"`; the example
+below doesn't, so on Flyte it fails instead of trying the next option. That code marks any system failure the
+platform stopped retrying, not only a GPU fault.
 {{< /markdown >}}
 {{< /variant >}}
 
@@ -428,14 +442,18 @@ care about. The most commonly caught errors are:
 | `flyte.errors.GPUFaultUserError` | The workload caused a GPU fault, such as Xid 31 (GPU memory page fault). |
 | `flyte.errors.GPUFaultSystemError` | GPU hardware failed, such as an uncorrectable ECC error or a GPU that fell off the bus. |
 | `flyte.errors.InlineIOMaxBytesBreached` | An input or output exceeds the task's `max_inline_io_bytes` limit. |
-| `flyte.errors.RetriesExhaustedError` | A task fails after all of its automatic retries are used up. |
-| `flyte.errors.TaskInterruptedError` | A task running on interruptible (spot) compute is preempted. |
 | `flyte.errors.ActionAbortedError` | An action is aborted externally via the CLI, UI, or API. |
 | `flyte.errors.ImagePullBackOffError` | The task's container image cannot be pulled. |
 | `flyte.errors.NonRecoverableError` | A failure that should not be retried, regardless of the retry budget. |
 
-All of these except `flyte.errors.GPUFaultSystemError` derive from `flyte.errors.RuntimeUserError`, so a single
-`except flyte.errors.RuntimeUserError` catches them when you want uniform handling. `GPUFaultSystemError` is a
+When a task fails after using all of its `retries`, the parent receives the last attempt's own error, such as
+`flyte.errors.OOMError`, not a separate "retries exhausted" error.
+A task whose node is preempted or lost, for example on interruptible (spot) compute, fails with a system error.
+The platform retries it without using the task's `retries`. If it keeps failing, the parent receives a
+`flyte.errors.RuntimeSystemError`.
+
+All of the exceptions in the table except `flyte.errors.GPUFaultSystemError` derive from
+`flyte.errors.RuntimeUserError`, so a single `except flyte.errors.RuntimeUserError` catches them when you want uniform handling. `GPUFaultSystemError` is a
 `flyte.errors.RuntimeSystemError`, because the hardware failed rather than your code; catch it separately, or
 catch `flyte.errors.BaseRuntimeError` to handle everything. This is only a selection. For the complete catalog of
 catchable exception classes, see the [`flyte.errors` API reference](../../../api-reference/flyte-sdk/flyte.errors/_index).
