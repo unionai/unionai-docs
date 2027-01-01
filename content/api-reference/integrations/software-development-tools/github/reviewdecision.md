@@ -2,7 +2,7 @@
 title: ReviewDecision
 description: "Structured decision parsed from a reviewer's condition response."
 icon: braces
-version: 2.17.2
+version: 2.17.3
 variants: +flyte +union
 layout: py_api
 ---

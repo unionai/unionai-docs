@@ -2,7 +2,7 @@
 title: GPUFaultError
 description: "This error is raised when the backend attributed the task failure to a GPU or NVSwitch fault that the GPU health daemon observed on the node, such as an Xid 31 (a GPU memory page fault) or an Xid 79 (the GPU fell off the bus)."
 icon: exclamation-triangle
-version: 2.17.2
+version: 2.17.3
 variants: +flyte +union
 layout: py_api
 ---
@@ -21,10 +21,10 @@ severity and xid attributes are there to branch on afterwards.
 The two do not reach user code on the same terms. A user severity Xid (13, 31, 43, 45) is the workload's own
 doing, it will fault again if it is replayed unchanged, so the backend charges it to the task's own retry budget
 and this error surfaces as soon as that budget is spent. A critical hardware fault is not the workload's doing, so
-the platform retries it without charging the user's budget and reschedules onto other hardware where it can, which
-means user code sees a critical fault only after platform policy has given up on it. Neither one is a signal to
+the platform retries it without charging the user's budget, which means user code sees a critical fault only after
+platform policy has given up on it. Those retries can land on the same node or GPU. Neither one is a signal to
 retry in place: a user fault has already exhausted its own retries by the time it is raised, and a critical fault
-has already been retried elsewhere.
+has already been retried by the platform.
 
 This exception and its fields appear when the platform classified the fault and supplied the typed fault data with
 the failure. On a platform or a version that did not, the same failure arrives as a generic runtime error with no

@@ -2,7 +2,7 @@
 title: flyte.durable
 description: "Flyte durable utilities."
 icon: box-seam
-version: 2.17.2
+version: 2.17.3
 variants: +flyte +union
 layout: py_api
 ---

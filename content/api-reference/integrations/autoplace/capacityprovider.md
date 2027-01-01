@@ -2,7 +2,7 @@
 title: CapacityProvider
 description: "What a cloud has to supply for AutoPlace to run on it."
 icon: diagram-3
-version: 2.17.2
+version: 2.17.3
 variants: +flyte +union
 layout: py_api
 ---

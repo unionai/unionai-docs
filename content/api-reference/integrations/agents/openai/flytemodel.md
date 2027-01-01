@@ -2,7 +2,7 @@
 title: FlyteModel
 description: "Wrap a `agents.models.interface.Model` so each turn is durable."
 icon: braces
-version: 2.17.2
+version: 2.17.3
 variants: +flyte +union
 layout: py_api
 ---
@@ -77,6 +77,9 @@ def stream_response(
 ) -> AsyncIterator[typing.Any]
 ```
 Stream a response from the model.
+
+After validating a progress message, use
+``yield self.with_turn_decision(event, end_turn=False)`` on its terminal event.
 
 
 

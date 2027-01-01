@@ -2,7 +2,7 @@
 title: flyte.extras.shell
 description: "Shell task — wrap a CLI tool packaged in a container image."
 icon: box-seam
-version: 2.17.2
+version: 2.17.3
 variants: +flyte +union
 layout: py_api
 ---

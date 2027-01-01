@@ -1,7 +1,7 @@
 ---
 title: flyte.storage
 icon: box-seam
-version: 2.17.2
+version: 2.17.3
 variants: +flyte +union
 layout: py_api
 ---
@@ -18,6 +18,7 @@ layout: py_api
 | [`GCS`](../flyte.storage/gcs) | Any GCS specific configuration. |
 | [`S3`](../flyte.storage/s3) | S3 specific configuration. |
 | [`Storage`](../flyte.storage/storage) | Data storage configuration that applies across any provider. |
+| [`StorageOptions`](../flyte.storage/storageoptions) | What a library needs to reach a store the way Flyte does. |
 
 ### Methods
 
@@ -29,6 +30,7 @@ layout: py_api
 | [`get_configured_fsspec_kwargs()`](#get_configured_fsspec_kwargs) |  |
 | [`get_random_local_directory()`](#get_random_local_directory) | pathlib.Path: a random directory. |
 | [`get_random_local_path()`](#get_random_local_path) | Use file_path_or_file_name, when you want a random directory, but want to preserve the leaf file name. |
+| [`get_storage_options()`](#get_storage_options) | Get Flyte's settings for the store that holds `path`, for a library with an object store client of its own. |
 | [`get_stream()`](#get_stream) | Get a stream of data from a remote location. |
 | [`get_underlying_filesystem()`](#get_underlying_filesystem) |  |
 | [`is_remote()`](#is_remote) | Let's find a replacement. |
@@ -123,6 +125,50 @@ Use file_path_or_file_name, when you want a random directory, but want to preser
 | Parameter | Type | Description |
 |-|-|-|
 | `file_path_or_file_name` | `pathlib.Path \| str \| None` | |
+
+#### get_storage_options()
+
+```python
+def get_storage_options(
+    path: str,
+) -> StorageOptions
+```
+Get Flyte's settings for the store that holds `path`, for a library with an object store client of its own.
+
+Flyte's I/O goes through the functions of this module. Some libraries (SlateDB, delta-rs, Lance, Polars) can't
+use them, but take their settings as strings, under the names of the Rust `object_store` crate:
+
+```python
+import flyte.storage as storage
+
+found = await storage.get_storage_options("s3://bucket/table")
+table = DeltaTable("s3://bucket/table", storage_options=found.options)
+```
+
+The settings are those of `flyte.init(storage=...)` or of the `FLYTE_*` environment variables, and win over what
+the library reads from the environment itself. An `abfs://` path that names its storage account is never given
+the key of another account.
+
+Credentials that Flyte refreshes (an AWS profile that signs in, a federated store) are given as they are now,
+with the time they expire: a library that keeps its client for longer has to ask again. Flyte's timeouts and
+retries are not included.
+
+
+
+| Parameter | Type | Description |
+|-|-|-|
+| `path` | `str` | A path or prefix in the store. |
+
+**Returns**
+
+StorageOptions: The settings, and when they expire.
+
+
+**Raises**
+
+| Exception | Description |
+|-|-|
+| `ValueError` | If the credentials can't be given as settings: `object_store` has no name for the access token of a federated Google Cloud Storage bucket. |
 
 #### get_stream()
 
