@@ -365,6 +365,8 @@ export FLYTE_AWS_SECRET_ACCESS_KEY="your-secret-access-key"
 
 `flyte.storage.S3.auto()` reads these Flyte-specific variables. They aren't the standard `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Set them to your IAM user's access keys. If you don't already have them, follow the AWS guide on [managing access keys for IAM users](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html) to create them.
 
+For temporary credentials, also set `FLYTE_AWS_SESSION_TOKEN`, or pass `session_token` to `flyte.storage.S3`. Flyte sends the session token only together with an access key ID and secret access key. Requires `flyte` 2.17.3 or later.
+
 **2. Initialize Flyte with S3 storage configuration:**
 
 ```python
@@ -502,6 +504,15 @@ directory_output = outputs[0]
 # Work with directory output
 ```
 
+### Storage settings for other libraries
+
+Libraries that make their own object store requests, such as delta-rs, Lance, Polars, and SlateDB, don't read Flyte's storage configuration on their own. The [Lance plugin](../../../integrations/lance/_index) passes it for you. To point another library at the same store, call `await flyte.storage.get_storage_options(path)` after initializing Flyte. It returns a `flyte.storage.StorageOptions` with two fields:
+
+- `options`: a dictionary of string settings under the names the Rust `object_store` crate uses, such as `endpoint`, `access_key_id`, `secret_access_key`, `session_token`, `region`, and `allow_http`. Pass it as the library's storage options. It can hold secrets, so it's left out of the object's repr. It's empty for a local path.
+- `expires_at`: when the credentials in `options` expire, or `None` if they don't. If it's set, call `get_storage_options()` again before that time.
+
+Flyte's retry and timeout settings aren't included. Requires `flyte` 2.17.3 or later.
+
 ## Complete example
 
 Here's a complete example showing how to launch a run and interact with it:
@@ -570,5 +581,6 @@ For complete CLI documentation and all available options, see the [Flyte CLI ref
 - `flyte.storage.S3` - Amazon S3 configuration
 - `flyte.storage.GCS` - Google Cloud Storage configuration
 - `flyte.storage.ABFS` - Azure Blob Storage configuration
+- `flyte.storage.get_storage_options()` - Flyte's storage settings for libraries with their own object store client
 
 For more details on data flow and storage, see [data flow](../../run-scaling/data-flow).
