@@ -2,7 +2,7 @@
 title: Hermes
 description: "Hermes agent adapter for Flyte."
 icon: book
-version: 2.17.2
+version: 2.17.3
 variants: +flyte +union
 layout: py_api
 ---

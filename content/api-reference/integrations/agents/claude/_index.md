@@ -2,7 +2,7 @@
 title: Claude Agent SDK
 description: "Claude Agent SDK adapter for Flyte."
 icon: book
-version: 2.17.2
+version: 2.17.3
 variants: +flyte +union
 layout: py_api
 ---

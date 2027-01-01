@@ -2,7 +2,7 @@
 title: DbtTask
 description: "A Flyte task that maps one dbtRunner.invoke(...) call to one task."
 icon: braces
-version: 2.17.2
+version: 2.17.3
 variants: +flyte +union
 layout: py_api
 ---

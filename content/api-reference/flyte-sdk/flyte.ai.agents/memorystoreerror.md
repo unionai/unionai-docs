@@ -2,7 +2,7 @@
 title: MemoryStoreError
 description: "Base class for `flyte.ai.agents.MemoryStore` errors."
 icon: exclamation-triangle
-version: 2.17.2
+version: 2.17.3
 variants: +flyte +union
 layout: py_api
 ---

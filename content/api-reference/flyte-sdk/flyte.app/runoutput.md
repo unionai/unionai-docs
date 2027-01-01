@@ -2,7 +2,7 @@
 title: RunOutput
 description: "Use a run's output for app parameters."
 icon: braces
-version: 2.17.2
+version: 2.17.3
 variants: +flyte +union
 layout: py_api
 ---

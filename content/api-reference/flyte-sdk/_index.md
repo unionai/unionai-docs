@@ -2,7 +2,7 @@
 title: Flyte SDK
 description: "Flyte SDK for authoring compound AI applications, services and workflows."
 icon: book
-version: 2.17.2
+version: 2.17.3
 variants: +flyte +union
 layout: py_api
 weight: 4
@@ -251,6 +251,7 @@ Flyte is the core Python SDK for the Union and Flyte platforms.
 | [`flyte.storage.GCS`](flyte.storage/gcs) | Any GCS specific configuration. |
 | [`flyte.storage.S3`](flyte.storage/s3) | S3 specific configuration. |
 | [`flyte.storage.Storage`](flyte.storage/storage) | Data storage configuration that applies across any provider. |
+| [`flyte.storage.StorageOptions`](flyte.storage/storageoptions) | What a library needs to reach a store the way Flyte does. |
 | [`flyte.syncify.Syncify`](flyte.syncify/syncify) | A decorator to convert asynchronous functions or methods into synchronous ones. |
 | [`flyte.types.FlytePickle`](flyte.types/flytepickle) | This type is only used by Flyte internally. |
 | [`flyte.types.TypeEngine`](flyte.types/typeengine) | Core extensible type engine of Flyte. |
@@ -374,6 +375,7 @@ Flyte is the core Python SDK for the Union and Flyte platforms.
 | [`flyte.storage.get_configured_fsspec_kwargs()`](flyte.storage/_index#get_configured_fsspec_kwargs) |  |
 | [`flyte.storage.get_random_local_directory()`](flyte.storage/_index#get_random_local_directory) | pathlib.Path: a random directory. |
 | [`flyte.storage.get_random_local_path()`](flyte.storage/_index#get_random_local_path) | Use file_path_or_file_name, when you want a random directory, but want to preserve the leaf file name. |
+| [`flyte.storage.get_storage_options()`](flyte.storage/_index#get_storage_options) | Get Flyte's settings for the store that holds `path`, for a library with an object store client of its own. |
 | [`flyte.storage.get_stream()`](flyte.storage/_index#get_stream) | Get a stream of data from a remote location. |
 | [`flyte.storage.get_underlying_filesystem()`](flyte.storage/_index#get_underlying_filesystem) |  |
 | [`flyte.storage.is_remote()`](flyte.storage/_index#is_remote) | Let's find a replacement. |

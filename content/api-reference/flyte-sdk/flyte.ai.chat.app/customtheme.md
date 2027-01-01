@@ -2,7 +2,7 @@
 title: CustomTheme
 description: "Declarative color theme for the Agent Chat UI."
 icon: braces
-version: 2.17.2
+version: 2.17.3
 variants: +flyte +union
 layout: py_api
 ---
