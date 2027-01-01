@@ -442,14 +442,18 @@ care about. The most commonly caught errors are:
 | `flyte.errors.GPUFaultUserError` | The workload caused a GPU fault, such as Xid 31 (GPU memory page fault). |
 | `flyte.errors.GPUFaultSystemError` | GPU hardware failed, such as an uncorrectable ECC error or a GPU that fell off the bus. |
 | `flyte.errors.InlineIOMaxBytesBreached` | An input or output exceeds the task's `max_inline_io_bytes` limit. |
-| `flyte.errors.RetriesExhaustedError` | A task fails after all of its automatic retries are used up. |
-| `flyte.errors.TaskInterruptedError` | A task running on interruptible (spot) compute is preempted. |
 | `flyte.errors.ActionAbortedError` | An action is aborted externally via the CLI, UI, or API. |
 | `flyte.errors.ImagePullBackOffError` | The task's container image cannot be pulled. |
 | `flyte.errors.NonRecoverableError` | A failure that should not be retried, regardless of the retry budget. |
 
-All of these except `flyte.errors.GPUFaultSystemError` derive from `flyte.errors.RuntimeUserError`, so a single
-`except flyte.errors.RuntimeUserError` catches them when you want uniform handling. `GPUFaultSystemError` is a
+When a task fails after using all of its `retries`, the parent receives the last attempt's own error, such as
+`flyte.errors.OOMError`, not a separate "retries exhausted" error.
+A task whose node is preempted or lost, for example on interruptible (spot) compute, fails with a system error.
+The platform retries it without using the task's `retries`. If it keeps failing, the parent receives a
+`flyte.errors.RuntimeSystemError`.
+
+All of the exceptions in the table except `flyte.errors.GPUFaultSystemError` derive from
+`flyte.errors.RuntimeUserError`, so a single `except flyte.errors.RuntimeUserError` catches them when you want uniform handling. `GPUFaultSystemError` is a
 `flyte.errors.RuntimeSystemError`, because the hardware failed rather than your code; catch it separately, or
 catch `flyte.errors.BaseRuntimeError` to handle everything. This is only a selection. For the complete catalog of
 catchable exception classes, see the [`flyte.errors` API reference](../../../api-reference/flyte-sdk/flyte.errors/_index).
