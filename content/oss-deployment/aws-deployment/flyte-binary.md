@@ -1,6 +1,6 @@
 ---
 title: flyte-binary deployment
-description: Install Flyte on AWS as a single Deployment with the flyte-binary chart, grant object-store access, and expose it through an ingress.
+description: Install Flyte on AWS with the flyte-binary chart, grant object-store access, and expose it through an ingress.
 icon: box-seam
 variants: +flyte -union
 weight: 1
@@ -9,7 +9,9 @@ weight: 1
 # flyte-binary deployment
 
 This guide installs Flyte with the `flyte-binary` Helm chart, which runs every Flyte
-component in a **single Deployment**. It is the right choice for most installs; if you
+backend component in a **single Deployment**. The web console runs in a Deployment of
+its own, and so does the `flyteconnector` connector service unless you set
+`flyteconnector.enabled: false`. The chart is the right choice for most installs; if you
 need to scale components independently, use
 [`flyte-core`](./flyte-core) instead.
 
