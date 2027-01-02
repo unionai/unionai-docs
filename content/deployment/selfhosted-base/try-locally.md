@@ -95,7 +95,7 @@ Choose add-ons when the container is created, with `--with` and a comma-separate
 | `logs` | Logs of tasks whose pods are gone. On by default. |
 | `metrics` | The **Metrics** tab, from a Prometheus in the container. |
 | `image-builder` | Building `flyte.Image` images in the container, with BuildKit and a registry; see [Image builder](./image-builder). |
-| `apps` | [Apps and LLM gateways](./apps), served at `http://<name>.apps.127-0-0-1.nip.io:30080`. |
+| `apps` | [Apps and LLM gateways](./apps), served at `http://<subdomain>.apps.127-0-0-1.nip.io:30080`, where `<subdomain>` is the app's subdomain, generated (for example `quiet-river-1a2b3`) unless the app sets one. |
 
 ```shell
 flyte start onebox --with logs,metrics,image-builder,apps            # a new container
@@ -146,7 +146,7 @@ flyte stop onebox --delete --volume   # remove everything
 flyte update onebox
 ```
 
-It pulls the image and, if it's newer than the one running, replaces the container. Runs and data stay in the Docker volume, and the add-ons and Apple Silicon setting carry over. `flyte start onebox` shows the running version. To pin a release instead, pass `--image ghcr.io/unionai/onebox:<version>` to `flyte update onebox`. Requires `flyteplugins-union` 0.25.0 or later.
+It pulls the image and, if it differs from the one running, replaces the container. Runs and data stay in the Docker volume, and the add-ons and Apple Silicon setting carry over. `flyte start onebox` shows the running version. To pin a release instead, pass `--image ghcr.io/unionai/onebox:<version>` to `flyte update onebox`. Requires `flyteplugins-union` 0.25.0 or later.
 
 ## What a proof of concept on your machine doesn't cover
 
