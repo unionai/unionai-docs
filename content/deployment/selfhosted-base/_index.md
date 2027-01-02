@@ -58,7 +58,7 @@ Everything else has a working default. Self-Hosted Base creates its tables on fi
 |---|---|
 | Kubernetes | 1.28 or later. On GKE, a Standard cluster: Autopilot isn't supported. |
 | Cluster capacity | 4 CPUs and 8 GiB of memory to spare across the nodes that accept pods, for Self-Hosted Base, the UI, and a few task pods. Your tasks need room of their own beyond that. |
-| Self-Hosted Base | One pod, requesting 1 CPU and 2 GiB of memory (the chart's default). That runs 4,000 tasks at once and starts 128 runs a second; see [Sizing](./sizing). |
+| Self-Hosted Base | One pod, requesting 1 CPU and 2 GiB of memory (the chart's default). That starts 128 runs a second and runs 500 tasks at once, or 4,000 with the task limit raised; see [Sizing](./sizing). |
 | PostgreSQL | A connection limit above `database.maxOpenConnections`, which is 40 by default. Beyond an evaluation, use a managed database such as Amazon RDS or Cloud SQL. |
 | On your machine | Docker with 4 CPUs and 8 GB of memory, to [try Union.ai locally](./try-locally). |
 
